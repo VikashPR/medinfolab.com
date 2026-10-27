@@ -10,8 +10,6 @@ import {
   Send,
   CheckCircle2,
   AlertCircle,
-  FileCheck,
-  GraduationCap,
   ArrowLeft,
   ChevronRight
 } from 'lucide-react';
@@ -306,7 +304,7 @@ export default function ContactPage() {
                   <div className="text-[10px] uppercase tracking-wider font-semibold text-slate-400 dark:text-slate-500 mb-2">
                     Institutional Affiliation & Partner
                   </div>
-                  {settings.bottomRightLogoUrl ? (
+                  {Boolean(settings.bottomRightLogoUrl && settings.bottomRightLogoUrl.trim()) ? (
                     <a
                       href={settings.bottomRightLogoLink || '#'}
                       target={settings.bottomRightLogoLink ? '_blank' : undefined}
@@ -335,34 +333,10 @@ export default function ContactPage() {
                 </div>
               </div>
             </div>
-
-            {/* Prospective Students Box */}
-            <div className="p-6 rounded-3xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 space-y-3">
-              <div className="flex items-center gap-2 text-slate-900 dark:text-white font-bold text-sm">
-                <GraduationCap className="w-4 h-4 text-maroon-800 dark:text-maroon-400" />
-                <span>Prospective Scholars & Postdocs</span>
-              </div>
-              <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                We are actively recruiting PhD candidates with strong backgrounds in computer vision, digital signal processing, or biomedical engineering. Please submit your CV, code portfolio, and a 1-page research statement via the inquiry form.
-              </p>
-            </div>
-
-            {/* Clinical Partnerships Box */}
-            <div className="p-6 rounded-3xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 space-y-3">
-              <div className="flex items-center gap-2 text-slate-900 dark:text-white font-bold text-sm">
-                <FileCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                <span>IRB Protocols & Data Use Agreements</span>
-              </div>
-              <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                Multi-center telemetry validation protocols conform to strict HIPAA and GDPR standards. Standard collaborative agreements and de-identified waveform benchmarking pipelines are available upon request.
-              </p>
-            </div>
           </div>
         </div>
       </div>
-
-      {/* Clinical & Academic Consortium Collaborators */}
-</div>
+    </div>
   );
 };
 

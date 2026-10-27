@@ -1,6 +1,9 @@
 import { NextResponse } from 'next/server';
 import { getNewsItems } from '@/lib/content';
 
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
+
 export async function GET() {
   const items = await getNewsItems();
   const mapped = items.map((n: any) => ({

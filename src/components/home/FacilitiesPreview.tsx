@@ -78,7 +78,7 @@ export const FacilitiesPreview: React.FC = () => {
               key={facility.id}
               className="flex flex-col rounded-2xl bg-white dark:bg-[#1a080f] border border-slate-200 dark:border-slate-800/80 overflow-hidden hover:border-maroon-300 dark:hover:border-maroon-800/80 transition-all shadow-sm hover:shadow-md group"
             >
-              {facility.imageUrl && (
+              {Boolean(facility.imageUrl && facility.imageUrl.trim()) && (
                 <div className="h-40 w-full overflow-hidden bg-slate-100 dark:bg-slate-900 relative">
                   <img
                     src={facility.imageUrl}

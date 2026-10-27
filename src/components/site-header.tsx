@@ -21,7 +21,7 @@ export function SiteHeader() {
     <header className="sticky top-0 z-30 border-b border-slate-200/90 dark:border-slate-800 bg-white/95 dark:bg-[#120609]/95 backdrop-blur-md transition-colors">
       <div className="container-wide flex min-h-[72px] items-center justify-between gap-6">
         <Link href="/" onClick={() => setOpen(false)} className="focus-ring flex items-center gap-3">
-          {settings.headerLogoUrl ? (
+          {Boolean(settings.headerLogoUrl && settings.headerLogoUrl.trim()) ? (
             <img
               src={settings.headerLogoUrl}
               alt={settings.labName || 'MINDH Lab'}

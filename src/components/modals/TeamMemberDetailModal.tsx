@@ -45,7 +45,7 @@ export function TeamMemberDetailModal({ member, onClose }: Props) {
           <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
             {/* Avatar */}
             <div className="h-24 w-24 shrink-0 overflow-hidden rounded-full border-4 border-white bg-slate-200 shadow-md sm:h-32 sm:w-32">
-              {member.avatarUrl ? (
+              {Boolean(member.avatarUrl && member.avatarUrl.trim()) ? (
                 <img src={member.avatarUrl} alt={member.name} className="h-full w-full object-cover" />
               ) : (
                 <div className="flex h-full w-full items-center justify-center text-3xl font-bold text-slate-400">

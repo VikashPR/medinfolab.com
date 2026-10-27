@@ -236,7 +236,7 @@ export default function FacilitiesPage() {
                   {/* Image with Tag & Status */}
                   <div className="relative h-52 overflow-hidden bg-slate-100 dark:bg-slate-900">
                     <img
-                      src={fac.imageUrl}
+                      src={fac.imageUrl || 'https://images.unsplash.com/photo-1516549655169-df83a0774514?auto=format&fit=crop&q=80&w=800'}
                       alt={fac.title}
                       referrerPolicy="no-referrer"
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"

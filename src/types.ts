@@ -224,6 +224,7 @@ export interface SiteSettings {
   visitingHours: string;
   socialLinks: {
     linkedin: string;
+    instagram?: string;
     twitter: string;
     github: string;
     scholar: string;

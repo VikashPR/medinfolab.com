@@ -95,35 +95,6 @@ export const Hero: React.FC<HeroProps> = ({ onOpenCollab }) => {
 
               
             </div>
-
-            {/* Trust & Clinical Rigor Badges */}
-            <div className="pt-4 border-t border-slate-200/80 dark:border-slate-800 grid grid-cols-3 gap-4 text-left">
-              {heroData.stats && heroData.stats.length >= 3 ? (
-                heroData.stats.slice(0, 3).map((st, idx) => (
-                  <div key={idx}>
-                    <span className={`block text-xl sm:text-2xl font-bold ${idx === 1 ? 'text-maroon-800 dark:text-maroon-400' : 'text-slate-900 dark:text-white'}`}>
-                      {st.value}
-                    </span>
-                    <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">{st.label}</span>
-                  </div>
-                ))
-              ) : (
-                <>
-                  <div>
-                    <span className="block text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">120+</span>
-                    <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">ICU Beds Validated</span>
-                  </div>
-                  <div>
-                    <span className="block text-xl sm:text-2xl font-bold text-maroon-800 dark:text-maroon-400">&lt;1.5 BPM</span>
-                    <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">rPPG Error Margin</span>
-                  </div>
-                  <div>
-                    <span className="block text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">Open</span>
-                    <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">Science &amp; Code</span>
-                  </div>
-                </>
-              )}
-            </div>
           </div>
 
           {/* Right Column: Live Physiological Telemetry Card */}

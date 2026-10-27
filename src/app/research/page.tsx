@@ -12,12 +12,10 @@ import {
   ArrowLeft,
   ChevronRight,
   Sparkles,
-  ArrowRight,
   CheckCircle2,
   BookOpen,
   FlaskConical,
   ExternalLink,
-  ShieldCheck,
   Send
 } from 'lucide-react';
 import { ResearchPillar } from '@/types';
@@ -101,7 +99,7 @@ export default function ResearchPage() {
             Home
           </Link>
           <ChevronRight className="w-3 h-3 text-slate-400" />
-          <span className="text-slate-900 dark:text-white font-medium">Research Thrusts</span>
+          <span className="text-slate-900 dark:text-white font-medium">Research Interests</span>
         </nav>
 
         {/* Page Hero Header */}
@@ -112,7 +110,7 @@ export default function ResearchPage() {
               <span>Translational Science Programs</span>
             </div>
             <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-900 dark:text-white tracking-tight leading-tight">
-              Laboratory Research Thrusts
+              Research Interests
             </h1>
             <p className="mt-3 text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed">
               Bridging high-speed optical sensing, stochastic biomedical signal processing, continuous bio-telemetry, and foundation models for clinical bedside decision support.
@@ -138,7 +136,7 @@ export default function ResearchPage() {
               <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
-                placeholder="Search research thrusts, algorithms, sensor modalities, or grants..."
+                placeholder="Search research interests, algorithms, sensor modalities, or grants..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-maroon-600 dark:focus:ring-maroon-500 shadow-xs"
@@ -157,7 +155,7 @@ export default function ResearchPage() {
           </div>
         ) : filteredResearch.length === 0 ? (
           <div className="py-20 text-center bg-slate-50 dark:bg-slate-900/40 rounded-2xl border border-slate-200 dark:border-slate-800 text-slate-500 text-sm">
-            No research thrusts match your search criteria.
+            No research interests match your search criteria.
           </div>
         ) : (
           <div className="space-y-8">
@@ -244,31 +242,8 @@ export default function ResearchPage() {
           </div>
         )}
 
-        {/* Clinical Translation Mandate Banner */}
-        <div className="mt-14 rounded-3xl bg-gradient-to-r from-maroon-950 via-slate-950 to-maroon-950 text-white p-8 sm:p-10 border border-maroon-900/60 shadow-xl flex flex-col md:flex-row items-center justify-between gap-6">
-          <div className="max-w-2xl space-y-2">
-            <div className="inline-flex items-center gap-2 text-rose-300 text-xs font-mono uppercase font-bold tracking-wider">
-              <ShieldCheck className="w-4 h-4 text-rose-400" />
-              <span>IRB-Governed Clinical Execution</span>
-            </div>
-            <h3 className="text-xl sm:text-2xl font-extrabold text-white">
-              Every Algorithm Must Survive Bedside Clinical Reality
-            </h3>
-            <p className="text-slate-300 text-xs sm:text-sm leading-relaxed">
-              We co-design and validate our optical sensing algorithms and telemetry foundation models directly alongside intensive care teams, cardiologists, and nursing staff in active inpatient environments.
-            </p>
-          </div>
 
-          <div className="flex flex-col sm:flex-row items-center gap-3 shrink-0">
-            <Link
-              href="/publications"
-              className="px-6 py-3 rounded-xl bg-white hover:bg-slate-100 text-maroon-950 font-bold text-xs tracking-wide transition-all shadow-md flex items-center gap-2"
-            >
-              <span>Explore Clinical Papers</span>
-              <ArrowRight className="w-4 h-4 text-maroon-950" />
-            </Link>
-          </div>
-        </div>
+        
       </div>
     </div>
   );

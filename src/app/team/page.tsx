@@ -323,7 +323,7 @@ export default function TeamPage() {
                     <div className="flex items-start justify-between gap-4 mb-4">
                       <div className="relative">
                         <img
-                          src={member.avatarUrl}
+                          src={member.avatarUrl || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=400'}
                           alt={member.name}
                           className="w-20 h-20 rounded-2xl object-cover border-2 border-slate-100 dark:border-slate-800 group-hover:border-maroon-300 transition-colors shadow-sm"
                           onError={(e) => {
@@ -414,28 +414,7 @@ export default function TeamPage() {
           </div>
         )}
 
-        {/* Opportunities banner */}
-        <div className="mt-14 rounded-3xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-8 sm:p-10 flex flex-col md:flex-row items-center justify-between gap-6">
-          <div className="max-w-2xl space-y-2">
-            <span className="text-maroon-800 dark:text-maroon-400 text-xs font-mono uppercase font-bold tracking-wider">
-              Research & Training Opportunities
-            </span>
-            <h3 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">
-              Interested in Joining MINDH Laboratory?
-            </h3>
-            <p className="text-slate-600 dark:text-slate-300 text-xs sm:text-sm leading-relaxed">
-              We continually welcome postdoctoral researchers, regular & external PhD scholars, M.Tech fellows, research interns, and project engineers passionate about translational medical informatics.
-            </p>
-          </div>
-
-          <Link
-            href="/contact"
-            className="px-6 py-3 rounded-xl bg-maroon-800 hover:bg-maroon-900 text-white font-bold text-xs tracking-wide transition-all shadow-md flex items-center gap-2 shrink-0"
-          >
-            <span>Inquire About Positions</span>
-            <ArrowUpRight className="w-4 h-4" />
-          </Link>
-        </div>
+        
       </div>
       
       {selectedMember && (

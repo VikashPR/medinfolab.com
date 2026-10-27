@@ -23,7 +23,8 @@ const DEFAULT_SETTINGS: SiteSettings = {
   roomLocation: 'Health Sciences Tower, Suite 740, Clinical Simulation Wing',
   visitingHours: 'Monday - Friday: 09:00 - 17:00 (By Appointment)',
   socialLinks: {
-    linkedin: 'https://www.linkedin.com/company/medical-informatics-and-digital-health-lab/',
+    linkedin: 'https://www.linkedin.com/company/medical-informatics-and-digital-health-lab?trk=public_post_follow-view-profile',
+    instagram: 'https://www.instagram.com/mindh_labiith/',
     twitter: 'https://twitter.com/MINDHLab',
     github: 'https://github.com/mindh-lab',
     scholar: 'https://scholar.google.com/citations?user=mindh-lab',

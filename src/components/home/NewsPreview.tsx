@@ -71,7 +71,7 @@ export const NewsPreview: React.FC = () => {
               key={item.id}
               className="flex flex-col rounded-2xl bg-white dark:bg-[#1a080f] border border-slate-200 dark:border-slate-800/80 overflow-hidden hover:border-maroon-300 dark:hover:border-maroon-800/80 transition-all shadow-sm hover:shadow-md group"
             >
-              {item.image && (
+              {Boolean(item.image && item.image.trim()) && (
                 <div className="relative h-44 w-full overflow-hidden bg-slate-100 dark:bg-slate-900">
                   <img
                     src={item.image}

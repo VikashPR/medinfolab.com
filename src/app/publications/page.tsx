@@ -25,7 +25,7 @@ export default function PublicationsPage() {
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
   // Filter & Search
-  const [selectedTopic, setSelectedTopic] = useState<string>('All');
+  const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [selectedYear, setSelectedYear] = useState<string>('All');
   const [expandedAbstractId, setExpandedAbstractId] = useState<string | null>(null);
@@ -34,12 +34,12 @@ export default function PublicationsPage() {
   // Pagination
   const [visibleCount, setVisibleCount] = useState<number>(PAGE_SIZE);
 
-  const topics: ('All' | PublicationTopic)[] = [
+  const categories = [
     'All',
-    'Physiological Monitoring',
-    'Clinical AI',
-    'Signal Processing',
-    'Digital Health',
+    'Journal Article',
+    'Conference Paper',
+    'Preprint',
+    'Book Chapter',
   ];
 
   const fetchPublications = async () => {
@@ -69,11 +69,12 @@ export default function PublicationsPage() {
   }, []);
 
   const handleCopyBibtex = (pub: Publication) => {
-    if (pub.bibtex) {
-      navigator.clipboard.writeText(pub.bibtex);
-      setCopiedId(pub.id);
-      setTimeout(() => setCopiedId(null), 2000);
-    }
+    const bib =
+      pub.bibtex ||
+      `@article{${(pub.authors?.split(' ')[0] || 'ganapathy').toLowerCase().replace(/[^a-z]/g, '')}${pub.year},\n  title = {${pub.title}},\n  author = {${pub.authors}},\n  journal = {${pub.journal}},\n  year = {${pub.year}}\n}`;
+    navigator.clipboard.writeText(bib);
+    setCopiedId(pub.id);
+    setTimeout(() => setCopiedId(null), 2000);
   };
 
   // Derive unique years
@@ -81,7 +82,25 @@ export default function PublicationsPage() {
 
   // Filtering
   const filteredPubs = publications.filter((pub) => {
-    const matchesTopic = selectedTopic === 'All' || pub.topic === selectedTopic;
+    const matchesCategory =
+      selectedCategory === 'All' ||
+      (() => {
+        const t = (pub.topic || '').toLowerCase();
+        const sel = selectedCategory.toLowerCase();
+        if (sel === 'journal article') {
+          return t.includes('journal') || t.includes('article');
+        }
+        if (sel === 'conference paper' || sel === 'paper') {
+          return t.includes('conference') || t.includes('proceedings') || t.includes('paper');
+        }
+        if (sel === 'preprint' || sel === 'pre print') {
+          return t.includes('preprint') || t.includes('repository');
+        }
+        if (sel === 'book chapter') {
+          return t.includes('book');
+        }
+        return t === sel;
+      })();
     const matchesYear = selectedYear === 'All' || pub.year.toString() === selectedYear;
 
     const query = searchQuery.toLowerCase().trim();
@@ -93,7 +112,7 @@ export default function PublicationsPage() {
       pub.abstract.toLowerCase().includes(query) ||
       (pub.highlight && pub.highlight.toLowerCase().includes(query));
 
-    return matchesTopic && matchesYear && matchesSearch;
+    return matchesCategory && matchesYear && matchesSearch;
   });
 
   const displayedPubs = filteredPubs.slice(0, visibleCount);
@@ -103,17 +122,21 @@ export default function PublicationsPage() {
     setVisibleCount((prev) => Math.min(prev + PAGE_SIZE, filteredPubs.length));
   };
 
-  const getTopicBadgeClass = (topic: PublicationTopic) => {
-    switch (topic) {
-      case 'Physiological Monitoring':
-        return 'bg-maroon-50 text-maroon-800 dark:bg-maroon-950/70 dark:text-maroon-300 border-maroon-200 dark:border-maroon-800';
-      case 'Clinical AI':
-        return 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800';
-      case 'Signal Processing':
-        return 'bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-200 border-slate-200 dark:border-slate-700';
-      default:
-        return 'bg-rose-50 text-rose-900 dark:bg-rose-950/70 dark:text-rose-300 border-rose-200 dark:border-rose-800';
+  const getCategoryBadgeClass = (category: string) => {
+    const c = (category || '').toLowerCase();
+    if (c.includes('journal') || c.includes('article')) {
+      return 'bg-maroon-50 text-maroon-800 dark:bg-maroon-950/70 dark:text-maroon-300 border-maroon-200 dark:border-maroon-800';
     }
+    if (c.includes('conference') || c.includes('proceedings') || c.includes('paper')) {
+      return 'bg-indigo-50 text-indigo-800 dark:bg-indigo-950/70 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800';
+    }
+    if (c.includes('preprint')) {
+      return 'bg-amber-50 text-amber-800 dark:bg-amber-950/70 dark:text-amber-300 border-amber-200 dark:border-amber-800';
+    }
+    if (c.includes('book')) {
+      return 'bg-teal-50 text-teal-800 dark:bg-teal-950/70 dark:text-teal-300 border-teal-200 dark:border-teal-800';
+    }
+    return 'bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-200 border-slate-200 dark:border-slate-700';
   };
 
   return (
@@ -132,16 +155,9 @@ export default function PublicationsPage() {
         {/* Page Hero Header */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 mb-8 border-b border-slate-200 dark:border-slate-800">
           <div className="max-w-3xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-maroon-50 dark:bg-maroon-950/70 text-maroon-800 dark:text-maroon-300 border border-maroon-200/80 dark:border-maroon-800/80 text-xs font-bold uppercase tracking-wider mb-3">
-              <BookOpen className="w-3.5 h-3.5" />
-              <span>Peer-Reviewed Literature</span>
-            </div>
             <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-900 dark:text-white tracking-tight leading-tight">
               Laboratory Publications
             </h1>
-            <p className="mt-3 text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed">
-              Archiving translational breakthroughs in contactless rPPG telemetry, deep learning vital sign estimation, and explainable bedside clinical AI.
-            </p>
           </div>
         </div>
 
@@ -183,19 +199,19 @@ export default function PublicationsPage() {
             </div>
           </div>
 
-          {/* Topic Pills */}
+          {/* Category / Type Pills */}
           <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-200/60 dark:border-slate-800/60">
             <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 mr-1">
-              Topic:
+              Type:
             </span>
-            {topics.map((t) => {
-              const active = selectedTopic === t;
+            {categories.map((cName) => {
+              const active = selectedCategory === cName;
               return (
                 <button
-                  key={t}
+                  key={cName}
                   type="button"
                   onClick={() => {
-                    setSelectedTopic(t);
+                    setSelectedCategory(cName);
                     setVisibleCount(PAGE_SIZE);
                   }}
                   className={`px-3 py-1.5 rounded-xl text-xs font-medium transition-all ${
@@ -204,7 +220,7 @@ export default function PublicationsPage() {
                       : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-slate-800'
                   }`}
                 >
-                  {t}
+                  {cName}
                 </button>
               );
             })}
@@ -217,11 +233,11 @@ export default function PublicationsPage() {
             Showing <strong className="text-slate-900 dark:text-white">{displayedPubs.length}</strong> of{' '}
             <strong className="text-slate-900 dark:text-white">{filteredPubs.length}</strong> publications
           </span>
-          {(searchQuery || selectedTopic !== 'All' || selectedYear !== 'All') && (
+          {(searchQuery || selectedCategory !== 'All' || selectedYear !== 'All') && (
             <button
               onClick={() => {
                 setSearchQuery('');
-                setSelectedTopic('All');
+                setSelectedCategory('All');
                 setSelectedYear('All');
                 setVisibleCount(PAGE_SIZE);
               }}
@@ -268,7 +284,7 @@ export default function PublicationsPage() {
                       {/* Topic & Year Pills */}
                       <div className="flex flex-wrap items-center gap-2">
                         <span
-                          className={`text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full border ${getTopicBadgeClass(
+                          className={`text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full border ${getCategoryBadgeClass(
                             pub.topic
                           )}`}
                         >
@@ -364,22 +380,23 @@ export default function PublicationsPage() {
                     </div>
                   )}
 
-                  {/* Abstract Section with Expansion */}
-                  <div className="border-t border-slate-100 dark:border-slate-850/80 pt-3">
-                    <button
-                      onClick={() => setExpandedAbstractId(isExpanded ? null : pub.id)}
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-maroon-800 dark:hover:text-maroon-400 transition-colors"
-                    >
-                      <span>{isExpanded ? 'Hide Abstract' : 'View Abstract'}</span>
-                      {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
-                    </button>
-
-                    {isExpanded && (
-                      <div className="mt-3 p-4 rounded-xl bg-slate-50 dark:bg-[#1c0b11] border border-slate-200/80 dark:border-slate-800 text-xs leading-relaxed text-slate-700 dark:text-slate-300">
+                  {/* Abstract Section */}
+                  {pub.abstract && (
+                    <div className="border-t border-slate-100 dark:border-slate-850/80 pt-3 space-y-2">
+                      <p className={`text-xs text-slate-600 dark:text-slate-300 leading-relaxed ${isExpanded ? '' : 'line-clamp-2'}`}>
                         {pub.abstract}
-                      </div>
-                    )}
-                  </div>
+                      </p>
+                      {pub.abstract.length > 140 && (
+                        <button
+                          onClick={() => setExpandedAbstractId(isExpanded ? null : pub.id)}
+                          className="inline-flex items-center gap-1 text-xs font-semibold text-maroon-800 dark:text-rose-400 hover:underline transition-colors cursor-pointer"
+                        >
+                          <span>{isExpanded ? 'Show Less' : 'Read Full Abstract'}</span>
+                          {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+                        </button>
+                      )}
+                    </div>
+                  )}
                 </article>
               );
             })}
