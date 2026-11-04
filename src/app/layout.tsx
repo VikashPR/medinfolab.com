@@ -16,6 +16,16 @@ export const metadata: Metadata = {
   description:
     "The Medical Informatics and Digital Health Laboratory studies clinical data, physiological signals, and digital health systems.",
   keywords: ["medical informatics", "digital health", "clinical research", "physiological signals"],
+  icons: {
+    icon: [
+      { url: '/favicon.ico', sizes: 'any' },
+      { url: '/icon.png', type: 'image/png', sizes: '256x256' },
+    ],
+    shortcut: '/favicon.ico',
+    apple: [
+      { url: '/apple-icon.png', sizes: '180x180', type: 'image/png' },
+    ],
+  },
   openGraph: {
     title: "MINDH Laboratory",
     description: "Medical Informatics and Digital Health research.",
