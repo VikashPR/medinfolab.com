@@ -1,6 +1,6 @@
-# MINDH Laboratory Frontend
+# MINDH Laboratory Website
 
-A focused Next.js frontend for the MINDH Laboratory public website.
+The MINDH Lab public website, built with the Next.js App Router and Material UI. The homepage follows the supplied single-page design with a red primary theme.
 
 ## Development
 
@@ -9,11 +9,4 @@ npm install
 npm run dev
 ```
 
-## Structure
-
-- `src/app`: public routes and SEO metadata
-- `src/components`: shared navigation, footer, and section primitives
-- `src/lib/content.ts`: navigation and editorial content
-- `src/lib/firestore.ts`: boundary for future Firestore reads
-
-The project intentionally contains no admin portal, server filesystem, fabricated seed records, or API implementation. Connect verified Firestore collections through `src/lib/firestore.ts` when the data model is ready.
+Firebase configuration remains in `src/lib/firebase.ts` for future admin-panel integration; the public site does not currently connect to Firebase.
