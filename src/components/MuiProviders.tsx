@@ -9,8 +9,8 @@ const theme = createTheme({
   palette: {
     mode: "light",
     primary: {
-      main: "#BD1E3C",
-      dark: "#8F1530",
+      main: "#0B7F7A",
+      dark: "#085E5A",
       contrastText: "#FFFFFF",
     },
   },

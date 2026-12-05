@@ -38,61 +38,62 @@ export function LandingMotion({ children }: { children: ReactNode }) {
     );
     const generatedTraces: SVGElement[] = [];
 
+    const liveTrace = rootElement.querySelector<SVGElement>("#live1");
+
+    const addTrace = (
+      host: SVGElement,
+      y: number,
+      pathDefinition: string,
+      repeat: number,
+      period: number,
+      duration: number,
+    ) => {
+      for (const [type, clipId] of [
+        ["base", "cs"],
+        ["hot", "ch"],
+      ]) {
+        const clip = document.createElementNS(svgNamespace, "g");
+        clip.setAttribute("clip-path", `url(#${clipId})`);
+        clip.dataset.generatedTrace = "true";
+
+        const position = document.createElementNS(svgNamespace, "g");
+        position.setAttribute("transform", `translate(312 ${y})`);
+
+        const moving = document.createElementNS(svgNamespace, "g");
+        moving.setAttribute("class", "scroll");
+        moving.style.setProperty("--p", `${period}px`);
+        moving.style.animationDuration = `${duration}s`;
+        if (prefersReducedMotion) {
+          moving.style.animation = "none";
+        }
+
+        const path = document.createElementNS(svgNamespace, "path");
+        path.setAttribute("class", type === "hot" ? "tr hot" : "tr");
+        path.setAttribute("d", `M0 0${pathDefinition.repeat(repeat)}`);
+
+        moving.appendChild(path);
+        position.appendChild(moving);
+        clip.appendChild(position);
+        host.appendChild(clip);
+        generatedTraces.push(clip);
+      }
+    };
+
+    if (liveTrace) {
+      addTrace(liveTrace, 140, "h8l4-6 4 6h6l3-10 4 26 4-40 4 24h7l4-8 4 8h8", 5, 60, 1.5);
+      addTrace(liveTrace, 192, "q10-15 20 0t20 0", 7, 40, 3.2);
+      addTrace(
+        liveTrace,
+        242,
+        "c10-14 20-14 30 0s20 8 30 0s20-6 30 0",
+        5,
+        90,
+        6,
+      );
+    }
+
     if (!prefersReducedMotion) {
       documentRoot.classList.add("js");
-
-      const addTrace = (
-        host: SVGElement,
-        y: number,
-        pathDefinition: string,
-        repeat: number,
-        period: number,
-        duration: number,
-      ) => {
-        for (const [type, clipId] of [
-          ["base", "cs"],
-          ["hot", "ch"],
-        ]) {
-          const clip = document.createElementNS(svgNamespace, "g");
-          clip.setAttribute("clip-path", `url(#${clipId})`);
-          clip.dataset.generatedTrace = "true";
-
-          const position = document.createElementNS(svgNamespace, "g");
-          position.setAttribute("transform", `translate(312 ${y})`);
-
-          const moving = document.createElementNS(svgNamespace, "g");
-          moving.setAttribute("class", "scroll");
-          moving.style.setProperty("--p", `${period}px`);
-          moving.style.animationDuration = `${duration}s`;
-
-          const path = document.createElementNS(svgNamespace, "path");
-          path.setAttribute("class", type === "hot" ? "tr hot" : "tr");
-          path.setAttribute(
-            "d",
-            `M0 0${pathDefinition.repeat(repeat)}`,
-          );
-
-          moving.appendChild(path);
-          position.appendChild(moving);
-          clip.appendChild(position);
-          host.appendChild(clip);
-          generatedTraces.push(clip);
-        }
-      };
-
-      const liveTrace = rootElement.querySelector<SVGElement>("#live1");
-      if (liveTrace) {
-        addTrace(liveTrace, 140, "h8l4-6 4 6h6l3-10 4 26 4-40 4 24h7l4-8 4 8h8", 5, 60, 1.5);
-        addTrace(liveTrace, 192, "q10-15 20 0t20 0", 7, 40, 3.2);
-        addTrace(
-          liveTrace,
-          242,
-          "c10-14 20-14 30 0s20 8 30 0s20-6 30 0",
-          5,
-          90,
-          6,
-        );
-      }
 
       for (const svg of rootElement.querySelectorAll<SVGSVGElement>(".art")) {
         const container = svg.closest<HTMLElement>(".col, .rc");
