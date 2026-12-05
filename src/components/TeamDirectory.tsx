@@ -17,14 +17,37 @@ export interface TeamMember {
   };
 }
 
-const SOCIAL_ICONS = {
-  linkedin:
-    '<path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm-12 7v7h3v-7zm1.5-4a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3 M11 10h3v1c3-3 5 0 5 3v4h-3v-4c0-2-2-2-2 0v4h-3z" fill-rule="evenodd"/>',
-  orcid:
-    '<circle cx="12" cy="12" r="11"/><path d="M7 10v7M7 7v1M11 10h3a3.5 3.5 0 0 1 0 7h-3z" fill="none" stroke="white" stroke-width="1.7"/>',
-  scholar:
-    '<path d="M1 9 12 1l11 8-11 8z"/><path d="M6 14v4a6 6 0 0 0 12 0v-4l-6 4z"/>',
-} as const;
+function SocialIcon({ kind }: { kind: "linkedin" | "orcid" | "scholar" }) {
+  if (kind === "linkedin") {
+    return (
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path
+          d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm-12 7v7h3v-7zm1.5-4a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3 M11 10h3v1c3-3 5 0 5 3v4h-3v-4c0-2-2-2-2 0v4h-3z"
+          fillRule="evenodd"
+        />
+      </svg>
+    );
+  }
+  if (kind === "orcid") {
+    return (
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="11" />
+        <path
+          d="M7 10v7M7 7v1M11 10h3a3.5 3.5 0 0 1 0 7h-3z"
+          fill="none"
+          stroke="white"
+          strokeWidth="1.7"
+        />
+      </svg>
+    );
+  }
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M1 9 12 1l11 8-11 8z" />
+      <path d="M6 14v4a6 6 0 0 0 12 0v-4l-6 4z" />
+    </svg>
+  );
+}
 
 function Avatar({ member }: { member: TeamMember }) {
   return (
@@ -63,21 +86,13 @@ function SocialBar({ member }: { member: TeamMember }) {
               title={title}
               aria-label={title}
             >
-              <svg
-                viewBox="0 0 24 24"
-                aria-hidden="true"
-                dangerouslySetInnerHTML={{ __html: SOCIAL_ICONS[key] }}
-              />
+              <SocialIcon kind={key} />
             </a>
           );
         }
         return (
           <span key={key} title={title} aria-label={title}>
-            <svg
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-              dangerouslySetInnerHTML={{ __html: SOCIAL_ICONS[key] }}
-            />
+            <SocialIcon kind={key} />
           </span>
         );
       })}
@@ -92,25 +107,37 @@ export function TeamDirectory({ team }: { team: TeamMember[] }) {
 
   const groups = [...new Set(team.map((m) => m.group))];
 
-  const openProfile = (member: TeamMember, button: HTMLButtonElement) => {
+  const openProfile = (member: TeamMember, button: HTMLButtonElement | null) => {
     triggerRef.current = button;
     setSelectedMember(member);
-  };
 
-  useEffect(() => {
     const dialog = dialogRef.current;
-    if (!dialog) return;
-
-    if (selectedMember) {
-      if (!dialog.open) {
-        dialog.showModal();
+    if (dialog) {
+      try {
+        if (!dialog.open) {
+          dialog.showModal();
+        }
+      } catch {
+        dialog.setAttribute("open", "");
       }
       document.documentElement.style.overflow = "hidden";
-      dialog.querySelector<HTMLButtonElement>("button")?.focus();
-    } else if (dialog.open) {
-      dialog.close();
+      window.requestAnimationFrame(() => {
+        dialog.querySelector<HTMLButtonElement>(".team-close")?.focus();
+      });
     }
-  }, [selectedMember]);
+  };
+
+  const closeProfile = () => {
+    const dialog = dialogRef.current;
+    if (dialog?.open) {
+      dialog.close();
+    } else {
+      dialog?.removeAttribute("open");
+      document.documentElement.style.overflow = "";
+      setSelectedMember(null);
+      triggerRef.current?.focus();
+    }
+  };
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -144,7 +171,18 @@ export function TeamDirectory({ team }: { team: TeamMember[] }) {
                 {team
                   .filter((m) => m.group === group)
                   .map((m) => (
-                    <li className="team-member" key={m.id}>
+                    <li
+                      className="team-member"
+                      key={m.id}
+                      onClick={(e) => {
+                        if ((e.target as Element).closest("a, button")) return;
+                        const btn =
+                          e.currentTarget.querySelector<HTMLButtonElement>(
+                            ".team-open",
+                          );
+                        openProfile(m, btn);
+                      }}
+                    >
                       <button
                         type="button"
                         className="team-open"
@@ -167,8 +205,13 @@ export function TeamDirectory({ team }: { team: TeamMember[] }) {
 
       <dialog
         ref={dialogRef}
+        id="team-profile"
         className="team-dialog"
         aria-labelledby="team-profile-name"
+        onCancel={(e) => {
+          e.preventDefault();
+          closeProfile();
+        }}
         onClick={(e) => {
           const dialog = dialogRef.current;
           if (!dialog || e.target !== dialog) return;
@@ -179,7 +222,7 @@ export function TeamDirectory({ team }: { team: TeamMember[] }) {
             e.clientY < r.top ||
             e.clientY > r.bottom
           ) {
-            dialog.close();
+            closeProfile();
           }
         }}
       >
@@ -187,7 +230,7 @@ export function TeamDirectory({ team }: { team: TeamMember[] }) {
           type="button"
           className="team-close"
           aria-label="Close profile"
-          onClick={() => dialogRef.current?.close()}
+          onClick={closeProfile}
         >
           ×
         </button>

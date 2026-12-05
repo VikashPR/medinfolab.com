@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Newsreader, Schibsted_Grotesk } from "next/font/google";
 import "./globals.css";
-import { MuiProviders } from "@/components/MuiProviders";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://medinfolab.com";
 
@@ -98,9 +97,7 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={`${sans.variable} ${serif.variable}`}>
-      <body>
-        <MuiProviders>{children}</MuiProviders>
-      </body>
+      <body>{children}</body>
     </html>
   );
 }
