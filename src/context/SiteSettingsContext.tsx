@@ -17,10 +17,10 @@ const DEFAULT_SETTINGS: SiteSettings = {
   bottomRightLogoUrl: '/iith-logo.png',
   bottomRightLogoText: 'Indian Institute of Technology Hyderabad',
   bottomRightLogoLink: 'https://www.iith.ac.in/',
-  contactEmail: 'contact@mindh-lab.org',
+  contactEmail: 'medinfolab@bme.iith.ac.in',
   contactPhone: '+1 (415) 555-0198',
-  address: 'Division of Medical Informatics, Health Sciences Center, University Medical Campus',
-  roomLocation: 'Health Sciences Tower, Suite 740, Clinical Simulation Wing',
+  address: 'IITH Road, Near NH-65, Sangareddy, Kandi, Telangana 502285',
+  roomLocation: 'BM112, Biomedical & Biotech (BTBM) Building',
   visitingHours: 'Monday - Friday: 09:00 - 17:00 (By Appointment)',
   socialLinks: {
     linkedin: 'https://www.linkedin.com/company/medical-informatics-and-digital-health-lab?trk=public_post_follow-view-profile',

@@ -82,20 +82,27 @@ export function SiteFooter() {
           </div>
         </div>
 
-        {/* Headquarters */}
+        {/* Lab Address & Contact */}
         <div>
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-maroon-700 dark:text-maroon-400">
-            Headquarters
+            Lab Address
           </p>
           <div className="mt-4 space-y-2 text-xs text-slate-600 dark:text-slate-300">
             <p className="flex items-start gap-1.5">
               <MapPin className="w-3.5 h-3.5 text-maroon-700 shrink-0 mt-0.5" />
-              <span>{settings.address || 'Division of Medical Informatics, Health Sciences Center'}</span>
+              <span className="whitespace-pre-line">
+                {[
+                  settings.roomLocation || 'BM112, Biomedical & Biotech (BTBM) Building',
+                  settings.address || 'IITH Road, Near NH-65, Sangareddy, Kandi, Telangana 502285',
+                ]
+                  .filter(Boolean)
+                  .join('\n')}
+              </span>
             </p>
             <p className="flex items-center gap-1.5">
               <Mail className="w-3.5 h-3.5 text-maroon-700 shrink-0" />
-              <a href={`mailto:${settings.contactEmail || 'contact@mindh-lab.org'}`} className="hover:underline">
-                {settings.contactEmail || 'contact@mindh-lab.org'}
+              <a href={`mailto:${settings.contactEmail || 'medinfolab@bme.iith.ac.in'}`} className="hover:underline">
+                {settings.contactEmail || 'medinfolab@bme.iith.ac.in'}
               </a>
             </p>
           </div>

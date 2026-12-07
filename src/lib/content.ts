@@ -1,4 +1,40 @@
+import { doc, getDoc } from "firebase/firestore";
+import { db } from "./firebase";
 import { getCollection } from "./firestore";
+import facultyFallback from "@/data/faculty.json";
+
+export type FacultyEntry = {
+  id: string;
+  title: string;
+  description?: string;
+  order: number;
+};
+
+export type FacultyAcademicLink = {
+  id: string;
+  label: string;
+  url: string | null;
+  order: number;
+};
+
+export type FacultyProfile = {
+  id: string;
+  name: string;
+  role: string;
+  department: string;
+  institution: string;
+  labRole?: string;
+  photo: {
+    url: string;
+    alt: string;
+  };
+  about: string;
+  research: FacultyEntry[];
+  honours: FacultyEntry[];
+  professionalActivities: FacultyEntry[];
+  academicLinks: FacultyAcademicLink[];
+  appointmentsEducation: FacultyEntry[];
+};
 
 export type ResearchArea = {
   id: string;
@@ -53,7 +89,9 @@ export type TeamMember = {
   summary: string;
   initials: string;
   order?: number;
+  orderIndex?: number;
   avatarUrl?: string;
+  avatarFocus?: { x: number; y: number; zoom: number };
   category?: string;
   subType?: string;
   credentials?: string;
@@ -63,7 +101,19 @@ export type TeamMember = {
   focus?: string[];
   skills?: string[];
   contributions?: string[];
-  social?: any;
+  social?: {
+    email?: string;
+    linkedin?: string;
+    scholar?: string;
+    orcid?: string;
+  };
+  email?: string;
+  linkedinUrl?: string;
+  orcidUrl?: string;
+  scholarUrl?: string;
+  showEmail?: boolean;
+  isPublic?: boolean;
+  published?: boolean;
 };
 
 export { navigation } from "./navigation";
@@ -89,7 +139,38 @@ export async function getNewsItems(): Promise<NewsItem[]> {
 }
 
 export async function getTeamMembers(): Promise<TeamMember[]> {
-  const fromFirestore = await getCollection<TeamMember>("team");
-  return fromFirestore || [];
+  const fromFirestore = await getCollection<TeamMember & { recordType?: string }>("team");
+  return (fromFirestore || []).filter(
+    (m) => m.id !== "faculty-profile" && m.recordType !== "faculty-profile"
+  );
 }
 
+export async function getFacultyProfile(): Promise<FacultyProfile> {
+  const base = facultyFallback as unknown as FacultyProfile;
+  try {
+    const snap = await getDoc(doc(db, "team", "faculty-profile"));
+    if (!snap.exists()) return base;
+    const data = snap.data() as Partial<FacultyProfile>;
+    return {
+      ...base,
+      ...data,
+      id: "faculty-profile",
+      photo: {
+        url: data.photo?.url || base.photo?.url || "/media/nagarajan-ganapathy-portrait.jpg",
+        alt: data.photo?.alt || base.photo?.alt || `Portrait of ${data.name || base.name}`,
+      },
+      research: Array.isArray(data.research) ? data.research : base.research,
+      honours: Array.isArray(data.honours) ? data.honours : base.honours,
+      professionalActivities: Array.isArray(data.professionalActivities)
+        ? data.professionalActivities
+        : base.professionalActivities,
+      academicLinks: Array.isArray(data.academicLinks) ? data.academicLinks : base.academicLinks,
+      appointmentsEducation: Array.isArray(data.appointmentsEducation)
+        ? data.appointmentsEducation
+        : base.appointmentsEducation,
+    };
+  } catch (error) {
+    console.error('Error reading Firestore doc "team/faculty-profile":', error);
+    return base;
+  }
+}

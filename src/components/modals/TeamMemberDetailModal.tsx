@@ -46,7 +46,16 @@ export function TeamMemberDetailModal({ member, onClose }: Props) {
             {/* Avatar */}
             <div className="h-24 w-24 shrink-0 overflow-hidden rounded-full border-4 border-white bg-slate-200 shadow-md sm:h-32 sm:w-32">
               {Boolean(member.avatarUrl && member.avatarUrl.trim()) ? (
-                <img src={member.avatarUrl} alt={member.name} className="h-full w-full object-cover" />
+                <img
+                  src={member.avatarUrl}
+                  alt={member.name}
+                  className="h-full w-full object-cover"
+                  style={member.avatarFocus ? {
+                    objectPosition: `${member.avatarFocus.x}% ${member.avatarFocus.y}%`,
+                    transform: `scale(${member.avatarFocus.zoom})`,
+                    transformOrigin: `${member.avatarFocus.x}% ${member.avatarFocus.y}%`,
+                  } : undefined}
+                />
               ) : (
                 <div className="flex h-full w-full items-center justify-center text-3xl font-bold text-slate-400">
                   {member.name.substring(0, 2).toUpperCase()}

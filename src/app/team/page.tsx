@@ -321,11 +321,16 @@ export default function TeamPage() {
                   <div>
                     {/* Avatar & Category Badge (with Regular/External distinctions) */}
                     <div className="flex items-start justify-between gap-4 mb-4">
-                      <div className="relative">
+                      <div className="relative w-20 h-20 overflow-hidden rounded-2xl border-2 border-slate-100 dark:border-slate-800 group-hover:border-maroon-300 transition-colors shadow-sm">
                         <img
                           src={member.avatarUrl || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=400'}
                           alt={member.name}
-                          className="w-20 h-20 rounded-2xl object-cover border-2 border-slate-100 dark:border-slate-800 group-hover:border-maroon-300 transition-colors shadow-sm"
+                          className="w-full h-full object-cover"
+                          style={member.avatarFocus ? {
+                            objectPosition: `${member.avatarFocus.x}% ${member.avatarFocus.y}%`,
+                            transform: `scale(${member.avatarFocus.zoom})`,
+                            transformOrigin: `${member.avatarFocus.x}% ${member.avatarFocus.y}%`,
+                          } : undefined}
                           onError={(e) => {
                             (e.target as HTMLImageElement).src =
                               'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=400';

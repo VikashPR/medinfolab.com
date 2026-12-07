@@ -19,7 +19,7 @@ export function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200/90 dark:border-slate-800 bg-white/95 dark:bg-[#120609]/95 backdrop-blur-md transition-colors">
-      <div className="w-full max-w-[94rem] mx-auto px-4 sm:px-6 lg:px-8 flex min-h-[80px] items-center justify-between gap-3 lg:gap-6">
+      <div className="w-full px-2 sm:px-3 lg:px-4 flex min-h-[80px] items-center justify-between gap-2 lg:gap-4">
         {/* Top-Left: MINDH Logo linking to Home */}
         <Link
           href="/"

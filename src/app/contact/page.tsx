@@ -24,7 +24,6 @@ export default function ContactPage() {
     email: '',
     affiliation: '',
     role: 'Academic Researcher',
-    interestType: 'Research Collaboration',
     message: '',
   });
 
@@ -68,7 +67,6 @@ export default function ContactPage() {
       email: '',
       affiliation: '',
       role: 'Academic Researcher',
-      interestType: 'Research Collaboration',
       message: '',
     });
   };
@@ -153,7 +151,6 @@ export default function ContactPage() {
                         required
                         value={formData.name}
                         onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                        placeholder="Dr. Jane Doe / John Smith"
                         className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-maroon-500"
                       />
                     </div>
@@ -167,7 +164,6 @@ export default function ContactPage() {
                         required
                         value={formData.email}
                         onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                        placeholder="j.doe@institution.edu"
                         className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-maroon-500"
                       />
                     </div>
@@ -182,7 +178,6 @@ export default function ContactPage() {
                         type="text"
                         value={formData.affiliation}
                         onChange={(e) => setFormData({ ...formData, affiliation: e.target.value })}
-                        placeholder="e.g. Stanford Medicine / NHS Trust"
                         className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-maroon-500"
                       />
                     </div>
@@ -208,24 +203,6 @@ export default function ContactPage() {
 
                   <div>
                     <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                      Inquiry Category *
-                    </label>
-                    <select
-                      value={formData.interestType}
-                      onChange={(e) => setFormData({ ...formData, interestType: e.target.value })}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-maroon-500"
-                    >
-                      <option value="Research Collaboration">Multi-Center Research Collaboration</option>
-                      <option value="Clinical Trial Deployment">Clinical Trial Site Deployment / Validation</option>
-                      <option value="PhD / Postdoc Position Inquiry">Prospective PhD / Postdoc Position Inquiry</option>
-                      <option value="Facility & Testing Rig Access">Facility & Testbed Rig Access Request</option>
-                      <option value="Industry Sponsorship">Industry Sponsorship / Technology Licensing</option>
-                      <option value="General Inquiry">General Academic Inquiry</option>
-                    </select>
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                       Message / Project Scope *
                     </label>
                     <textarea
@@ -233,7 +210,6 @@ export default function ContactPage() {
                       required
                       value={formData.message}
                       onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                      placeholder="Please outline the nature of your inquiry, prospective protocol dates, research synergies, or candidate qualifications..."
                       className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-maroon-500"
                     />
                   </div>
@@ -267,9 +243,9 @@ export default function ContactPage() {
                 </div>
                 <div>
                   <h3 className="font-bold text-slate-900 dark:text-white text-base">
-                    Laboratory Location
+                    Lab Address
                   </h3>
-                  <p className="text-xs text-slate-500">Center for Medical Informatics</p>
+                  <p className="text-xs text-slate-500">Department of Biomedical Engineering, IIT Hyderabad</p>
                 </div>
               </div>
 
@@ -278,19 +254,19 @@ export default function ContactPage() {
                   <MapPin className="w-4 h-4 text-maroon-700 dark:text-maroon-400 shrink-0 mt-0.5" />
                   <div>
                     <strong className="text-slate-900 dark:text-white block">
-                      {settings.roomLocation || 'Medical Sciences Complex, Clinical Simulation Wing'}
+                      {settings.roomLocation || 'BM112, Biomedical & Biotech (BTBM) Building'}
                     </strong>
-                    <span>{settings.address || 'Division of Medical Informatics, Health Sciences Center'}</span>
+                    <span>{settings.address || 'IITH Road, Near NH-65, Sangareddy, Kandi, Telangana 502285'}</span>
                   </div>
                 </div>
 
                 <div className="flex items-center gap-2.5">
                   <Mail className="w-4 h-4 text-maroon-700 dark:text-maroon-400 shrink-0" />
                   <a
-                    href={`mailto:${settings.contactEmail || 'contact@mindh-lab.org'}`}
+                    href={`mailto:${settings.contactEmail || 'medinfolab@bme.iith.ac.in'}`}
                     className="hover:text-maroon-800 dark:hover:text-maroon-400 transition-colors font-mono"
                   >
-                    {settings.contactEmail || 'contact@mindh-lab.org'}
+                    {settings.contactEmail || 'medinfolab@bme.iith.ac.in'}
                   </a>
                 </div>
 

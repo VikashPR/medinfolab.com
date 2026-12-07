@@ -20,15 +20,19 @@ export interface Publication {
 
 export interface ResearchPillar {
   id: string;
+  slug?: string;
   title: string;
   subtitle: string;
+  summary?: string;
   description: string;
+  imageUrl?: string;
   technologies: string[];
   metrics: { label: string; value: string }[];
   icon: string;
   grantNumber?: string;
   status?: string;
   published?: boolean;
+  order?: number;
   orderIndex?: number;
 }
 
@@ -130,6 +134,7 @@ export interface TeamMember {
   awards?: AwardItem[];
   social?: { email?: string; linkedin?: string; scholar?: string; };
   avatarUrl: string;
+  avatarFocus?: { x: number; y: number; zoom: number };
   // External & social links
   email?: string;
   scholarUrl?: string;

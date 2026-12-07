@@ -17,9 +17,25 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root { color-scheme: light; }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; scroll-padding-top: 88px; }
 body { background: #ffffff; color: #0f172a; }
 ::selection { background: #fce7eb; color: #6a041d; }
+
+@layer base {
+  p {
+    text-align: justify;
+    text-justify: inter-word;
+    hyphens: auto;
+    -webkit-hyphens: auto;
+    hyphenate-limit-chars: 6 3 2;
+    word-spacing: -0.02em;
+  }
+  .text-center p {
+    text-align: center;
+    hyphens: none;
+    word-spacing: normal;
+  }
+}
 
 @keyframes hero-progress {
   from { width: 0%; }

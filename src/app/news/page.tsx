@@ -19,12 +19,10 @@ export default function NewsPage() {
   const [newsList, setNewsList] = useState<LabNewsItem[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
-  // Filter & Search
+  // Search
   const [searchQuery, setSearchQuery] = useState<string>('');
-  const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [visibleCount, setVisibleCount] = useState<number>(PAGE_SIZE);
-
-  const categories = ['All', 'Paper Accepted', 'Grant Award', 'Clinical Pilot', 'Keynote', 'Lab Update'];
+  const [failedImageIds, setFailedImageIds] = useState<Record<string, boolean>>({});
 
   const fetchNews = async () => {
     setIsLoading(true);
@@ -54,16 +52,14 @@ export default function NewsPage() {
 
   // Filtered list
   const filteredNews = newsList.filter((item) => {
-    const matchesCat = selectedCategory === 'All' || item.category === selectedCategory;
     const query = searchQuery.toLowerCase().trim();
-    const matchesSearch =
+    return (
       !query ||
       item.title.toLowerCase().includes(query) ||
       item.description.toLowerCase().includes(query) ||
       (item.summary && item.summary.toLowerCase().includes(query)) ||
-      (item.category || "").toLowerCase().includes(query);
-
-    return matchesCat && matchesSearch;
+      (item.category || "").toLowerCase().includes(query)
+    );
   });
 
   const displayedNews = filteredNews.slice(0, visibleCount);
@@ -112,54 +108,25 @@ export default function NewsPage() {
               News & Announcements
             </h1>
             <p className="mt-3 text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed">
-              Stay current on our clinical hospital deployments, research grants, high-impact journal acceptances, and lab milestones.
+              Stay up to date with the latest research, publications, milestones, and event announcements from the MinDH Lab team.
             </p>
           </div>
         </div>
 
-        {/* Search & Category Filter Bar */}
-        <div className="bg-slate-50 dark:bg-[#18080e] p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-800/80 mb-8 space-y-4">
-          <div className="flex flex-col md:flex-row gap-4">
-            <div className="relative flex-1">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => {
-                  setSearchQuery(e.target.value);
-                  setVisibleCount(PAGE_SIZE);
-                }}
-                placeholder="Search announcements, papers, clinical trials, or grants..."
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-maroon-500"
-              />
-            </div>
-          </div>
-
-          {/* Category Chips */}
-          <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-200/60 dark:border-slate-800/60">
-            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 mr-1">
-              Category:
-            </span>
-            {categories.map((cat) => {
-              const active = selectedCategory === cat;
-              return (
-                <button
-                  key={cat}
-                  type="button"
-                  onClick={() => {
-                    setSelectedCategory(cat);
-                    setVisibleCount(PAGE_SIZE);
-                  }}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-medium transition-all ${
-                    active
-                      ? 'bg-maroon-800 text-white shadow-sm'
-                      : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-slate-800'
-                  }`}
-                >
-                  {cat}
-                </button>
-              );
-            })}
+        {/* Search Bar */}
+        <div className="bg-slate-50 dark:bg-[#18080e] p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-800/80 mb-8">
+          <div className="relative">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => {
+                setSearchQuery(e.target.value);
+                setVisibleCount(PAGE_SIZE);
+              }}
+              placeholder="Search announcements, papers, milestones, or grants..."
+              className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-maroon-500"
+            />
           </div>
         </div>
 
@@ -169,16 +136,15 @@ export default function NewsPage() {
             Showing <strong className="text-slate-900 dark:text-white">{displayedNews.length}</strong> of{' '}
             <strong className="text-slate-900 dark:text-white">{filteredNews.length}</strong> news items
           </span>
-          {(searchQuery || selectedCategory !== 'All') && (
+          {searchQuery && (
             <button
               onClick={() => {
                 setSearchQuery('');
-                setSelectedCategory('All');
                 setVisibleCount(PAGE_SIZE);
               }}
               className="text-maroon-700 dark:text-maroon-400 hover:underline font-medium"
             >
-              Reset filters
+              Clear search
             </button>
           )}
         </div>
@@ -211,35 +177,51 @@ export default function NewsPage() {
                 className="group flex flex-col justify-between rounded-2xl overflow-hidden bg-white dark:bg-[#15070b] border border-slate-200/80 dark:border-slate-800 hover:border-maroon-200 dark:hover:border-maroon-900/60 shadow-sm hover:shadow-md transition-all duration-300"
               >
                 <div>
-                  {/* Visual Image */}
-                  <div className="relative h-48 sm:h-52 overflow-hidden bg-slate-100 dark:bg-slate-900">
-                    <img
-                      src={item.image || 'https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&q=80&w=800'}
-                      alt={item.title}
-                      referrerPolicy="no-referrer"
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                      onError={(e) => {
-                        (e.target as HTMLImageElement).src =
-                          'https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&q=80&w=800';
-                      }}
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-60" />
+                  {item.image?.trim() && !failedImageIds[item.id] ? (
+                    <div className="relative h-48 sm:h-52 overflow-hidden bg-slate-100 dark:bg-slate-900">
+                      <img
+                        src={
+                          /^https:\/\/([^/]+\.)?(licdn\.com|rss\.app)\//i.test(item.image)
+                            ? `/api/news-image?url=${encodeURIComponent(item.image)}`
+                            : item.image
+                        }
+                        alt={item.title}
+                        referrerPolicy="no-referrer"
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        onError={() => {
+                          setFailedImageIds((prev) => ({ ...prev, [item.id]: true }));
+                        }}
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-60" />
 
-                    {/* Category badge */}
-                    <div className="absolute top-3 left-3">
+                      {/* Category badge */}
+                      <div className="absolute top-3 left-3">
+                        <span
+                          className={`text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full border shadow-sm backdrop-blur-md ${getCategoryClass(item.category || "")}`}
+                        >
+                          {item.category}
+                        </span>
+                      </div>
+
+                      {/* Date badge */}
+                      <div className="absolute bottom-3 left-3 flex items-center gap-1.5 text-xs font-semibold text-white/95">
+                        <Calendar className="w-3.5 h-3.5" />
+                        <span>{item.date}</span>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="px-6 pt-6 flex items-center justify-between gap-3">
                       <span
-                        className={`text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full border shadow-sm backdrop-blur-md ${getCategoryClass(item.category || "")}`}
+                        className={`text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full border ${getCategoryClass(item.category || "")}`}
                       >
                         {item.category}
                       </span>
+                      <span className="flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400">
+                        <Calendar className="w-3.5 h-3.5" />
+                        <span>{item.date}</span>
+                      </span>
                     </div>
-
-                    {/* Date badge */}
-                    <div className="absolute bottom-3 left-3 flex items-center gap-1.5 text-xs font-semibold text-white/95">
-                      <Calendar className="w-3.5 h-3.5" />
-                      <span>{item.date}</span>
-                    </div>
-                  </div>
+                  )}
 
                   {/* Body Content */}
                   <div className="p-6 space-y-3">
