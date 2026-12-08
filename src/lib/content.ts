@@ -116,8 +116,6 @@ export type TeamMember = {
   published?: boolean;
 };
 
-export { navigation } from "./navigation";
-
 export async function getResearchAreas(): Promise<ResearchArea[]> {
   const fromFirestore = await getCollection<ResearchArea>("research");
   return fromFirestore || [];

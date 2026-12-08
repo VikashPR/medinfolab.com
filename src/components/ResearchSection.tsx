@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
-import Link from "next/link";
 import type { ResearchArea } from "@/lib/content";
 
 export interface ResearchSectionItem extends ResearchArea {
@@ -53,10 +52,10 @@ export function ResearchSection({
   const renderCard = (area: ResearchSectionItem, idx: number, isDuplicate: boolean) => {
     const key = `${isDuplicate ? "dup" : "main"}-${area.id}`;
     return (
-      <Link
+      <a
         key={key}
         className="rc research-slide"
-        href={`/research#${area.slug || area.id}`}
+        href="#research"
         style={{ "--c": String(idx % 3) } as CSSProperties}
         tabIndex={isDuplicate ? -1 : undefined}
       >
@@ -88,7 +87,7 @@ export function ResearchSection({
         <p style={{ overflowWrap: "anywhere" }}>
           {area.summary || area.description}
         </p>
-      </Link>
+      </a>
     );
   };
 
@@ -107,14 +106,6 @@ export function ResearchSection({
           <h2 className="big2 faculty-editorial-heading research-title">
             Research Areas
           </h2>
-          <div className="team-carousel-actions">
-            <Link className="more team-all-link" href="/research">
-              View all research
-              <svg viewBox="0 0 16 10">
-                <path d="M1 5h13M10 1l4.5 4L10 9" />
-              </svg>
-            </Link>
-          </div>
         </div>
 
         {isLoading ? (

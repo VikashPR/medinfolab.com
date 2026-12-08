@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
-import "@/app/landing.css";
 
 const svgNamespace = "http://www.w3.org/2000/svg";
 
@@ -18,7 +17,7 @@ export function LandingMotion({ children }: { children: ReactNode }) {
     ).matches;
 
     const updateHeaderHeight = () => {
-      const headerHeight = [".brandbar", ".ann", ".top", "body > header", "header.sticky"].reduce(
+      const headerHeight = [".brandbar", ".ann", ".top"].reduce(
         (height, selector) =>
           height +
           (document.querySelector<HTMLElement>(selector)?.offsetHeight ?? 0),

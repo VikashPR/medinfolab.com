@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
 import type { Publication as ContentPublication } from "@/lib/content";
 import fallbackData from "@/data/publications.json";
 
@@ -167,23 +166,6 @@ export function PublicationsSection({
           <span id="p-count" aria-live="polite">
             {countText}
           </span>
-          <div className="p-more-wrap">
-            <Link
-              id="p-more"
-              href="/publications"
-              style={{
-                display: "inline-block",
-                padding: "9px 14px",
-                border: "1px solid #d9dde1",
-                borderRadius: "6px",
-                background: "white",
-                color: "#BD1E3C",
-                fontWeight: 600,
-              }}
-            >
-              View all publications →
-            </Link>
-          </div>
           <a
             href="https://scholar.google.com/citations?user=Bja-JAwAAAAJ"
             target="_blank"

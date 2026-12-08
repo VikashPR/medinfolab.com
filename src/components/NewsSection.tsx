@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
-import Link from "next/link";
 import type { NewsItem } from "@/lib/content";
 import { NewsCardFigure } from "@/components/NewsCardImage";
 
@@ -104,15 +103,15 @@ export function NewsSection({
     }
 
     return (
-      <Link
+      <a
         key={key}
         className="nc rv news-slide"
-        href="/news"
+        href="#news"
         style={delayStyle}
         tabIndex={isDuplicate ? -1 : undefined}
       >
         {cardBody}
-      </Link>
+      </a>
     );
   };
 
@@ -129,14 +128,6 @@ export function NewsSection({
           }}
         >
           <h2 className="big2 rv">News</h2>
-          <div className="team-carousel-actions">
-            <Link className="more rv team-all-link" href="/news">
-              View all news
-              <svg viewBox="0 0 16 10">
-                <path d="M1 5h13M10 1l4.5 4L10 9" />
-              </svg>
-            </Link>
-          </div>
         </div>
 
         {isLoading ? (

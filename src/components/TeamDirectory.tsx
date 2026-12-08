@@ -1,9 +1,27 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
 import type { TeamMember as FirestoreTeamMember } from "@/lib/content";
-import { getCategoryPriority } from "@/lib/teamUtils";
+
+const CATEGORY_PRIORITY_ORDER: Record<string, number> = {
+  Professor: 1,
+  Faculty: 1,
+  "Post Doc": 2,
+  Researchers: 2,
+  PhD: 3,
+  "PhD Scholars": 3,
+  "M.tech": 4,
+  Students: 4,
+  Interns: 5,
+  Inters: 5,
+  "Project Staff": 6,
+  Alumni: 7,
+  Collaborators: 8,
+};
+
+function getCategoryPriority(category: string): number {
+  return CATEGORY_PRIORITY_ORDER[category] ?? 99;
+}
 
 export interface TeamMember {
   id: string;
@@ -372,12 +390,6 @@ export function TeamDirectory({
                 </button>
               </div>
             )}
-            <Link className="more team-all-link" href="/team">
-              View all team
-              <svg viewBox="0 0 16 10">
-                <path d="M1 5h13M10 1l4.5 4L10 9" />
-              </svg>
-            </Link>
           </div>
         </div>
 

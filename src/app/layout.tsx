@@ -1,62 +1,104 @@
 import type { Metadata } from "next";
-import { DM_Sans, Newsreader, Schibsted_Grotesk } from "next/font/google";
+import { Newsreader, Schibsted_Grotesk } from "next/font/google";
 import "./globals.css";
-import { SiteHeader } from "@/components/site-header";
-import { SiteFooter } from "@/components/site-footer";
-import { SiteSettingsProvider } from "@/context/SiteSettingsContext";
 
-const sans = DM_Sans({ subsets: ["latin"], variable: "--font-sans" });
-const serif = Newsreader({ subsets: ["latin"], variable: "--font-serif" });
-const schibsted = Schibsted_Grotesk({
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://medinfolab.com";
+
+const sans = Schibsted_Grotesk({
   subsets: ["latin"],
   variable: "--font-schibsted",
   weight: ["400", "500", "600", "700"],
   display: "swap",
 });
-const newsreader = Newsreader({
+
+const serif = Newsreader({
   subsets: ["latin"],
   variable: "--font-newsreader",
   weight: ["400", "500", "600", "700"],
+  style: ["normal", "italic"],
   display: "swap",
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: {
-    default: "MINDH Laboratory | Medical Informatics & Digital Health",
-    template: "%s | MINDH Laboratory",
+    default: "MInDH Lab | Medical Informatics and Digital Health, IIT Hyderabad",
+    template: "%s | MInDH Lab, IIT Hyderabad",
   },
   description:
-    "The Medical Informatics and Digital Health Laboratory studies clinical data, physiological signals, and digital health systems.",
-  keywords: ["medical informatics", "digital health", "clinical research", "physiological signals"],
+    "Wearable and camera-based AI that tracks stress, emotion and attention from heart, breath and skin signals. IIT Hyderabad.",
+  keywords: [
+    "MInDH Lab",
+    "Medical Informatics",
+    "Digital Health",
+    "IIT Hyderabad",
+    "Dr. Nagarajan Ganapathy",
+    "physiological signals",
+    "wearable sensing",
+    "remote photoplethysmography",
+    "rPPG",
+    "explainable AI",
+    "affective computing",
+  ],
+  authors: [
+    { name: "Dr. Nagarajan Ganapathy" },
+    { name: "MInDH Lab, IIT Hyderabad" },
+  ],
+  alternates: {
+    canonical: "/",
+  },
   icons: {
     icon: [
-      { url: '/favicon.ico', sizes: 'any' },
-      { url: '/icon.png', type: 'image/png', sizes: '256x256' },
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/icon.png", type: "image/png", sizes: "256x256" },
     ],
-    shortcut: '/favicon.ico',
-    apple: [
-      { url: '/apple-icon.png', sizes: '180x180', type: 'image/png' },
-    ],
+    shortcut: "/favicon.ico",
+    apple: [{ url: "/apple-icon.png", sizes: "180x180", type: "image/png" }],
   },
   openGraph: {
-    title: "MINDH Laboratory",
-    description: "Medical Informatics and Digital Health research.",
+    title: "MInDH Lab | Medical Informatics and Digital Health, IIT Hyderabad",
+    description:
+      "Wearable and camera-based AI that tracks stress, emotion and attention from heart, breath and skin signals. IIT Hyderabad.",
+    url: "/",
     type: "website",
-    siteName: "MINDH Laboratory",
+    siteName: "MInDH Lab",
+    locale: "en_IN",
+    images: [
+      {
+        url: "/media/members-of-the-medical-informatics-and-digital-health-l-00912ff33d.jpg",
+        width: 1200,
+        height: 800,
+        alt: "Members of the Medical Informatics and Digital Health Laboratory at IIT Hyderabad",
+      },
+    ],
   },
-  robots: { index: true, follow: true },
+  twitter: {
+    card: "summary_large_image",
+    title: "MInDH Lab | Medical Informatics and Digital Health, IIT Hyderabad",
+    description:
+      "Wearable and camera-based AI that tracks stress, emotion and attention from heart, breath and skin signals. IIT Hyderabad.",
+    images: [
+      "/media/members-of-the-medical-informatics-and-digital-health-l-00912ff33d.jpg",
+    ],
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default function RootLayout({
+  children,
+}: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${schibsted.variable} ${newsreader.variable}`}>
-      <body className={`${sans.variable} ${serif.variable} font-sans`}>
-        <SiteSettingsProvider>
-          <SiteHeader />
-          <main>{children}</main>
-          <SiteFooter />
-        </SiteSettingsProvider>
-      </body>
+    <html lang="en" className={`${sans.variable} ${serif.variable}`}>
+      <body>{children}</body>
     </html>
   );
 }

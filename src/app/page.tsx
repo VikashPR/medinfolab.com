@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import { LandingMotion } from "@/components/LandingMotion";
-import Link from "next/link";
+import { HeaderNav } from "@/components/HeaderNav";
 import { FacultySection } from "@/components/FacultySection";
 import { ResearchSection } from "@/components/ResearchSection";
 import { PublicationsSection } from "@/components/PublicationsSection";
@@ -100,7 +100,8 @@ export default async function LandingPage() {
     </defs>
   </svg>
       <div className="page">
-        <section className="wrap stage" id="intro">
+        <HeaderNav />
+        <main className="wrap stage" id="intro">
       <div className="lead">
         <div className="hero-copy">
           <p className="welcome">Welcome to the</p>
@@ -397,7 +398,7 @@ export default async function LandingPage() {
           </div>
         </div>
       </section>
-    </section>
+    </main>
         <FacultySection initialFaculty={facultyProfile} />
         <ResearchSection initialResearch={researchAreas} />
         <PublicationsSection initialPublications={publications} />
@@ -414,9 +415,33 @@ export default async function LandingPage() {
         <h2 className="rv">Join the lab.</h2>
         <p className="rv" style={{"--rd": ".08s"} as CSSProperties}>We welcome PhD students, postdocs and project staff interested in AI for health.
           Tell us what you want to build.</p>
-        <Link className="btn-w rv" href="/contact" style={{"--rd": ".16s"} as CSSProperties}>Get in touch</Link>
+        <a className="btn-w rv" href="#contact" style={{"--rd": ".16s"} as CSSProperties}>Get in touch</a>
       </div>
     </section>
+        <footer className="foot" id="contact">
+      <div className="wrap">
+        <div className="fgrid">
+          <div className="fbrand">
+            <div className="flogos"><img alt="Indian Institute of Technology Hyderabad"
+                src="/media/indian-institute-of-technology-hyderabad-56a8392e25.png" /><img
+                alt="MINDH Lab"
+                src="/media/mindh-medical-informatics-and-digital-health-lab-93f93b4145.png" />
+            </div>
+            <p>Department of Biomedical Engineering<br />Indian Institute of Technology Hyderabad<br />Kandi,
+              Sangareddy, Telangana, India</p>
+          </div>
+          <nav aria-label="Lab">
+            <h4>Lab</h4><a href="#research">Research</a><a href="#publications">Publications</a><a
+              href="#news">News</a><a href="#people">People</a><a href="#join">Join</a>
+          </nav>
+          <nav aria-label="Institute">
+            <h4>Institute</h4><a href="https://iith.ac.in">IIT Hyderabad</a><a href="https://iith.ac.in/bme">Biomedical
+              Engineering</a><a href="https://iith.ac.in/bme/gnagarajan">Faculty profile</a>
+          </nav>
+        </div>
+        <div className="fbase"><span>© 2026 MINDH Lab, IIT Hyderabad</span></div>
+      </div>
+    </footer>
       </div>
     </LandingMotion>
   );
