@@ -147,7 +147,7 @@ function Avatar({ member }: { member: TeamMember }) {
   return (
     <div className="team-avatar">
       {member.avatar ? (
-        <img src={member.avatar} alt={member.name} style={focusStyle} />
+        <img src={member.avatar} alt={member.name} loading="lazy" decoding="async" style={focusStyle} />
       ) : (
         <svg viewBox="0 0 48 48" aria-hidden="true" fill="currentColor">
           <circle cx="24" cy="15" r="9" />

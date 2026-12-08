@@ -74,7 +74,7 @@ export function NewsSection({
             src={imgSrc}
             alt={isDuplicate ? "" : item.title}
             className="imgph nimg"
-            loading="eager"
+            loading="lazy"
           />
         )}
         <span className="d">{item.date || item.category}</span>

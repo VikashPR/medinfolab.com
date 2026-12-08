@@ -66,7 +66,8 @@ export function ResearchSection({
               className="art"
               src={area.imageUrl}
               alt={isDuplicate ? "" : area.title}
-              loading="eager"
+              loading="lazy"
+              decoding="async"
               referrerPolicy="no-referrer"
             />
           ) : (
