@@ -147,7 +147,7 @@ function Avatar({ member }: { member: TeamMember }) {
   return (
     <div className="team-avatar">
       {member.avatar ? (
-        <img src={member.avatar} alt={member.name} loading="lazy" decoding="async" style={focusStyle} />
+        <img src={member.avatar} alt={member.name} style={focusStyle} />
       ) : (
         <svg viewBox="0 0 48 48" aria-hidden="true" fill="currentColor">
           <circle cx="24" cy="15" r="9" />
@@ -208,12 +208,8 @@ export function TeamDirectory({
   const [selectedMember, setSelectedMember] = useState<TeamMember | null>(null);
 
   useEffect(() => {
-    if (initialTeam.length > 0) {
-      setIsLoading(false);
-      return;
-    }
     let active = true;
-    fetch("/api/team")
+    fetch("/api/team", { cache: "no-store" })
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (!active) return;
@@ -231,7 +227,7 @@ export function TeamDirectory({
     return () => {
       active = false;
     };
-  }, [initialTeam.length]);
+  }, []);
 
   const team = useMemo(() => {
     return rawTeam

@@ -2,11 +2,8 @@ import { NextResponse } from 'next/server';
 import { getPublications } from '@/lib/content';
 import { generateBibTeX } from '@/lib/openalex-sync';
 
-export const revalidate = 60;
-
-const CACHE_HEADERS = {
-  'Cache-Control': 'public, max-age=30, s-maxage=60, stale-while-revalidate=300',
-};
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
 
 export async function GET() {
   const items = await getPublications();
@@ -43,5 +40,5 @@ export async function GET() {
       orderIndex: p.order || 0,
     };
   });
-  return NextResponse.json({ success: true, publications: mapped }, { headers: CACHE_HEADERS });
+  return NextResponse.json({ success: true, publications: mapped });
 }

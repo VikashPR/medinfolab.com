@@ -62,7 +62,6 @@ export function NewsCardFigure({
         ref={imgRef}
         alt={alt}
         loading={loading}
-        decoding="async"
         fetchPriority={fetchPriority}
         referrerPolicy="no-referrer"
         src={cleanSrc}

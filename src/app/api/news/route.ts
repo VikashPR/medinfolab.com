@@ -1,11 +1,8 @@
 import { NextResponse } from 'next/server';
 import { getNewsItems } from '@/lib/content';
 
-export const revalidate = 60;
-
-const CACHE_HEADERS = {
-  'Cache-Control': 'public, max-age=30, s-maxage=60, stale-while-revalidate=300',
-};
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
 
 export async function GET() {
   const items = await getNewsItems();
@@ -35,5 +32,5 @@ export async function GET() {
       return a.order - b.order;
     });
 
-  return NextResponse.json({ success: true, news: mapped }, { headers: CACHE_HEADERS });
+  return NextResponse.json({ success: true, news: mapped });
 }
