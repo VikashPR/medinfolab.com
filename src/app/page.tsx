@@ -301,6 +301,20 @@ export default async function LandingPage() {
           <h2 className="rv" style={{"--rd": "1s"} as CSSProperties}><i>03</i><a href="#research">Deliver</a></h2>
         </article>
       </section>
+    </main>
+        <ResearchSection initialResearch={researchAreas} />
+        <FacultySection initialFaculty={facultyProfile} />
+        <section className="sec obs" id="people">
+          <div className="wrap">
+            <h2 className="big2 rv">People</h2>
+            <PeopleCarousel />
+            <TeamDirectory initialTeam={teamMembers} />
+          </div>
+        </section>
+        <PublicationsSection initialPublications={publications} />
+        <NewsSection initialNews={newsItems} />
+        <section className="sec" id="collaborations">
+          <div className="wrap">
       <section className="collab" aria-labelledby="collab-title">
         <div className="collab-head">
           <h2 id="collab-title">Collaborations</h2>
@@ -398,16 +412,6 @@ export default async function LandingPage() {
           </div>
         </div>
       </section>
-    </main>
-        <FacultySection initialFaculty={facultyProfile} />
-        <ResearchSection initialResearch={researchAreas} />
-        <PublicationsSection initialPublications={publications} />
-        <NewsSection initialNews={newsItems} />
-        <section className="sec obs" id="people">
-          <div className="wrap">
-            <h2 className="big2 rv">People</h2>
-            <PeopleCarousel />
-            <TeamDirectory initialTeam={teamMembers} />
           </div>
         </section>
         <section className="join obs" id="join">
