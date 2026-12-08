@@ -43,6 +43,8 @@ export type ResearchArea = {
   summary: string;
   description: string;
   order?: number;
+  orderIndex?: number;
+  published?: boolean;
   imageUrl?: string;
 };
 
