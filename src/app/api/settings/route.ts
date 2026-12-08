@@ -12,7 +12,14 @@ export async function GET() {
       return NextResponse.json({ success: true, settings: snap.data() });
     }
     return NextResponse.json({ success: true, settings: null });
-  } catch (error) {
+  } catch (error: unknown) {
+    const code =
+      error && typeof error === 'object' && 'code' in error
+        ? String((error as { code?: unknown }).code)
+        : '';
+    if (code === 'permission-denied') {
+      return NextResponse.json({ success: true, settings: null });
+    }
     console.error('Error fetching site settings from Firestore:', error);
     return NextResponse.json({ success: false, settings: null });
   }
