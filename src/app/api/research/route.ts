@@ -1,8 +1,11 @@
 import { NextResponse } from 'next/server';
 import { getResearchAreas } from '@/lib/content';
 
-export const dynamic = 'force-dynamic';
-export const revalidate = 0;
+export const revalidate = 60;
+
+const CACHE_HEADERS = {
+  'Cache-Control': 'public, max-age=30, s-maxage=60, stale-while-revalidate=300',
+};
 
 export async function GET() {
   const items = await getResearchAreas();
@@ -26,5 +29,5 @@ export async function GET() {
     }))
     .sort((a, b) => a.order - b.order);
 
-  return NextResponse.json({ success: true, research: mapped });
+  return NextResponse.json({ success: true, research: mapped }, { headers: CACHE_HEADERS });
 }

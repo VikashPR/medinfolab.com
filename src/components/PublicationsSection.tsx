@@ -62,8 +62,9 @@ export function PublicationsSection({
   );
 
   useEffect(() => {
+    if (initialPublications.length > 0) return;
     let active = true;
-    fetch("/api/publications", { cache: "no-store" })
+    fetch("/api/publications")
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (!active) return;
@@ -103,7 +104,7 @@ export function PublicationsSection({
     return () => {
       active = false;
     };
-  }, []);
+  }, [initialPublications.length]);
 
   const recent = useMemo(() => {
     return [...items]
