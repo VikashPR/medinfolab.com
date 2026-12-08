@@ -29,6 +29,10 @@ export default async function LandingPage() {
       getNewsItems(),
       getTeamMembers(),
     ]);
+  const totalPublicationsCount = publications.length;
+  const recentPublications = [...publications]
+    .sort((a, b) => (Number(b.year) || 0) - (Number(a.year) || 0))
+    .slice(0, 5);
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
@@ -401,7 +405,10 @@ export default async function LandingPage() {
     </section>
         <FacultySection initialFaculty={facultyProfile} />
         <ResearchSection initialResearch={researchAreas} />
-        <PublicationsSection initialPublications={publications} />
+        <PublicationsSection
+          initialPublications={recentPublications}
+          totalCount={totalPublicationsCount}
+        />
         <NewsSection initialNews={newsItems} />
         <section className="sec obs" id="people">
           <div className="wrap">

@@ -24,6 +24,10 @@ export function NewsSection({
   const [isLoading, setIsLoading] = useState<boolean>(initialNews.length === 0);
 
   useEffect(() => {
+    if (initialNews.length > 0) {
+      setIsLoading(false);
+      return;
+    }
     let active = true;
     fetch("/api/news", { cache: "no-store" })
       .then((res) => (res.ok ? res.json() : null))
@@ -43,7 +47,7 @@ export function NewsSection({
     return () => {
       active = false;
     };
-  }, []);
+  }, [initialNews.length]);
 
   const visibleItems = useMemo(() => {
     return items
@@ -74,7 +78,8 @@ export function NewsSection({
             src={imgSrc}
             alt={isDuplicate ? "" : item.title}
             className="imgph nimg"
-            loading="lazy"
+            loading={isDuplicate ? "lazy" : "eager"}
+            fetchPriority="low"
           />
         )}
         <span className="d">{item.date || item.category}</span>

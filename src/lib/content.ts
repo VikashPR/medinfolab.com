@@ -1,6 +1,4 @@
-import { doc, getDoc } from "firebase/firestore";
-import { db } from "./firebase";
-import { getCollection } from "./firestore";
+import { getCollection, getDocument } from "./firestore";
 import facultyFallback from "@/data/faculty.json";
 
 export type FacultyEntry = {
@@ -148,9 +146,8 @@ export async function getTeamMembers(): Promise<TeamMember[]> {
 export async function getFacultyProfile(): Promise<FacultyProfile> {
   const base = facultyFallback as unknown as FacultyProfile;
   try {
-    const snap = await getDoc(doc(db, "team", "faculty-profile"));
-    if (!snap.exists()) return base;
-    const data = snap.data() as Partial<FacultyProfile>;
+    const data = await getDocument<Partial<FacultyProfile>>("team", "faculty-profile");
+    if (!data) return base;
     return {
       ...base,
       ...data,

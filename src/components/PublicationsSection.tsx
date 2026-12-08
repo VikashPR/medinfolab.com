@@ -52,8 +52,10 @@ function formatFromContent(p: ContentPublication): PublicationItem {
 
 export function PublicationsSection({
   initialPublications = [],
+  totalCount,
 }: {
   initialPublications?: ContentPublication[];
+  totalCount?: number;
 }) {
   const [items, setItems] = useState<PublicationItem[]>(() =>
     initialPublications.length > 0
@@ -62,6 +64,7 @@ export function PublicationsSection({
   );
 
   useEffect(() => {
+    if (initialPublications.length > 0) return;
     let active = true;
     fetch("/api/publications", { cache: "no-store" })
       .then((res) => (res.ok ? res.json() : null))
@@ -103,7 +106,7 @@ export function PublicationsSection({
     return () => {
       active = false;
     };
-  }, []);
+  }, [initialPublications.length]);
 
   const recent = useMemo(() => {
     return [...items]
@@ -111,8 +114,10 @@ export function PublicationsSection({
       .slice(0, RECENT_LIMIT);
   }, [items]);
 
-  const countText = items.length
-    ? `Showing ${recent.length} recent of ${items.length} publications`
+  const resolvedTotal =
+    typeof totalCount === "number" && totalCount > 0 ? totalCount : items.length;
+  const countText = resolvedTotal
+    ? `Showing ${recent.length} recent of ${resolvedTotal} publications`
     : "0 publications";
 
   return (

@@ -102,7 +102,8 @@ export function PeopleCarousel() {
             src={slide.src}
             alt={slide.alt}
             hidden={slideIndex !== index}
-            loading={slideIndex === index ? "eager" : "lazy"}
+            loading="eager"
+            fetchPriority={slideIndex === 0 ? "auto" : "low"}
             decoding="async"
             draggable={false}
           />

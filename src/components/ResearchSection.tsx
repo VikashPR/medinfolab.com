@@ -18,6 +18,10 @@ export function ResearchSection({
   const [isLoading, setIsLoading] = useState<boolean>(initialResearch.length === 0);
 
   useEffect(() => {
+    if (initialResearch.length > 0) {
+      setIsLoading(false);
+      return;
+    }
     let active = true;
     fetch("/api/research", { cache: "no-store" })
       .then((res) => (res.ok ? res.json() : null))
@@ -37,7 +41,7 @@ export function ResearchSection({
     return () => {
       active = false;
     };
-  }, []);
+  }, [initialResearch.length]);
 
   const visibleItems = useMemo(() => {
     return items
@@ -66,7 +70,8 @@ export function ResearchSection({
               className="art"
               src={area.imageUrl}
               alt={isDuplicate ? "" : area.title}
-              loading="lazy"
+              loading={isDuplicate ? "lazy" : "eager"}
+              fetchPriority="low"
               decoding="async"
               referrerPolicy="no-referrer"
             />
