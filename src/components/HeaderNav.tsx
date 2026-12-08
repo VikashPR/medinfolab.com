@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 const NAV_ITEMS = [
   { href: "#intro", label: "Home" },
@@ -13,14 +15,32 @@ const NAV_ITEMS = [
 ] as const;
 
 export function HeaderNav() {
+  const pathname = usePathname();
+  const isHome = pathname === "/";
   const headerRef = useRef<HTMLElement>(null);
   const menuBtnRef = useRef<HTMLButtonElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [activeHref, setActiveHref] = useState<string>("#intro");
+  const [activeHref, setActiveHref] = useState<string>(
+    pathname.startsWith("/research")
+      ? "#research"
+      : pathname.startsWith("/publications")
+      ? "#publications"
+      : "#intro",
+  );
 
   useEffect(() => {
     const header = headerRef.current;
     if (!header) return;
+
+    if (!isHome) {
+      setActiveHref(
+        pathname.startsWith("/research")
+          ? "#research"
+          : pathname.startsWith("/publications")
+          ? "#publications"
+          : "#intro",
+      );
+    }
 
     const entries = NAV_ITEMS.map((item) => ({
       href: item.href,
@@ -92,7 +112,7 @@ export function HeaderNav() {
       window.removeEventListener("load", handleResize);
       resizeObserver?.disconnect();
     };
-  }, []);
+  }, [isHome, pathname]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -125,13 +145,13 @@ export function HeaderNav() {
   return (
     <header className="top" ref={headerRef}>
       <nav aria-label="Primary" className="wrap nav">
-        <a aria-label="MINDH Lab home" className="nav-logo" href="#intro">
+        <Link aria-label="MINDH Lab home" className="nav-logo" href={isHome ? "#intro" : "/"}>
           <img
             alt="MINDH, Medical Informatics and Digital Health Lab"
             className="mindh"
             src="/media/mindh-medical-informatics-and-digital-health-lab-93f93b4145.png"
           />
-        </a>
+        </Link>
         <button
           ref={menuBtnRef}
           className="mobile-menu"
@@ -169,15 +189,18 @@ export function HeaderNav() {
             }
           }}
         >
-          {NAV_ITEMS.map((item) => (
-            <a
-              key={item.href}
-              href={item.href}
-              aria-current={activeHref === item.href ? "location" : undefined}
-            >
-              {item.label}
-            </a>
-          ))}
+          {NAV_ITEMS.map((item) => {
+            const targetHref = isHome ? item.href : `/${item.href}`;
+            return (
+              <Link
+                key={item.href}
+                href={targetHref}
+                aria-current={activeHref === item.href ? "location" : undefined}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
         </div>
       </nav>
     </header>

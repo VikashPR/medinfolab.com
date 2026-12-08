@@ -58,6 +58,8 @@ export type Publication = {
   type: string;
   abstract: string;
   url: string;
+  pdfUrl?: string;
+  thumbnailUrl?: string;
   order?: number;
 };
 

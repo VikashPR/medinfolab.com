@@ -12,6 +12,8 @@ export interface TransformedPublication {
   abstract: string;
   bibtex: string;
   url: string;
+  pdfUrl?: string;
+  thumbnailUrl?: string;
   order: number;
   citations: number;
   publicationDate: string;
@@ -256,6 +258,14 @@ export async function fetchAndTransformOpenAlexWorks(options?: {
       w.id ||
       "#";
 
+    const pdfUrl =
+      w.best_oa_location?.pdf_url ||
+      w.primary_location?.pdf_url ||
+      (typeof w.open_access?.oa_url === "string" &&
+      w.open_access.oa_url.toLowerCase().endsWith(".pdf")
+        ? w.open_access.oa_url
+        : "");
+
     const authors: string[] = (w.authorships || [])
       .map((x: any) => x.author?.display_name)
       .filter(Boolean);
@@ -285,6 +295,7 @@ export async function fetchAndTransformOpenAlexWorks(options?: {
       abstract: abstract || "",
       bibtex,
       url: paperLink,
+      ...(pdfUrl ? { pdfUrl } : {}),
       order: idx + 1,
       citations: w.cited_by_count || 0,
       publicationDate: w.publication_date || "",

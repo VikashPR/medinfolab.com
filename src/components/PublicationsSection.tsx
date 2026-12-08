@@ -1,64 +1,38 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import type { Publication as ContentPublication } from "@/lib/content";
 import fallbackData from "@/data/publications.json";
+import {
+  mergeWithPatents,
+  normalizeContentPublication,
+  normalizeFallbackJsonPublication,
+  type NormalizedPublication,
+} from "@/lib/publications";
+import { HighlightedAuthors, PaperThumbnail } from "@/components/PaperThumbnail";
 
-export interface PublicationItem {
-  id: string;
-  year: number;
-  type: string;
-  citation: string;
-  doi?: string;
-  url?: string;
-}
-
-const RECENT_LIMIT = 5;
-
-function cleanCitation(citation: string): string {
-  return citation
-    .replace(/(?:https?:\/\/doi\.org\/|doi:\s*)?10\.\d{4,9}\/[^\s]+[.]?/i, "")
-    .trim()
-    .replace(/[,;]\s*$/, "");
-}
-
-function formatFromContent(p: ContentPublication): PublicationItem {
-  const authorsStr = Array.isArray(p.authors)
-    ? p.authors.join(", ")
-    : String(p.authors || "MINDH Lab");
-  const cleanTitle = (p.title || "").trim().replace(/\.$/, "");
-  const cleanVenue = (p.venue || "").trim().replace(/\.$/, "");
-  const citation = [
-    authorsStr ? `${authorsStr}.` : "",
-    cleanTitle ? `${cleanTitle}.` : "",
-    cleanVenue ? `${cleanVenue}.` : "",
-  ]
-    .filter(Boolean)
-    .join(" ");
-
-  const rawUrl = (p.url || "").trim();
-  const doiMatch = rawUrl.match(/doi\.org\/(10\.\d{4,9}\/[^\s]+)/i);
-
-  return {
-    id: p.id,
-    year: Number(p.year) || 2026,
-    type: p.type || "Journal",
-    citation,
-    doi: doiMatch?.[1],
-    url: /^https?:\/\//i.test(rawUrl) ? rawUrl : undefined,
-  };
-}
+const PREVIEW_LIMIT = 10;
 
 export function PublicationsSection({
   initialPublications = [],
 }: {
   initialPublications?: ContentPublication[];
 }) {
-  const [items, setItems] = useState<PublicationItem[]>(() =>
-    initialPublications.length > 0
-      ? initialPublications.map(formatFromContent)
-      : (fallbackData as PublicationItem[]),
+  const [items, setItems] = useState<NormalizedPublication[]>(() =>
+    mergeWithPatents(
+      initialPublications.length > 0
+        ? initialPublications.map(normalizeContentPublication)
+        : (fallbackData as Array<{
+            id: string;
+            year: number;
+            type: string;
+            citation: string;
+            doi?: string;
+          }>).map(normalizeFallbackJsonPublication),
+    ),
   );
+  const [activeTab, setActiveTab] = useState<"publications" | "patents">("publications");
 
   useEffect(() => {
     let active = true;
@@ -71,28 +45,9 @@ export function PublicationsSection({
           Array.isArray(data.publications) &&
           data.publications.length > 0
         ) {
-          const mapped: PublicationItem[] = data.publications.map((p: any) => {
-            const cleanTitle = (p.title || "").trim().replace(/\.$/, "");
-            const cleanJournal = (p.journal || "").trim().replace(/\.$/, "");
-            const citation = [
-              p.authors ? `${p.authors}.` : "",
-              cleanTitle ? `${cleanTitle}.` : "",
-              cleanJournal ? `${cleanJournal}.` : "",
-            ]
-              .filter(Boolean)
-              .join(" ");
-            const rawUrl = (p.doiUrl || "").trim();
-            const doiMatch = rawUrl.match(/doi\.org\/(10\.\d{4,9}\/[^\s]+)/i);
-            return {
-              id: p.id,
-              year: Number(p.year) || 2026,
-              type: p.topic || "Journal",
-              citation,
-              doi: doiMatch?.[1],
-              url: /^https?:\/\//i.test(rawUrl) ? rawUrl : undefined,
-            };
-          });
-          setItems(mapped);
+          setItems(
+            mergeWithPatents(data.publications.map(normalizeContentPublication)),
+          );
         }
       })
       .catch((err) => {
@@ -104,75 +59,150 @@ export function PublicationsSection({
     };
   }, []);
 
-  const recent = useMemo(() => {
-    return [...items]
-      .sort((a, b) => (Number(b.year) || 0) - (Number(a.year) || 0))
-      .slice(0, RECENT_LIMIT);
-  }, [items]);
-
-  const countText = items.length
-    ? `Showing ${recent.length} recent of ${items.length} publications`
-    : "0 publications";
+  const filteredItems = useMemo(() => {
+    return items
+      .filter((item) => (activeTab === "patents" ? item.isPatent : !item.isPatent))
+      .sort((a, b) => b.year - a.year)
+      .slice(0, PREVIEW_LIMIT);
+  }, [items, activeTab]);
 
   return (
     <section className="sec" id="publications">
       <div className="wrap">
         <h2 className="big2" style={{ color: "#BD1E3C" }}>
-          Recent Publications
+          Publications &amp; Patents
         </h2>
 
-        <div className="p-list" id="p-list" style={{ marginTop: "24px" }}>
-          {recent.length === 0 ? (
-            <p>No recent publications available.</p>
+        <div className="pub-tabs" role="tablist" aria-label="Publications and Patents">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === "publications"}
+            className={`pub-tab${activeTab === "publications" ? " is-active" : ""}`}
+            onClick={() => setActiveTab("publications")}
+          >
+            Publications
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === "patents"}
+            className={`pub-tab${activeTab === "patents" ? " is-active" : ""}`}
+            onClick={() => setActiveTab("patents")}
+          >
+            Patents
+          </button>
+        </div>
+
+        <div className="pub-preview-list" role="tabpanel">
+          {filteredItems.length === 0 ? (
+            <p className="pub-empty-note">
+              {activeTab === "patents"
+                ? "No patents listed yet."
+                : "No publications listed yet."}
+            </p>
           ) : (
-            recent.map((x) => {
-              const href = x.url || (x.doi ? `https://doi.org/${x.doi}` : "");
+            filteredItems.map((item) => {
+              const href = item.doi ? `https://doi.org/${item.doi}` : item.url;
+              const venueLine = [
+                item.venue,
+                item.type === "Preprint" ? "Preprint" : "",
+                item.year ? String(item.year) : "",
+              ]
+                .filter(Boolean)
+                .join(" ");
+
+              const actionLinks: { label: string; url: string }[] = [];
+              if (item.pdfUrl) {
+                actionLinks.push({ label: "pdf", url: item.pdfUrl });
+              }
+              if (item.doi) {
+                actionLinks.push({
+                  label: "doi",
+                  url: `https://doi.org/${item.doi}`,
+                });
+              } else if (item.url) {
+                actionLinks.push({ label: "paper", url: item.url });
+              }
+
               return (
-                <div className="p-row" key={x.id}>
-                  <span className="p-year">{x.year}</span>
-                  <div className="p-cite">{cleanCitation(x.citation)}</div>
-                  {href ? (
-                    <a
-                      className="p-link"
-                      href={href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label="Open publication DOI"
-                      title="Open publication"
-                    >
-                      <svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.6"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        aria-hidden="true"
-                      >
-                        <path d="M13 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10z" />
-                        <path d="M13 3v7h7M8 14h8M8 17h6" />
-                      </svg>
-                    </a>
-                  ) : (
-                    <span aria-hidden="true" />
-                  )}
-                </div>
+                <article className="pub-zitnik-row" key={item.id}>
+                  <PaperThumbnail
+                    title={item.title}
+                    venue={item.venue}
+                    year={item.year}
+                    thumbnailUrl={item.thumbnailUrl}
+                    isPatent={item.isPatent}
+                  />
+
+                  <div className="pub-zitnik-body">
+                    <h3 className="pub-zitnik-title">
+                      {href ? (
+                        <a href={href} target="_blank" rel="noopener noreferrer">
+                          {item.title}
+                        </a>
+                      ) : (
+                        item.title
+                      )}
+                    </h3>
+
+                    <p className="pub-zitnik-authors">
+                      <HighlightedAuthors authors={item.authors} />
+                    </p>
+
+                    {venueLine && (
+                      <p className="pub-zitnik-venue">{venueLine}</p>
+                    )}
+
+                    {actionLinks.length > 0 && (
+                      <div className="pub-zitnik-links">
+                        {actionLinks.map((link, idx) => (
+                          <Fragment key={link.label}>
+                            {idx > 0 && <span className="pub-pipe">|</span>}
+                            <a
+                              href={link.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              {link.label}
+                            </a>
+                          </Fragment>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </article>
               );
             })
           )}
         </div>
 
-        <div className="p-bottom">
-          <span id="p-count" aria-live="polite">
-            {countText}
-          </span>
+        <div className="pub-bottom-bar">
+          <Link
+            href={
+              activeTab === "patents"
+                ? "/publications?tab=patents"
+                : "/publications"
+            }
+            className="more"
+          >
+            {activeTab === "patents"
+              ? "View all patents"
+              : "View all publications"}
+            <svg viewBox="0 0 16 10" aria-hidden="true">
+              <path d="M1 5h13M10 1l4.5 4L10 9" />
+            </svg>
+          </Link>
           <a
             href="https://scholar.google.com/citations?user=Bja-JAwAAAAJ"
             target="_blank"
             rel="noopener noreferrer"
-            style={{ color: "#BD1E3C" }}
+            className="more"
           >
             Google Scholar
+            <svg viewBox="0 0 16 10" aria-hidden="true">
+              <path d="M1 5h13M10 1l4.5 4L10 9" />
+            </svg>
           </a>
         </div>
       </div>

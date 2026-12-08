@@ -5141,3 +5141,311 @@ html.js .landing-root .in .art .live {
     width: 290px;
   }
 }
+
+.landing-root #publications .pub-tabs {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  margin-top: 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+.landing-root #publications .pub-tab {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  padding: 10px 2px 12px;
+  font: inherit;
+  font-size: 0.98rem;
+  font-weight: 500;
+  color: var(--soft);
+  cursor: pointer;
+  transition: color 0.16s ease, border-color 0.16s ease;
+}
+
+.landing-root #publications .pub-tab:hover {
+  color: var(--ink);
+  background: transparent;
+}
+
+.landing-root #publications .pub-tab.is-active {
+  color: #BD1E3C;
+  font-weight: 600;
+  border-bottom-color: #BD1E3C;
+  background: transparent;
+}
+
+.landing-root #publications .pub-preview-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.landing-root #publications .pub-preview-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 20px;
+  align-items: center;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.landing-root #publications .pub-preview-main {
+  min-width: 0;
+}
+
+.landing-root #publications .pub-preview-meta {
+  font-size: 0.83rem;
+  color: #65717d;
+  margin-bottom: 4px;
+}
+
+.landing-root #publications .pub-preview-title {
+  margin: 0;
+  font-size: 1.04rem;
+  font-weight: 600;
+  line-height: 1.38;
+  color: var(--ink);
+}
+
+.landing-root #publications .pub-preview-title a {
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.16s ease;
+}
+
+.landing-root #publications .pub-preview-title a:hover {
+  color: #BD1E3C;
+}
+
+.landing-root #publications .pub-preview-authors {
+  margin: 4px 0 0;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: #65717d;
+}
+
+.landing-root #publications .pub-preview-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #BD1E3C;
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 6px 10px;
+  border: 1px solid rgba(189, 30, 60, 0.22);
+  border-radius: 8px;
+  background: #FDF7F8;
+  white-space: nowrap;
+  transition: background 0.16s ease, border-color 0.16s ease;
+}
+
+.landing-root #publications .pub-preview-icon:hover {
+  background: #FAECEE;
+  border-color: #BD1E3C;
+}
+
+.landing-root #publications .pub-preview-icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.landing-root #publications .pub-bottom-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+
+.landing-root #publications .pub-empty-note {
+  padding: 24px 0;
+  color: var(--soft);
+  font-size: 0.96rem;
+}
+
+.landing-root .pub-zitnik-row {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.landing-root .paper-thumb {
+  width: 88px;
+  height: 114px;
+  border: 1px solid #263746;
+  background: #ffffff;
+  overflow: hidden;
+  flex-shrink: 0;
+  box-shadow: 0 2px 6px rgba(20, 34, 47, 0.06);
+}
+
+.landing-root .paper-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+  display: block;
+}
+
+.landing-root .paper-thumb-sheet {
+  padding: 7px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  height: 100%;
+  background: #ffffff;
+}
+
+.landing-root .paper-thumb-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+  font-size: 5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #64748b;
+  border-bottom: 0.5px solid #cbd5e1;
+  padding-bottom: 2px;
+}
+
+.landing-root .paper-thumb-title {
+  font-family: var(--serif);
+  font-size: 6.2px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #14222f;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.landing-root .paper-thumb-rule {
+  height: 1px;
+  background: #e2e8f0;
+  margin: 1px 0;
+}
+
+.landing-root .paper-thumb-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+}
+
+.landing-root .paper-thumb-col {
+  display: flex;
+  flex-direction: column;
+  gap: 2.5px;
+}
+
+.landing-root .paper-thumb-col span {
+  display: block;
+  height: 2px;
+  background: #cbd5e1;
+  border-radius: 1px;
+}
+
+.landing-root .paper-thumb-col span:last-child {
+  width: 72%;
+}
+
+.landing-root .paper-thumb-fig {
+  height: 14px;
+  background: #f1f5f9;
+  border: 0.5px solid #cbd5e1;
+  border-radius: 1px;
+}
+
+.landing-root .pub-zitnik-body {
+  min-width: 0;
+}
+
+.landing-root .pub-zitnik-title {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 1.14rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: #9e1b32;
+}
+
+.landing-root .pub-zitnik-title a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.landing-root .pub-zitnik-title a:hover {
+  text-decoration: underline;
+}
+
+.landing-root .pub-zitnik-authors {
+  margin: 4px 0 0;
+  font-family: var(--serif);
+  font-size: 0.96rem;
+  line-height: 1.5;
+  color: #263746;
+}
+
+.landing-root .pub-pi-author {
+  font-weight: 700;
+  color: #14222f;
+}
+
+.landing-root .pub-zitnik-venue {
+  margin: 4px 0 0;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 0.92rem;
+  color: #65717d;
+}
+
+.landing-root .pub-zitnik-links {
+  margin-top: 6px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  font-family: var(--serif);
+  font-size: 0.92rem;
+  color: #9e1b32;
+}
+
+.landing-root .pub-zitnik-links a,
+.landing-root .pub-zitnik-btn {
+  color: #9e1b32;
+  text-decoration: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+}
+
+.landing-root .pub-zitnik-links a:hover,
+.landing-root .pub-zitnik-btn:hover {
+  text-decoration: underline;
+}
+
+.landing-root .pub-pipe {
+  color: #94a3b8;
+}
+
+@media (max-width: 560px) {
+  .landing-root .pub-zitnik-row {
+    grid-template-columns: 72px minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .landing-root .paper-thumb {
+    width: 72px;
+    height: 94px;
+  }
+}

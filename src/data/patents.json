@@ -1,0 +1,138 @@
+[
+  {
+    "id": "patent-submitted-1",
+    "status": "Submitted",
+    "applicationNumber": "Indian patent",
+    "year": 2026,
+    "title": "System and Method for Continuous Emotional Health Monitoring Using Camera-based Non-contact Sensing and Instrumentation",
+    "authors": "Nagarajan Ganapathy, Vikash PR, Arunkumar S, Chinmay Kushwaha, Swarubini PJ, Ramakrishnan S"
+  },
+  {
+    "id": "patent-submitted-2",
+    "status": "Submitted",
+    "applicationNumber": "Indian patent",
+    "year": 2026,
+    "title": "Systems and Methods for Mental Health Assessment Using Differential Self-Attention Mechanisms with Wearables in Individuals with Acute Stress",
+    "authors": "Nagarajan Ganapathy, Kaveti Pavan Kumar, Ramakrishnan Swaminathan"
+  },
+  {
+    "id": "patent-202641008388",
+    "status": "Published application",
+    "applicationNumber": "Application 202641008388",
+    "year": 2026,
+    "title": "System and Method for Real-Time Contactless Sleep Posture Estimation Using LiDAR Technology",
+    "authors": "Nagarajan Ganapathy, Joydeep Banerjee, Swarubini PJ"
+  },
+  {
+    "id": "patent-202541119361",
+    "status": "Published application",
+    "applicationNumber": "Application 202541119361",
+    "year": 2025,
+    "title": "System and Method for Cognitive State Assessment in Drivers Using Attention-Based Multimodal Physiological Fusion and Large Language Model-Driven Guidance",
+    "authors": "Nagarajan Ganapathy, Kaveti Pavan, Podakanti Satyajith Chary"
+  },
+  {
+    "id": "patent-202541124631",
+    "status": "Published application",
+    "applicationNumber": "Application 202541124631",
+    "year": 2025,
+    "title": "System and Method for Real-Time Neuro-Controlled Actuation of a Device",
+    "authors": "Nagarajan Ganapathy, Barath Parthiban, Kavitha Ganesan"
+  },
+  {
+    "id": "patent-202541122769",
+    "status": "Published application",
+    "applicationNumber": "Application 202541122769",
+    "year": 2025,
+    "title": "AyuViman: System and Method for AI-Enabled Drone-Based Remote Vital Sign Monitoring and Condition Assessment in Accident Scenarios",
+    "authors": "Nagarajan Ganapathy, Adeeba Khan, Barath Parthiban"
+  },
+  {
+    "id": "patent-202541114889",
+    "status": "Published application",
+    "applicationNumber": "Application 202541114889",
+    "year": 2025,
+    "title": "A System And Method For Real-Time Contactless Lead-Free Driver Stress Detection In Automotive Environments",
+    "authors": "Nagarajan Ganapathy, Swarubini PJ, Kaveti Pavan Kumar"
+  },
+  {
+    "id": "patent-202541101688",
+    "status": "Published application",
+    "applicationNumber": "Application 202541101688",
+    "year": 2025,
+    "title": "System and Method for Dynamic Region-of-Interest Isolation in Imaging Photoplethysmography for Enhanced Heart Rate Estimation During Driving",
+    "authors": "Nagarajan Ganapathy, Hashim P, Swarubini PJ, Kaveti Pavan Kumar"
+  },
+  {
+    "id": "patent-202541097720",
+    "status": "Published application",
+    "applicationNumber": "Application 202541097720",
+    "year": 2025,
+    "title": "System and Method for Interpretable Electrocardiogram (ECG) Analysis using Cross-Attention Enhanced Capsule Networks with Factorized Self-Attention",
+    "authors": "Nagarajan Ganapathy, Podakanti Satyajith Chary, Pithani Teja Venkata Ramana Kumar"
+  },
+  {
+    "id": "patent-202541098971",
+    "status": "Published application",
+    "applicationNumber": "Application 202541098971",
+    "year": 2025,
+    "title": "System and method for zero-annotation high-confidence anomaly segmentation with explainable AI-Guided multi-instance prompting",
+    "authors": "Nagarajan Ganapathy, Podakanti Satyajith Chary, Ramakrishnan S"
+  },
+  {
+    "id": "patent-202441085856",
+    "status": "Published application",
+    "applicationNumber": "Application 202441085856",
+    "year": 2024,
+    "title": "Apparatus for real-time wireless transmission of vital parameters and method of manufacturing the same",
+    "authors": "Nagarajan Ganapathy, Shivam Upadhyay, Sruthy Krishna, Lohitaa J"
+  },
+  {
+    "id": "patent-202441097171",
+    "status": "Published application",
+    "applicationNumber": "Application 202441097171",
+    "year": 2024,
+    "title": "System and method for Real-time Keratoconus Screening and assessment using Portable AI driven Handheld Device",
+    "authors": "Nagarajan Ganapathy, Krushna Devkar, Arunkumar S, Shrikant R. Bhardwaj, Nithyanandan Kanagaraj"
+  },
+  {
+    "id": "patent-202441036963",
+    "status": "Published application",
+    "applicationNumber": "Application 202441036963",
+    "year": 2024,
+    "title": "An Artificial Intelligence (AI) Driven Non-contact Stress Detection System",
+    "authors": "Nagarajan Ganapathy, Swarubini PJ, Kaveti Pavan Kumar, Karthick PA, Nithyanadhan Kanagaraj"
+  },
+  {
+    "id": "patent-2024410388983",
+    "status": "Published application",
+    "applicationNumber": "Application 2024410388983",
+    "year": 2024,
+    "title": "An Image processing system and method to classify eye condition",
+    "authors": "Nagarajan Ganapathy, Divyadharshini Madhavan, Shrikant R. Bhardwaj, Nithyanandan Kanagaraj"
+  },
+  {
+    "id": "patent-202441084895",
+    "status": "Granted",
+    "applicationNumber": "Application 202441084895",
+    "year": 2024,
+    "title": "System and Method for Assessment of Ground Glass Opacity in a Computed Tomography Image",
+    "authors": "Nagarajan Ganapathy, Manuskandan Ramakrishnan, Satyavratan Govindarajan, Sukanta Kumar Tulo, Swarubini P J"
+  },
+  {
+    "id": "patent-202441037262",
+    "status": "Granted",
+    "applicationNumber": "Application 202441037262",
+    "year": 2024,
+    "title": "System And Method For Non-invasive, Non-contact, And Real-time Vital Sign Monitoring",
+    "authors": "Nagarajan Ganapathy, Swarubini PJ, Kaveti Pavan Kumar"
+  },
+  {
+    "id": "patent-202441103197",
+    "status": "Granted",
+    "applicationNumber": "Application 202441103197",
+    "year": 2024,
+    "title": "A Cross-Attention based Multimodal health monitoring system",
+    "authors": "Nagarajan Ganapathy, Kaveti Pavan"
+  }
+]
