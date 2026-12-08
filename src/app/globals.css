@@ -1264,6 +1264,195 @@ html.js .landing-root .in .art .static .hatch {
       display: block
     }
 
+    .landing-root .news-cards-grid {
+      gap: 20px;
+      margin-top: clamp(24px, 3.2vh, 36px);
+      align-items: stretch;
+    }
+
+    .landing-root .li-card {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 18px 20px 16px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fff;
+      box-shadow: 0 2px 10px rgba(20, 34, 47, .04);
+      transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+    }
+
+    .landing-root .li-card:hover {
+      border-color: rgba(10, 102, 194, .35);
+      box-shadow: 0 10px 26px rgba(20, 34, 47, .08);
+      transform: translateY(-2px);
+    }
+
+    .landing-root .li-card-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .landing-root .li-card-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1px solid var(--line);
+      background: #fff;
+      flex-shrink: 0;
+    }
+
+    .landing-root .li-card-author {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      min-width: 0;
+    }
+
+    .landing-root .li-card-name {
+      font-size: .92rem;
+      font-weight: 600;
+      color: #0A66C2;
+      line-height: 1.25;
+    }
+
+    .landing-root .li-card-date {
+      font-size: .8rem;
+      color: var(--soft);
+      line-height: 1.3;
+    }
+
+    .landing-root .li-card-text {
+      margin: 0;
+      font-size: .92rem;
+      line-height: 1.5;
+      color: var(--ink);
+      overflow-wrap: anywhere;
+    }
+
+    .landing-root .li-card-readmore {
+      color: #0A66C2;
+      font-weight: 500;
+    }
+
+    .landing-root .li-card:hover .li-card-readmore {
+      text-decoration: underline;
+    }
+
+    .landing-root .li-card-media {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      margin: 0;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: #F7F9FA;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .landing-root .li-card-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top;
+      display: block;
+    }
+
+    .landing-root .li-card-foot {
+      margin-top: auto;
+      padding-top: 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .landing-root .li-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .landing-root .li-card-foot-label {
+      font-size: .8rem;
+      color: var(--soft);
+      font-weight: 500;
+    }
+
+    .landing-root .news-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .landing-root .news-carousel-wrap {
+      position: relative;
+      margin-top: clamp(24px, 3.2vh, 36px);
+    }
+
+    .landing-root .news-carousel-track {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: calc((100% - 40px) / 3);
+      gap: 20px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      scrollbar-width: none;
+      padding: 4px 2px 12px;
+    }
+
+    .landing-root .news-carousel-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 5;
+      background: rgba(255, 255, 255, .96);
+      box-shadow: 0 4px 16px rgba(20, 34, 47, .14);
+    }
+
+    .landing-root .news-carousel-arrow-prev {
+      left: -18px;
+    }
+
+    .landing-root .news-carousel-arrow-next {
+      right: -18px;
+    }
+
+    @media (max-width: 1300px) {
+      .landing-root .news-carousel-arrow-prev {
+        left: 8px;
+      }
+
+      .landing-root .news-carousel-arrow-next {
+        right: 8px;
+      }
+    }
+
+    .landing-root .news-carousel-track::-webkit-scrollbar {
+      display: none;
+    }
+
+    .landing-root .news-carousel-track .li-card {
+      scroll-snap-align: start;
+    }
+
+    @media (max-width: 960px) {
+      .landing-root .news-carousel-track {
+        grid-auto-columns: calc((100% - 20px) / 2);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .landing-root .news-carousel-track {
+        grid-auto-columns: 100%;
+      }
+    }
+
     .landing-root .nc .d {
       display: block;
       margin-top: 18px;
@@ -3893,10 +4082,22 @@ html.js .landing-root .in .art .live {
 
 .landing-root .lab-team .team-grid {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 18px;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 14px;
       padding: 0;
       list-style: none
+    }
+
+    @media (max-width: 960px) {
+      .landing-root .lab-team .team-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 600px) {
+      .landing-root .lab-team .team-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
     }
 
     .landing-root .lab-team .team-member {
@@ -3921,17 +4122,17 @@ html.js .landing-root .in .art .live {
       width: 100%;
       border: 0;
       background: none;
-      padding: 24px 12px 10px;
+      padding: 18px 10px 8px;
       color: inherit;
       font: inherit;
       cursor: pointer;
       text-align: center;
-      gap: 12px
+      gap: 10px
     }
 
     .landing-root .team-avatar {
-      width: 104px;
-      height: 104px;
+      width: 84px;
+      height: 84px;
       border-radius: 50%;
       background: #f1f3f5;
       color: #a1aab3;

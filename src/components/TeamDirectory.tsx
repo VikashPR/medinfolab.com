@@ -219,8 +219,6 @@ export function TeamDirectory({
 }) {
   const [rawTeam, setRawTeam] = useState<FirestoreTeamMember[]>(initialTeam);
   const [isLoading, setIsLoading] = useState<boolean>(initialTeam.length === 0);
-  const [interacting, setInteracting] = useState<boolean>(false);
-  const trackRef = useRef<HTMLUListElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const [selectedMember, setSelectedMember] = useState<TeamMember | null>(null);
@@ -258,49 +256,6 @@ export function TeamDirectory({
         return a.orderIndex - b.orderIndex;
       });
   }, [rawTeam]);
-
-  const scrollTrack = (direction: -1 | 1, smooth = true) => {
-    const track = trackRef.current;
-    if (!track) return;
-    const maxScroll = track.scrollWidth - track.clientWidth;
-    if (maxScroll <= 4) return;
-
-    const cards = Array.from(track.querySelectorAll<HTMLElement>(".team-member"));
-    const currentLeft = track.scrollLeft;
-    const behavior: ScrollBehavior = smooth ? "smooth" : "auto";
-
-    if (direction === 1) {
-      if (currentLeft >= maxScroll - 8) {
-        track.scrollTo({ left: 0, behavior });
-        return;
-      }
-      const nextCard = cards.find((el) => el.offsetLeft > currentLeft + 12);
-      track.scrollTo({
-        left: nextCard ? Math.min(nextCard.offsetLeft, maxScroll) : 0,
-        behavior,
-      });
-    } else {
-      if (currentLeft <= 8) {
-        track.scrollTo({ left: maxScroll, behavior });
-        return;
-      }
-      const prevCards = cards.filter((el) => el.offsetLeft < currentLeft - 12);
-      const prevCard = prevCards[prevCards.length - 1];
-      track.scrollTo({ left: prevCard ? prevCard.offsetLeft : 0, behavior });
-    }
-  };
-
-  useEffect(() => {
-    if (team.length <= 1 || interacting || selectedMember) return;
-
-    const timer = window.setInterval(() => {
-      if (document.hidden) return;
-      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      scrollTrack(1, !reduced);
-    }, 3500);
-
-    return () => window.clearInterval(timer);
-  }, [team.length, interacting, selectedMember]);
 
   const openProfile = (member: TeamMember, button: HTMLButtonElement | null) => {
     triggerRef.current = button;
@@ -353,44 +308,9 @@ export function TeamDirectory({
 
   return (
     <>
-      <div
-        className="lab-team"
-        id="lab-team"
-        onPointerEnter={(e) => {
-          if (e.pointerType === "mouse") setInteracting(true);
-        }}
-        onPointerLeave={(e) => {
-          if (e.pointerType === "mouse") setInteracting(false);
-        }}
-      >
+      <div className="lab-team" id="lab-team">
         <div className="team-carousel-head">
           <h3>Meet the Team</h3>
-          <div className="team-carousel-actions">
-            {team.length > 1 && (
-              <div className="team-carousel-arrows" aria-label="Team carousel controls">
-                <button
-                  type="button"
-                  className="team-arrow"
-                  aria-label="Previous team members"
-                  onClick={() => scrollTrack(-1)}
-                >
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M15 18l-6-6 6-6" />
-                  </svg>
-                </button>
-                <button
-                  type="button"
-                  className="team-arrow"
-                  aria-label="Next team members"
-                  onClick={() => scrollTrack(1)}
-                >
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M9 18l6-6-6-6" />
-                  </svg>
-                </button>
-              </div>
-            )}
-          </div>
         </div>
 
         <div id="team-directory">
@@ -399,23 +319,7 @@ export function TeamDirectory({
           ) : team.length === 0 ? (
             <p className="team-placeholder-note">No team members found in the directory.</p>
           ) : (
-            <ul
-              ref={trackRef}
-              className="team-carousel-track"
-              role="region"
-              aria-roledescription="carousel"
-              aria-label="Laboratory team members"
-              tabIndex={0}
-              onKeyDown={(e) => {
-                if (e.key === "ArrowLeft") {
-                  e.preventDefault();
-                  scrollTrack(-1);
-                } else if (e.key === "ArrowRight") {
-                  e.preventDefault();
-                  scrollTrack(1);
-                }
-              }}
-            >
+            <ul className="team-grid">
               {team.map((m) => (
                 <li
                   className="team-member"
