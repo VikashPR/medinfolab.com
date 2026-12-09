@@ -162,7 +162,13 @@ function SocialIcon({ kind }: { kind: "email" | "linkedin" | "scholar" }) {
   );
 }
 
-function Avatar({ member }: { member: TeamMember }) {
+function Avatar({
+  member,
+  size = 84,
+}: {
+  member: TeamMember;
+  size?: number;
+}) {
   const focusStyle = member.avatarFocus
     ? {
         objectPosition: `${member.avatarFocus.x}% ${member.avatarFocus.y}%`,
@@ -172,7 +178,31 @@ function Avatar({ member }: { member: TeamMember }) {
     : undefined;
 
   return (
-    <div className="team-avatar">
+    <Box
+      className="team-avatar"
+      sx={{
+        width: size,
+        height: size,
+        borderRadius: "50%",
+        backgroundColor: "#f1f3f5",
+        color: "#a1aab3",
+        display: "grid",
+        placeItems: "center",
+        overflow: "hidden",
+        flexShrink: 0,
+        "& svg": {
+          width: "58%",
+          height: "58%",
+        },
+        "& img": {
+          width: "100%",
+          height: "100%",
+          objectFit: "cover",
+          display: "block",
+          borderRadius: "50%",
+        },
+      }}
+    >
       {member.avatar ? (
         <img
           src={member.avatar}
@@ -189,11 +219,17 @@ function Avatar({ member }: { member: TeamMember }) {
           <path d="M6 43v-5a18 18 0 0 1 36 0v5z" />
         </svg>
       )}
-    </div>
+    </Box>
   );
 }
 
-function SocialBar({ member }: { member: TeamMember }) {
+function SocialBar({
+  member,
+  align = "center",
+}: {
+  member: TeamMember;
+  align?: "center" | "flex-start";
+}) {
   const entries = [
     ["email", "Email"],
     ["linkedin", "LinkedIn"],
@@ -201,7 +237,39 @@ function SocialBar({ member }: { member: TeamMember }) {
   ] as const;
 
   return (
-    <div className="team-socials">
+    <Stack
+      direction="row"
+      spacing={1}
+      className="team-socials"
+      sx={{
+        justifyContent: align,
+        alignItems: "center",
+        padding: align === "center" ? "4px 8px 16px" : 0,
+        "& a, & span": {
+          display: "grid",
+          placeItems: "center",
+          width: 36,
+          height: 36,
+          borderRadius: "6px",
+          textDecoration: "none",
+        },
+        "& a": {
+          color: "#485461",
+          "&:hover": {
+            color: "primary.main",
+            backgroundColor: "#f9f0f2",
+          },
+        },
+        "& span": {
+          color: "#9ca5ad",
+        },
+        "& svg": {
+          width: 20,
+          height: 20,
+          fill: "currentColor",
+        },
+      }}
+    >
       {entries.map(([key, label]) => {
         const url = member.links[key];
         const title = url ? label : `${label} — link pending`;
@@ -225,7 +293,7 @@ function SocialBar({ member }: { member: TeamMember }) {
           </span>
         );
       })}
-    </div>
+    </Stack>
   );
 }
 
@@ -340,10 +408,22 @@ export function TeamDirectory({
             position: "absolute",
             right: 12,
             top: 12,
+            zIndex: 1,
             color: "text.secondary",
           }}
         >
-          ×
+          <svg
+            viewBox="0 0 24 24"
+            width="20"
+            height="20"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            aria-hidden="true"
+          >
+            <path d="M6 6l12 12M18 6L6 18" />
+          </svg>
         </IconButton>
         <DialogContent sx={{ p: { xs: 3, sm: 4 } }}>
           {selectedMember && (
@@ -353,12 +433,12 @@ export function TeamDirectory({
                 spacing={2.5}
                 sx={{ alignItems: { xs: "flex-start", sm: "center" }, mb: 3 }}
               >
-                <Avatar member={selectedMember} />
+                <Avatar member={selectedMember} size={96} />
                 <Box>
                   <Typography
                     id="team-profile-name"
                     variant="h5"
-                    sx={{ fontWeight: 600, color: "text.primary" }}
+                    sx={{ fontWeight: 600, color: "text.primary", pr: 4 }}
                   >
                     {selectedMember.name}
                   </Typography>
@@ -369,7 +449,7 @@ export function TeamDirectory({
                       : ""}
                   </Typography>
                   <Box sx={{ mt: 1 }}>
-                    <SocialBar member={selectedMember} />
+                    <SocialBar member={selectedMember} align="flex-start" />
                   </Box>
                 </Box>
               </Stack>
