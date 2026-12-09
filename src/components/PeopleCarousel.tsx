@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Box, IconButton } from "@mui/material";
 
 const SLIDES = [
   {
@@ -43,7 +44,7 @@ export function PeopleCarousel() {
       if (shouldRun()) {
         timer = setInterval(() => {
           setIndex((prev) => (prev + 1) % SLIDES.length);
-        }, 5000);
+        }, 3000);
       }
     };
 
@@ -56,7 +57,7 @@ export function PeopleCarousel() {
       document.removeEventListener("visibilitychange", restart);
       motion.removeEventListener("change", restart);
     };
-  }, [interacting]);
+  }, [interacting, index]);
 
   const currentSlide = SLIDES[index];
 
@@ -95,19 +96,103 @@ export function PeopleCarousel() {
           }
         }}
       >
-        {SLIDES.map((slide, slideIndex) => (
-          <img
-            key={slide.src}
-            className="pc-slide"
-            src={slide.src}
-            alt={slide.alt}
-            hidden={slideIndex !== index}
-            loading="eager"
-            fetchPriority={slideIndex === 0 ? "auto" : "low"}
-            decoding="async"
-            draggable={false}
-          />
-        ))}
+        {SLIDES.map((slide, slideIndex) => {
+          const isActive = slideIndex === index;
+          return (
+            <Box
+              key={slide.src}
+              component="img"
+              src={slide.src}
+              alt={slide.alt}
+              aria-hidden={!isActive}
+              loading="eager"
+              fetchPriority={slideIndex === 0 ? "auto" : "low"}
+              decoding="async"
+              draggable={false}
+              sx={{
+                position: "absolute",
+                inset: 0,
+                width: "100%",
+                height: "100%",
+                objectFit: "cover",
+                display: "block",
+                opacity: isActive ? 1 : 0,
+                zIndex: isActive ? 1 : 0,
+                pointerEvents: isActive ? "auto" : "none",
+                transition: "opacity 600ms cubic-bezier(0.2, 0.7, 0.1, 1)",
+                "@media (prefers-reduced-motion: reduce)": {
+                  transition: "none",
+                },
+              }}
+            />
+          );
+        })}
+        <IconButton
+          aria-label="Previous photograph"
+          onClick={() => show(index - 1)}
+          className="team-arrow"
+          sx={{
+            position: "absolute",
+            top: "50%",
+            left: { xs: 10, sm: 16 },
+            transform: "translateY(-50%)",
+            zIndex: 5,
+            backgroundColor: "rgba(255, 255, 255, 0.96)",
+            border: 1,
+            borderColor: "divider",
+            boxShadow: "0 4px 16px rgba(20, 34, 47, 0.14)",
+            "&:hover": {
+              backgroundColor: "#FFFFFF",
+              borderColor: "primary.main",
+              color: "primary.main",
+            },
+          }}
+        >
+          <svg
+            viewBox="0 0 24 24"
+            width="20"
+            height="20"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            aria-hidden="true"
+          >
+            <path d="M15 18l-6-6 6-6" />
+          </svg>
+        </IconButton>
+        <IconButton
+          aria-label="Next photograph"
+          onClick={() => show(index + 1)}
+          className="team-arrow"
+          sx={{
+            position: "absolute",
+            top: "50%",
+            right: { xs: 10, sm: 16 },
+            transform: "translateY(-50%)",
+            zIndex: 5,
+            backgroundColor: "rgba(255, 255, 255, 0.96)",
+            border: 1,
+            borderColor: "divider",
+            boxShadow: "0 4px 16px rgba(20, 34, 47, 0.14)",
+            "&:hover": {
+              backgroundColor: "#FFFFFF",
+              borderColor: "primary.main",
+              color: "primary.main",
+            },
+          }}
+        >
+          <svg
+            viewBox="0 0 24 24"
+            width="20"
+            height="20"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            aria-hidden="true"
+          >
+            <path d="M9 18l6-6-6-6" />
+          </svg>
+        </IconButton>
       </div>
       <div className="pc-dots" aria-label="Choose photograph">
         {SLIDES.map((slide, slideIndex) => (
