@@ -20,6 +20,7 @@ import {
 const NAV_ITEMS = [
   { href: "#intro", label: "Home" },
   { href: "#research", label: "Research" },
+  { href: "#facilities", label: "Facilities" },
   { href: "#publications", label: "Publications" },
   { href: "#people", label: "People" },
   { href: "#news", label: "News" },
@@ -35,6 +36,8 @@ export function HeaderNav() {
   const [activeHref, setActiveHref] = useState<string>(
     pathname.startsWith("/research")
       ? "#research"
+      : pathname.startsWith("/facilities")
+      ? "#facilities"
       : pathname.startsWith("/publications")
         ? "#publications"
         : "#intro",
@@ -48,6 +51,8 @@ export function HeaderNav() {
       setActiveHref(
         pathname.startsWith("/research")
           ? "#research"
+          : pathname.startsWith("/facilities")
+          ? "#facilities"
           : pathname.startsWith("/publications")
             ? "#publications"
             : "#intro",
@@ -72,7 +77,7 @@ export function HeaderNav() {
 
     const updateActive = () => {
       pending = false;
-      if (!ordered.length) return;
+      if (!isHome || !ordered.length) return;
       const offset = header.getBoundingClientRect().height + 24;
       let active = ordered[0];
       for (const item of ordered) {

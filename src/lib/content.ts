@@ -69,9 +69,12 @@ export type Facility = {
   name: string;
   summary: string;
   category: string;
-  availability: string;
+  availability?: string;
   order?: number;
+  orderIndex?: number;
+  published?: boolean;
   imageUrl?: string;
+  updatedAt?: string;
 };
 
 export type NewsItem = {

@@ -78,6 +78,7 @@ export function LabFooter() {
             <Stack spacing={1}>
               {[
                 { href: "/#research", label: "Research" },
+                { href: "/#facilities", label: "Facilities" },
                 { href: "/#publications", label: "Publications" },
                 { href: "/#news", label: "News" },
                 { href: "/#people", label: "People" },

@@ -5,11 +5,13 @@ import { LabFooter } from "@/components/LabFooter";
 import { SectionHeading } from "@/components/SectionHeading";
 import { FacultySection } from "@/components/FacultySection";
 import { ResearchSection } from "@/components/ResearchSection";
+import { FacilitiesSection } from "@/components/FacilitiesSection";
 import { PublicationsSection } from "@/components/PublicationsSection";
 import { PeopleCarousel } from "@/components/PeopleCarousel";
 import { TeamDirectory } from "@/components/TeamDirectory";
 import { NewsSection } from "@/components/NewsSection";
 import {
+  getFacilities,
   getFacultyProfile,
   getNewsItems,
   getPublications,
@@ -23,14 +25,21 @@ export const revalidate = 0;
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://medinfolab.com";
 
 export default async function LandingPage() {
-  const [facultyProfile, researchAreas, publications, newsItems, teamMembers] =
-    await Promise.all([
-      getFacultyProfile(),
-      getResearchAreas(),
-      getPublications(),
-      getNewsItems(),
-      getTeamMembers(),
-    ]);
+  const [
+    facultyProfile,
+    researchAreas,
+    facilities,
+    publications,
+    newsItems,
+    teamMembers,
+  ] = await Promise.all([
+    getFacultyProfile(),
+    getResearchAreas(),
+    getFacilities(),
+    getPublications(),
+    getNewsItems(),
+    getTeamMembers(),
+  ]);
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
@@ -305,6 +314,7 @@ export default async function LandingPage() {
       </section>
     </main>
         <ResearchSection initialResearch={researchAreas} />
+        <FacilitiesSection initialFacilities={facilities} />
         <FacultySection initialFaculty={facultyProfile} />
         <section className="sec obs" id="people">
           <div className="wrap">
