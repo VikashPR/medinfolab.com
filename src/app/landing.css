@@ -3905,6 +3905,11 @@ html.js .landing-root .in .art .live {
       flex-shrink: 0
     }
 
+    .landing-root .lab-team .team-avatar {
+      width: 128px;
+      height: 128px
+    }
+
     .landing-root .team-avatar svg {
       width: 58%;
       height: 58%

@@ -14,11 +14,12 @@ import {
   getResearchAreas,
   getTeamMembers,
 } from "@/lib/content";
+import { SITE_URL } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://medinfolab.com";
+const siteUrl = SITE_URL;
 
 export default async function LandingPage() {
   const [facultyProfile, researchAreas, publications, newsItems, teamMembers] =

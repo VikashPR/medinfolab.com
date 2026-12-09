@@ -333,7 +333,7 @@ export default function TeamPage() {
                 <div>
                   {/* Avatar & Category Badge (with Regular/External distinctions) */}
                   <div className="flex items-start justify-between gap-4 mb-4">
-                    <div className="relative w-20 h-20 overflow-hidden rounded-2xl border-2 border-slate-100 dark:border-slate-800 group-hover:border-maroon-300 transition-colors shadow-sm bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 font-bold text-lg">
+                    <div className="relative w-28 h-28 sm:w-32 sm:h-32 overflow-hidden rounded-2xl border-2 border-slate-100 dark:border-slate-800 group-hover:border-maroon-300 transition-colors shadow-sm bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 font-bold text-xl">
                       {member.avatarUrl ? (
                         <img
                           src={member.avatarUrl}
