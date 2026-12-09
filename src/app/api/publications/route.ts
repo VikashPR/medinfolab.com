@@ -36,6 +36,8 @@ export async function GET() {
       topic: p.type || p.topic || 'Research',
       abstract: p.abstract || '',
       doiUrl: p.url || p.doiUrl || '',
+      pdfUrl: p.pdfUrl || '',
+      thumbnailUrl: p.thumbnailUrl || '',
       bibtex,
       orderIndex: p.order || 0,
     };

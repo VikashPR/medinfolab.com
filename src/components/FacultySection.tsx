@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { SectionHeading } from "@/components/SectionHeading";
 import facultyFallback from "@/data/faculty.json";
 import type { FacultyAcademicLink, FacultyEntry, FacultyProfile } from "@/lib/content";
 
@@ -80,7 +81,9 @@ export function FacultySection({
         <div id="faculty-profile">
           <div className="faculty-head">
             <div className="faculty-editorial-copy">
-              <h2 className="big2 faculty-editorial-heading">{faculty.name}</h2>
+              <SectionHeading className="big2 faculty-editorial-heading">
+                {faculty.name}
+              </SectionHeading>
               <p className="faculty-editorial-role">
                 {faculty.role} · {faculty.department}, {displayInstitution}
               </p>

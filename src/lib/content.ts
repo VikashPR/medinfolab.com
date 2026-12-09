@@ -41,6 +41,8 @@ export type ResearchArea = {
   summary: string;
   description: string;
   order?: number;
+  orderIndex?: number;
+  published?: boolean;
   imageUrl?: string;
 };
 
@@ -54,6 +56,8 @@ export type Publication = {
   type: string;
   abstract: string;
   url: string;
+  pdfUrl?: string;
+  thumbnailUrl?: string;
   order?: number;
 };
 
@@ -63,9 +67,12 @@ export type Facility = {
   name: string;
   summary: string;
   category: string;
-  availability: string;
+  availability?: string;
   order?: number;
+  orderIndex?: number;
+  published?: boolean;
   imageUrl?: string;
+  updatedAt?: string;
 };
 
 export type NewsItem = {
@@ -113,8 +120,6 @@ export type TeamMember = {
   isPublic?: boolean;
   published?: boolean;
 };
-
-export { navigation } from "./navigation";
 
 export async function getResearchAreas(): Promise<ResearchArea[]> {
   const fromFirestore = await getCollection<ResearchArea>("research");

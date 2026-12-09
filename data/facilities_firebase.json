@@ -1,0 +1,294 @@
+[
+  {
+    "id": "facility-nvidia-jetson-nano",
+    "category": "Edge Device",
+    "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRU7KJnirBBNq3sf6BzBbSVUIDeriklt06fGpBFWL7Lkw&s=10",
+    "summary": "The NVIDIA Jetson Nano is an entry-level, energy-efficient edge computing platform powered by a 128-core Maxwell GPU and a quad-core ARM Cortex-A57 CPU. Operating within a 5W to 10W power budget, it runs Linux for Tegra and leverages the NVIDIA JetPack SDK—including CUDA, cuDNN, and TensorRT—to accelerate deep learning models locally. It serves as a versatile hardware solution for robotics, intelligent video analytics, and embedded computer vision tasks that require real-time neural network inference.",
+    "name": "nvidia jetson nano ",
+    "updatedAt": "2026-12-07T10:17:04.931Z",
+    "availability": "By arrangement",
+    "slug": "nvidia-jetson-nano",
+    "order": 2
+  },
+  {
+    "id": "facility-embraceplus-empatica-watch",
+    "updatedAt": "2026-12-07T10:31:32.456Z",
+    "summary": "The Empatica EmbracePlus is a medical-grade smartwatch for continuous health monitoring in clinical and academic research. It's FDA-cleared and CE-certified, pairing multi-sensor wrist tracking with cloud data tools.",
+    "name": "EmbracePlus Empatica Watch",
+    "category": "Sensor",
+    "order": 3,
+    "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQpgUyMqmEs0tWx07ocjI7ov7zq6E-SDCMObDONAOQ73g&s=10",
+    "slug": "embraceplus-empatica-watch"
+  },
+  {
+    "id": "facility-hexoskin-smart-shirt-men-s-and-women-s",
+    "name": "Hexoskin smart shirt – Men’s  and Women’s",
+    "availability": "By arrangement",
+    "updatedAt": "2026-12-07T10:17:17.494Z",
+    "summary": "The Hexoskin Smart Shirt (Men’s and Women’s) is a wearable biometric garment engineered for continuous, non-invasive physiological and activity monitoring in clinical, athletic, and behavioral research settings\n. Tailored in anatomical men's and women's fits to maintain consistent skin-to-sensor contact, the machine-washable compression shirt integrates textile cardiac and respiratory sensors alongside a detachable motion-sensing data logger for real-time wireless streaming or long-term ambulatory recording\n.",
+    "imageUrl": "https://hexoskin.com/cdn/shop/files/HexoskinProShirt-Women-FrontSide-SmartGarment-SmartClothing-Wearable.png?v=1684184375&width=3840",
+    "slug": "hexoskin-smart-shirt-men-s-and-women-s",
+    "order": 3,
+    "category": "Sensor"
+  },
+  {
+    "id": "facility-analog-devices-vital-signs-monitoring-vsm-watch",
+    "slug": "analog-devices-vital-signs-monitoring-vsm-watch",
+    "category": "Sensor",
+    "updatedAt": "2026-12-07T10:32:41.390Z",
+    "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRx4R2ZnyH0OPchPNBmVox0yMqIMEFvx4r_kbMJpitW0w&s=10",
+    "summary": "The Analog Devices Vital Signs Monitoring (VSM) Watch is a wearable platform for physiological research. It pairs multi-sensor wrist hardware with internal storage and live streaming for raw data collection.",
+    "name": "Analog Devices  = Vital Signs Monitoring (VSM) watch",
+    "order": 4
+  },
+  {
+    "id": "facility-emotiv-epoc-x-14-channels",
+    "category": "Sensor",
+    "name": "Emotiv EPOC X - 14 Channels ",
+    "summary": "The Emotiv EPOC X is a wireless 14-channel EEG headset built for mobile brain research. It uses saline-soaked felt pads on the 10–20 system for quick, gel-free setup. The headset records at 128 or 256 SPS with a 9-axis motion sensor and Bluetooth 5.0.",
+    "updatedAt": "2026-12-07T10:36:29.303Z",
+    "slug": "emotiv-epoc-x-14-channels",
+    "order": 5,
+    "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTDfQymXmlWPDMkbjU0rnkFfHMvS9MWXz43iQUaM9Rodw&s=10"
+  },
+  {
+    "id": "facility-biosignalsplux-professional-kit",
+    "slug": "biosignalsplux-professional-kit",
+    "category": "Sensor",
+    "summary": "The biosignalsplux Professional Kit (by PLUX Wireless Biosignals) is a modular, 8-channel wireless physiological data acquisition system built for multimodal biomedical, human factors, and psychophysiological research. Its compact 45 g wearable hub pairs high-resolution raw signal capture with onboard storage and hardware synchronization for both laboratory and mobile studies.",
+    "updatedAt": "2026-12-07T10:37:05.707Z",
+    "order": 6,
+    "name": "Biosignalsplux – professional kit ",
+    "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT7jJHrMpCMKgmqq2zU5yjTJbqD6soyFlJnIMB6LOMOnQ&s=10"
+  },
+  {
+    "id": "facility-cardioban",
+    "updatedAt": "2026-12-07T10:38:55.440Z",
+    "summary": "The PLUX cardioBAN is a compact chest sensor for wireless cardiac and motion tracking. It snaps onto two gelled electrodes and weighs 27 g for mobile research.",
+    "order": 7,
+    "name": "CardioBAN",
+    "category": "Sensor",
+    "slug": "cardioban",
+    "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSTc8gxNznjQ5nsbJh9riaDmbwrNA1-bgOUaKhQfYoAHg&s=10"
+  },
+  {
+    "id": "facility-neuphony-6-channels",
+    "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRShjtanaihFJkqneE8WA0WTxFrR2nkP05yscFPbfqQDQ&s=10",
+    "summary": "The Neuphony EEG Headband is a wireless 6-channel EEG wearable for brain research. It uses dry sensors for quick setup across lab and home studies.",
+    "order": 8,
+    "updatedAt": "2026-12-07T10:39:52.327Z",
+    "slug": "neuphony-6-channels",
+    "category": "Sensor",
+    "name": "Neuphony – 6 Channels"
+  },
+  {
+    "id": "facility-luxonis-oak-d-pro",
+    "category": "Camera",
+    "updatedAt": "2026-12-07T10:42:29.019Z",
+    "summary": "The Luxonis OAK-D Pro is a spatial AI camera built for robotics and depth sensing. It pairs a 12 MP RGB camera with dual 1 MP stereo sensors and 4 TOPS on-device AI. An IR dot projector, IR night LED, and 9-axis IMU track depth and motion via USB-C.",
+    "slug": "luxonis-oak-d-pro",
+    "order": 9,
+    "name": "Luxonis – OAK-D pro",
+    "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSMVTZIjM_Bf39lnS2gouJndqTOCo-pqJ_BMy0P9sAgEA&s=10"
+  },
+  {
+    "id": "facility-flir-one-pro",
+    "slug": "flir-one-pro",
+    "category": "Camera",
+    "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTmkJ0vCgm95LuKQ-Ew3KNolqe9cNjUC01P43uc12Y8-A&s=10",
+    "summary": "The FLIR ONE Pro is a pocket thermal camera that plugs into your phone. It pairs a 160 × 120 thermal sensor with a 1440 × 1080 camera using MSX. It reads -20°C to 400°C at 70 mK sensitivity and runs for 1 hour.",
+    "name": "FLIR - One Pro",
+    "order": 10,
+    "updatedAt": "2026-12-07T10:46:43.568Z"
+  },
+  {
+    "id": "facility-flir-one-edge",
+    "summary": "The FLIR ONE Edge is a wireless thermal camera for iOS and Android devices. It pairs an 80 × 60 thermal sensor with a 640 × 480 camera using MSX. You can scan from -20°C to 120°C at 70 mK sensitivity for 2.5 hours per charge.",
+    "order": 11,
+    "category": "Camera",
+    "name": "FLIR - One Edge",
+    "updatedAt": "2026-12-07T10:46:33.353Z",
+    "slug": "flir-one-edge",
+    "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRSc9l5o2fMO4RrUgeVUx97gz0pili2t_Rp7yTSuvLtVA&s=10"
+  },
+  {
+    "id": "facility-stereo-labs-zed-2i",
+    "order": 12,
+    "name": "Stereo labs - ZED 2i ",
+    "imageUrl": "data:image/jpeg;base64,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",
+    "updatedAt": "2026-12-07T10:46:19.381Z",
+    "slug": "stereo-labs-zed-2i",
+    "summary": "The Stereolabs ZED 2i is a rugged stereo depth camera built for robotics and 3D mapping. It's built with dual 4 MP sensors for depth up to 20 m and a 120° view. An IP66 aluminum body houses a 9-axis IMU, barometer, and locking USB 3.0 Type-C port.",
+    "category": "Camera"
+  },
+  {
+    "id": "facility-stereo-labs-zed-x",
+    "slug": "stereo-labs-zed-x",
+    "category": "Camera",
+    "updatedAt": "2026-12-07T10:48:02.903Z",
+    "name": "Stereo labs - ZED X ",
+    "summary": "The Stereolabs ZED X is an industrial stereo depth camera built for robotics and automation. It pairs dual 2.3 MP global shutter sensors with neural depth up to 20 m. Its IP67 aluminum case holds a 6-axis IMU and connects via GMSL2 for Jetson boards.",
+    "imageUrl": "https://encrypted-tbn0.gstatic.com/shopping?q=tbn:ANd9GcTdptRVmEytYuCe_2q_A7DAuaRqcb8SNBJYyA82JYDo7dr7FSrICbMOAQgKkrw",
+    "order": 13
+  },
+  {
+    "id": "facility-intel-realsense-d445",
+    "name": "Intel – Realsense D445",
+    "order": 14,
+    "updatedAt": "2026-12-07T10:49:09.144Z",
+    "category": "Camera",
+    "slug": "intel-realsense-d445",
+    "imageUrl": "https://encrypted-tbn3.gstatic.com/shopping?q=tbn:ANd9GcRcSbohG3SW8O7boCiaqP9R5Rvj7lR7rZppZcPJhoJ0Q7ydqImzsYeqiMkJusgk_rr8ydZhZ1s",
+    "summary": "Intel doesn't make a D445, so this likely means the Intel RealSense D455\n. It's a long-range stereo depth camera with global shutter sensors for 0.6 m to 6 m tracking. You get 1280 × 720 depth at 90 fps, a 6-axis IMU, and USB-C."
+  },
+  {
+    "id": "facility-intel-realsense-d435i",
+    "updatedAt": "2026-12-07T10:49:55.000Z",
+    "name": "Intel – Realsense D435i",
+    "order": 15,
+    "summary": "The Intel RealSense D435i is a compact stereo depth camera for robotics. It's built with dual global shutter sensors for 1280 × 720 depth at 90 fps. You also get a 1080p RGB sensor, a 6-axis IMU, and USB-C",
+    "imageUrl": "https://encrypted-tbn0.gstatic.com/shopping?q=tbn:ANd9GcTEw6Ai6ZAcYJJRKH0HWBS-utsdPL3g5u8B4RXa5dn75-ZY3oRdlyJyA3k-1ggzwuUtUHJeSwF0",
+    "slug": "intel-realsense-d435i",
+    "category": "Camera"
+  },
+  {
+    "id": "facility-pico-4-vr",
+    "category": "Laboratory Equipment",
+    "slug": "pico-4-vr",
+    "updatedAt": "2026-12-07T10:50:57.805Z",
+    "summary": "The PICO 4 is a standalone VR headset built for wireless and PC virtual reality. It has 2160 × 2160 per-eye displays at 90 Hz with pancake lenses and 105° view. A Snapdragon XR2 chip, 6DoF tracking, and a rear 5300 mAh",
+    "name": "PICO 4 VR",
+    "order": 16,
+    "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR8NkBW4F_SrNsDyMDeTVaF4qoFfM2SE2MtIFB5MbrZhA&s=10"
+  },
+  {
+    "id": "facility-raspberry-pi-4",
+    "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTmagQsTNCszrTptzZLPoxTCeo1FBg1GworEsDCMDb2OQ&s=10",
+    "name": "Raspberry  Pi 4",
+    "updatedAt": "2026-12-07T10:53:15.228Z",
+    "slug": "raspberry-pi-4",
+    "summary": "The Raspberry Pi 4 Model B is a compact computer built for embedded projects. It runs a quad-core Cortex-A72 chip with up to 8 GB RAM and dual 4K outputs. You'll get Gigabit Ethernet, Wi-Fi, Bluetooth 5.0, USB 3.0, and a 40-pin GPIO header.",
+    "order": 17,
+    "category": "Edge Device"
+  },
+  {
+    "id": "facility-nvidia-jetson-agx-orin-developer-kit-32gb",
+    "name": "NVIDIA Jetson AGX Orin Developer Kit (32GB)",
+    "summary": "The NVIDIA Jetson AGX Orin Developer Kit is an edge AI computer for robotics. It pairs an NVIDIA Ampere GPU (275 TOPS) with 32 GB LPDDR5 memory and 64 GB storage. You'll get 10GbE, PCIe Gen4, USB 3.2, and 16-lane MIPI CSI-2 ports for multi-sensor setups.",
+    "category": "Edge Device",
+    "slug": "nvidia-jetson-agx-orin-developer-kit-32gb",
+    "imageUrl": "https://encrypted-tbn0.gstatic.com/shopping?q=tbn:ANd9GcSqxdfGXtaE4f4fVZ8ouaSKeI1painLWz9fy8j4CIfgM8vPbfQucI6rJqBtpQ90m6wmfQ8iN2jN",
+    "order": 18,
+    "updatedAt": "2026-12-07T10:54:01.436Z"
+  },
+  {
+    "id": "facility-nvidia-jetson-agx-orin-module-32gb",
+    "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRcVlN5Stu1CHjU6BbunohsvhDyUdSUKApvUp5ZNMU8-A&s=10",
+    "slug": "nvidia-jetson-agx-orin-module-32gb",
+    "name": "NVIDIA Jetson AGX Orin Module (32GB) ",
+    "summary": "The NVIDIA Jetson AGX Orin 32GB Module is a compact AI computer module for robotics. It's built with a 1792-core Ampere GPU (200 TOPS), 32 GB RAM, and 64 GB storage. The 100 × 87 mm board runs at 15W–40W with 16-lane CSI-2, PCIe Gen4, and 10GbE.",
+    "category": "Edge Device",
+    "order": 19,
+    "updatedAt": "2026-12-07T10:54:30.279Z"
+  },
+  {
+    "id": "facility-raspberry-pi-5",
+    "updatedAt": "2026-12-07T10:55:24.580Z",
+    "category": "Edge Device",
+    "name": "Raspberry Pi 5",
+    "order": 20,
+    "imageUrl": "https://encrypted-tbn3.gstatic.com/shopping?q=tbn:ANd9GcQgeFKZcO_1EpvIXTp-H2Jq-UpG3nirykLObEZDQJujg8LdLRsxnOzGpd8Cf5Fbs1lSb5wEZcY",
+    "slug": "raspberry-pi-5",
+    "summary": "The Raspberry Pi 5 is a single-board computer built for fast embedded and AI projects. It runs a 2.4 GHz quad-core Cortex-A76 chip with up to 16 GB RAM and dual 4K outputs. You'll get PCIe 2.0, Gigabit Ethernet, Wi-Fi, Bluetooth 5.0, USB 3.0, and a 40-pin GPIO header."
+  },
+  {
+    "id": "facility-raspberry-pi-ai-hat-2",
+    "name": "Raspberry Pi AI HAT+ 2",
+    "updatedAt": "2026-12-07T10:55:54.527Z",
+    "summary": "The Raspberry Pi AI HAT+ 2 is an add-on board that brings generative AI to the Raspberry Pi 5. It's built with a Hailo-10H chip (40 TOPS) and 8 GB of on-board RAM for local LLMs and vision. The board connects over PCIe and works directly with the Raspberry Pi camera stack.",
+    "imageUrl": "https://encrypted-tbn0.gstatic.com/shopping?q=tbn:ANd9GcSzCa-hvdxuzLbW0B7mDZxmv4iwV9ZhNNslvoK-06SQk2xEcQdXm96r6VSG7lEYtRij4JfEwqk",
+    "category": "Edge Device",
+    "slug": "raspberry-pi-ai-hat-2",
+    "order": 21
+  },
+  {
+    "id": "facility-google-coral-mini",
+    "slug": "google-coral-mini",
+    "imageUrl": "data:image/jpeg;base64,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",
+    "order": 22,
+    "name": "Google Coral Mini ",
+    "summary": "The Google Coral Dev Board Mini is a compact computer built for edge AI. It pairs a Google Edge TPU (4 TOPS) with 2 GB RAM and 8 GB storage. This 64 × 48 mm board has Wi-Fi 5, Bluetooth 5.0, USB-C, and 40-pin GPIO.",
+    "category": "Edge Device",
+    "updatedAt": "2026-12-07T10:56:56.357Z"
+  },
+  {
+    "id": "facility-nvidia-dgx-spark",
+    "summary": "The NVIDIA DGX Spark is a compact desktop AI supercomputer for local model development. It's powered by the GB10 Grace Blackwell Superchip with 1 petaFLOP of FP4 compute. You'll get 128 GB unified memory, 4 TB storage, 10GbE, ConnectX-7, and Wi-Fi 7.",
+    "slug": "nvidia-dgx-spark",
+    "order": 23,
+    "imageUrl": "https://encrypted-tbn2.gstatic.com/shopping?q=tbn:ANd9GcQX-vcEEpQ9u2w6LsNR6bAff_2o_z6W3fbDpVYtZl5zrllNeEVNrAkBRDFDcBNxueL95XxXaBNJ",
+    "updatedAt": "2026-12-07T10:57:59.567Z",
+    "category": "Laboratory Equipment",
+    "name": "NVIDIA DGX Spark"
+  },
+  {
+    "id": "facility-beaglebone-ai64",
+    "updatedAt": "2026-12-07T10:58:35.246Z",
+    "slug": "beaglebone-ai64",
+    "order": 24,
+    "summary": "The BeagleBone AI-64 is an open-hardware single-board computer built for edge AI. It's powered by a TI TDA4VM dual Cortex-A72 chip delivering 8 TOPS of AI compute. You'll get 4 GB RAM, 16 GB eMMC, Gigabit Ethernet, M.2 E-Key, and dual CSI.",
+    "imageUrl": "https://encrypted-tbn0.gstatic.com/shopping?q=tbn:ANd9GcRdz18ez3UdiA_n6BXktWQVarjO-yloLuGxKuPMY_dH9WxTBwg_ZdLjzSqv-FdxxN0P0fKFKfU",
+    "category": "Edge Device",
+    "name": "Beaglebone AI64 "
+  },
+  {
+    "id": "facility-flashforge-guider-iis",
+    "category": "3D Printers",
+    "name": "flashforge guider iis",
+    "order": 25,
+    "summary": "The Flashforge Guider IIs is an enclosed FFF 3D printer built for large-volume prototyping. It has a 280 × 250 × 300 mm build volume, 300°C extruder, and 120°C heated bed. You'll get a HEPA filter, HD camera, 5-inch touchscreen, Wi-Fi, and Ethernet.",
+    "updatedAt": "2026-12-07T11:10:37.090Z",
+    "slug": "flashforge-guider-iis",
+    "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQnljIxnlmV0CmegiN2RsHUBcZbRH6zOi1NJ2TbWRmZyw&s=10"
+  },
+  {
+    "id": "facility-bambu-lab-h2d",
+    "name": "bambu lab h2d",
+    "updatedAt": "2026-12-07T11:11:34.701Z",
+    "category": "3D Printers",
+    "slug": "bambu-lab-h2d",
+    "order": 26,
+    "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQcvMZUfjSayjfVnjya2NBKeOJZUdL8TUNUBRvsZ_33gA&s=10",
+    "summary": "The Bambu Lab H2D is an enclosed dual-nozzle 3D printer built for multi-material prototyping. It has a 350 × 320 × 325 mm build volume, 350°C hotends, and a 65°C heated chamber. You'll get 1000 mm/s print speeds, AI monitoring cameras, Wi-Fi, and support for AMS 2 Pro"
+  },
+  {
+    "id": "facility-bambu-ai-mini-with-ams",
+    "order": 27,
+    "name": "bambu ai mini with ams",
+    "category": "3D Printers",
+    "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTr4PAj3nMfAUhtzke31Bl0b77f4gQ9SIK_DPFn1c7Raw&s=10",
+    "updatedAt": "2026-12-07T11:13:44.824Z",
+    "slug": "bambu-ai-mini-with-ams",
+    "summary": "he Bambu Lab A1 mini Combo. It's a compact 3D printer bundled with the AMS lite for 4-color printing. You'll get a 180 × 180 × 180 mm build volume, 500 mm/s speed, and auto-calibration."
+  },
+  {
+    "id": "facility-emotibit",
+    "name": "Emotibit",
+    "updatedAt": "2026-12-07T11:15:34.195Z",
+    "summary": "The EmotiBit is an open-source wearable sensor module for biometric research. It's built with a 3-wavelength PPG, EDA/GSR, 9-axis IMU, and body temperature sensors. You can stack it with Adafruit Feather boards for Wi-Fi streaming or microSD logging.",
+    "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTapPCiu-EYGbrH8VMgsWmk1zqj-uRWlBTLW7WdvlloKg&s=10",
+    "order": 28,
+    "category": "Sensor",
+    "slug": "emotibit"
+  },
+  {
+    "id": "facility-biopac-senstream-ring",
+    "category": "Sensor",
+    "order": 29,
+    "name": "Biopac Senstream Ring",
+    "summary": "The BIOPAC Senstream Research Ring is a wireless wearable ring built for lab-grade physiological research. It's built with 400 Hz EDA, 400 Hz PPG, 800 Hz ECG, temperature, and a 50 Hz accelerometer. You'll get 8–15 hours of battery life and BLE streaming to AcqKnowledge or iOS apps.",
+    "updatedAt": "2026-12-07T11:16:10.661Z",
+    "slug": "biopac-senstream-ring",
+    "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSIZjpAAOhd3j8Sruw1yJxoJGZPr1u1KCQ2KSSBpBFJSg&s=10"
+  }
+]

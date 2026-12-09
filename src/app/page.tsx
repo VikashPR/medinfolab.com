@@ -1,13 +1,18 @@
 import type { CSSProperties } from "react";
 import { LandingMotion } from "@/components/LandingMotion";
-import Link from "next/link";
+import { HeaderNav } from "@/components/HeaderNav";
+import { LabFooter } from "@/components/LabFooter";
+import { SectionHeading } from "@/components/SectionHeading";
 import { FacultySection } from "@/components/FacultySection";
 import { ResearchSection } from "@/components/ResearchSection";
+import { FacilitiesSection } from "@/components/FacilitiesSection";
 import { PublicationsSection } from "@/components/PublicationsSection";
 import { PeopleCarousel } from "@/components/PeopleCarousel";
 import { TeamDirectory } from "@/components/TeamDirectory";
 import { NewsSection } from "@/components/NewsSection";
+import { ContactSection } from "@/components/ContactSection";
 import {
+  getFacilities,
   getFacultyProfile,
   getNewsItems,
   getPublications,
@@ -21,18 +26,21 @@ export const revalidate = 0;
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://medinfolab.com";
 
 export default async function LandingPage() {
-  const [facultyProfile, researchAreas, publications, newsItems, teamMembers] =
-    await Promise.all([
-      getFacultyProfile(),
-      getResearchAreas(),
-      getPublications(),
-      getNewsItems(),
-      getTeamMembers(),
-    ]);
-  const totalPublicationsCount = publications.length;
-  const recentPublications = [...publications]
-    .sort((a, b) => (Number(b.year) || 0) - (Number(a.year) || 0))
-    .slice(0, 5);
+  const [
+    facultyProfile,
+    researchAreas,
+    facilities,
+    publications,
+    newsItems,
+    teamMembers,
+  ] = await Promise.all([
+    getFacultyProfile(),
+    getResearchAreas(),
+    getFacilities(),
+    getPublications(),
+    getNewsItems(),
+    getTeamMembers(),
+  ]);
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
@@ -104,10 +112,22 @@ export default async function LandingPage() {
     </defs>
   </svg>
       <div className="page">
-        <section className="wrap stage" id="intro">
+        <HeaderNav />
+        <main className="wrap stage" id="intro">
       <div className="lead">
         <div className="hero-copy">
-          <p className="welcome">Welcome to the</p>
+          <img
+            src="/media/indian-institute-of-technology-hyderabad-56a8392e25.png"
+            alt="Indian Institute of Technology Hyderabad"
+            style={{
+              height: "clamp(48px, 5vw, 68px)",
+              width: "auto",
+              objectFit: "contain",
+              display: "block",
+              marginBottom: "22px",
+              borderRadius: 0,
+            }}
+          />
           <h1>Medical Informatics and <span>Digital Health</span> Lab</h1>
           <p className="lede">We build AI that turns health data from wearables, cameras, medical images and clinical
             records into care.</p>
@@ -305,9 +325,24 @@ export default async function LandingPage() {
           <h2 className="rv" style={{"--rd": "1s"} as CSSProperties}><i>03</i><a href="#research">Deliver</a></h2>
         </article>
       </section>
+    </main>
+        <ResearchSection initialResearch={researchAreas} />
+        <FacilitiesSection initialFacilities={facilities} />
+        <FacultySection initialFaculty={facultyProfile} />
+        <section className="sec obs" id="people">
+          <div className="wrap">
+            <SectionHeading className="big2 rv">People</SectionHeading>
+            <PeopleCarousel />
+            <TeamDirectory initialTeam={teamMembers} />
+          </div>
+        </section>
+        <PublicationsSection initialPublications={publications} />
+        <NewsSection initialNews={newsItems} />
+        <section className="sec" id="collaborations">
+          <div className="wrap">
       <section className="collab" aria-labelledby="collab-title">
         <div className="collab-head">
-          <h2 id="collab-title">Collaborations</h2>
+          <SectionHeading id="collab-title">Collaborations</SectionHeading>
         </div>
         <div className="collab-window" tabIndex={0} aria-label="Collaborating institutions">
           <div className="collab-track">
@@ -402,29 +437,10 @@ export default async function LandingPage() {
           </div>
         </div>
       </section>
-    </section>
-        <FacultySection initialFaculty={facultyProfile} />
-        <ResearchSection initialResearch={researchAreas} />
-        <PublicationsSection
-          initialPublications={recentPublications}
-          totalCount={totalPublicationsCount}
-        />
-        <NewsSection initialNews={newsItems} />
-        <section className="sec obs" id="people">
-          <div className="wrap">
-            <h2 className="big2 rv">People</h2>
-            <PeopleCarousel />
-            <TeamDirectory initialTeam={teamMembers} />
           </div>
         </section>
-        <section className="join obs" id="join">
-      <div className="wrap">
-        <h2 className="rv">Join the lab.</h2>
-        <p className="rv" style={{"--rd": ".08s"} as CSSProperties}>We welcome PhD students, postdocs and project staff interested in AI for health.
-          Tell us what you want to build.</p>
-        <Link className="btn-w rv" href="/contact" style={{"--rd": ".16s"} as CSSProperties}>Get in touch</Link>
-      </div>
-    </section>
+        <ContactSection />
+        <LabFooter />
       </div>
     </LandingMotion>
   );

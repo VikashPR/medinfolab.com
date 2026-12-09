@@ -2,7 +2,15 @@
 
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import Link from "next/link";
+import { Box, Container, Stack } from "@mui/material";
+import { SectionHeading } from "@/components/SectionHeading";
 import type { ResearchArea } from "@/lib/content";
+import { ResearchSvg } from "@/components/ResearchSvg";
+import {
+  CORE_RESEARCH_PILLARS,
+  CORE_RESEARCH_TITLES,
+  slugifyResearchTitle,
+} from "@/lib/research";
 
 export interface ResearchSectionItem extends ResearchArea {
   published?: boolean;
@@ -15,13 +23,9 @@ export function ResearchSection({
   initialResearch?: ResearchSectionItem[];
 }) {
   const [items, setItems] = useState<ResearchSectionItem[]>(initialResearch);
-  const [isLoading, setIsLoading] = useState<boolean>(initialResearch.length === 0);
 
   useEffect(() => {
-    if (initialResearch.length > 0) {
-      setIsLoading(false);
-      return;
-    }
+    if (initialResearch.length > 0) return;
     let active = true;
     fetch("/api/research", { cache: "no-store" })
       .then((res) => (res.ok ? res.json() : null))
@@ -33,9 +37,6 @@ export function ResearchSection({
       })
       .catch((err) => {
         console.warn("Could not refresh research areas from /api/research:", err);
-      })
-      .finally(() => {
-        if (active) setIsLoading(false);
       });
 
     return () => {
@@ -43,124 +44,98 @@ export function ResearchSection({
     };
   }, [initialResearch.length]);
 
-  const visibleItems = useMemo(() => {
+  const extraItems = useMemo(() => {
     return items
       .filter((item) => item.published !== false)
+      .filter(
+        (item) =>
+          !CORE_RESEARCH_TITLES.has((item.title || "").trim().toLowerCase()),
+      )
       .sort(
         (a, b) =>
           (a.order ?? a.orderIndex ?? 999) - (b.order ?? b.orderIndex ?? 999),
       );
   }, [items]);
 
-  const marqueeDurationSec = Math.max(24, visibleItems.length * 7);
-
-  const renderCard = (area: ResearchSectionItem, idx: number, isDuplicate: boolean) => {
-    const key = `${isDuplicate ? "dup" : "main"}-${area.id}`;
-    return (
-      <Link
-        key={key}
-        className="rc research-slide"
-        href={`/research#${area.slug || area.id}`}
-        style={{ "--c": String(idx % 3) } as CSSProperties}
-        tabIndex={isDuplicate ? -1 : undefined}
-      >
-        <div className="rc-fig">
-          {area.imageUrl ? (
-            <img
-              className="art"
-              src={area.imageUrl}
-              alt={isDuplicate ? "" : area.title}
-              loading={isDuplicate ? "lazy" : "eager"}
-              fetchPriority="low"
-              decoding="async"
-              referrerPolicy="no-referrer"
-            />
-          ) : (
-            <div
-              className="art"
-              style={{
-                display: "grid",
-                placeItems: "center",
-                minHeight: "180px",
-                color: "#82929F",
-                fontSize: "13px",
-              }}
-            >
-              {area.title}
-            </div>
-          )}
-        </div>
-        <h3>{area.title}</h3>
-        <p style={{ overflowWrap: "anywhere" }}>
-          {area.summary || area.description}
-        </p>
-      </Link>
-    );
-  };
-
   return (
-    <section className="sec" id="research">
-      <div className="wrap">
-        <div
-          style={{
-            display: "flex",
+    <Box component="section" className="sec" id="research">
+      <Container
+        maxWidth={false}
+        sx={{
+          maxWidth: "1240px",
+          px: { xs: "20px", sm: "32px", md: "48px" },
+        }}
+      >
+        <Stack
+          direction="row"
+          sx={{
             alignItems: "center",
             justifyContent: "space-between",
-            gap: "16px",
+            gap: 2,
             flexWrap: "wrap",
           }}
         >
-          <h2 className="big2 faculty-editorial-heading research-title">
+          <SectionHeading className="big2 faculty-editorial-heading research-title">
             Research Areas
-          </h2>
-          <div className="team-carousel-actions">
-            <Link className="more team-all-link" href="/research">
-              View all research
-              <svg viewBox="0 0 16 10">
-                <path d="M1 5h13M10 1l4.5 4L10 9" />
-              </svg>
-            </Link>
-          </div>
-        </div>
+          </SectionHeading>
+          <Link className="more" href="/research">
+            Explore all research
+            <svg viewBox="0 0 16 10" aria-hidden="true">
+              <path d="M1 5h13M10 1l4.5 4L10 9" />
+            </svg>
+          </Link>
+        </Stack>
 
-        {isLoading ? (
-          <p className="team-placeholder-note" style={{ marginTop: "24px" }}>
-            Loading research areas...
-          </p>
-        ) : visibleItems.length === 0 ? (
-          <p className="team-placeholder-note" style={{ marginTop: "24px" }}>
-            No research areas published yet.
-          </p>
-        ) : visibleItems.length === 1 ? (
-          <div className="news-marquee-single">
-            {renderCard(visibleItems[0], 0, false)}
-          </div>
-        ) : (
-          <div
-            className="research-marquee-window"
-            role="region"
-            aria-roledescription="carousel"
-            aria-label="Research Areas"
-            tabIndex={0}
-          >
-            <div
-              className="research-marquee-track"
-              style={
-                {
-                  "--research-marquee-duration": `${marqueeDurationSec}s`,
-                } as CSSProperties
-              }
+        <div className="rgrid">
+          {CORE_RESEARCH_PILLARS.map((pillar, idx) => (
+            <Link
+              key={pillar.slug}
+              className="rc"
+              href={`/research#${pillar.slug}`}
+              style={{ "--c": String(idx % 3) } as CSSProperties}
             >
-              <div className="research-marquee-set">
-                {visibleItems.map((area, idx) => renderCard(area, idx, false))}
+              <div className="rc-fig">
+                <ResearchSvg slug={pillar.slug} />
               </div>
-              <div className="research-marquee-set" aria-hidden="true">
-                {visibleItems.map((area, idx) => renderCard(area, idx, true))}
-              </div>
-            </div>
-          </div>
-        )}
-      </div>
-    </section>
+              <h3>{pillar.title}</h3>
+              <p>{pillar.summary}</p>
+            </Link>
+          ))}
+          {extraItems.map((area, idx) => {
+            const areaSlug =
+              area.slug || slugifyResearchTitle(area.title) || area.id;
+            return (
+              <Link
+                key={area.id}
+                className="rc"
+                href={`/research#${areaSlug}`}
+                style={{ "--c": String((6 + idx) % 3) } as CSSProperties}
+              >
+                <div className="rc-fig">
+                  {area.imageUrl ? (
+                    <img
+                      className="art"
+                      src={area.imageUrl}
+                      alt={area.title}
+                      loading="lazy"
+                      referrerPolicy="no-referrer"
+                      style={{
+                        aspectRatio: "16 / 10",
+                        objectFit: "contain",
+                        background: "#fff",
+                        borderRadius: "12px",
+                        display: "block",
+                      }}
+                    />
+                  ) : null}
+                </div>
+                <h3>{area.title}</h3>
+                <p>{area.summary || area.description}</p>
+              </Link>
+            );
+          })}
+        </div>
+      </Container>
+    </Box>
   );
 }
