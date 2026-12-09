@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import type { NewsItem } from "@/lib/content";
 import { NewsCardFigure } from "@/components/NewsCardImage";
@@ -22,6 +22,10 @@ export function NewsSection({
 }) {
   const [items, setItems] = useState<NewsSectionItem[]>(initialNews);
   const [isLoading, setIsLoading] = useState<boolean>(initialNews.length === 0);
+  const [selectedNews, setSelectedNews] = useState<NewsSectionItem | null>(null);
+  const marqueeWindowRef = useRef<HTMLDivElement>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
     if (initialNews.length > 0) {
@@ -63,16 +67,80 @@ export function NewsSection({
       .slice(0, MAX_CAROUSEL_ITEMS);
   }, [items]);
 
+  const openNews = (item: NewsSectionItem, button: HTMLButtonElement | null) => {
+    triggerRef.current = button;
+    setSelectedNews(item);
+
+    const dialog = dialogRef.current;
+    if (dialog) {
+      try {
+        if (!dialog.open) {
+          dialog.showModal();
+        }
+      } catch {
+        dialog.setAttribute("open", "");
+      }
+      document.documentElement.style.overflow = "hidden";
+      window.requestAnimationFrame(() => {
+        dialog.querySelector<HTMLButtonElement>(".team-close")?.focus({ preventScroll: true });
+      });
+    }
+  };
+
+  const restoreFocusWithoutScroll = () => {
+    if (marqueeWindowRef.current) {
+      marqueeWindowRef.current.scrollLeft = 0;
+    }
+    triggerRef.current?.focus({ preventScroll: true });
+  };
+
+  const closeNews = () => {
+    const dialog = dialogRef.current;
+    if (dialog?.open) {
+      dialog.close();
+    } else {
+      dialog?.removeAttribute("open");
+      document.documentElement.style.overflow = "";
+      setSelectedNews(null);
+      restoreFocusWithoutScroll();
+    }
+  };
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+
+    const handleClose = () => {
+      document.documentElement.style.overflow = "";
+      setSelectedNews(null);
+      restoreFocusWithoutScroll();
+    };
+
+    dialog.addEventListener("close", handleClose);
+    return () => {
+      dialog.removeEventListener("close", handleClose);
+      document.documentElement.style.overflow = "";
+    };
+  }, []);
+
   const renderCard = (item: NewsSectionItem, idx: number, isDuplicate: boolean) => {
-    const rawUrl = (item.url || item.linkUrl || "").trim();
-    const isExternal = /^https?:\/\//i.test(rawUrl);
     const imgSrc = (item.imageUrl || item.image || "").trim();
     const delayStyle = {
       "--rd": `${(idx % 3) * 0.08}s`,
     } as CSSProperties;
+    const key = `${isDuplicate ? "dup" : "main"}-${item.id}`;
 
-    const cardBody = (
-      <>
+    return (
+      <button
+        key={key}
+        type="button"
+        className="nc rv news-slide news-slide-btn"
+        style={delayStyle}
+        tabIndex={isDuplicate ? -1 : undefined}
+        aria-haspopup="dialog"
+        aria-label={`Read announcement: ${item.title}`}
+        onClick={(e) => openNews(item, e.currentTarget)}
+      >
         {imgSrc && (
           <NewsCardFigure
             src={imgSrc}
@@ -87,39 +155,20 @@ export function NewsSection({
         <p style={{ overflowWrap: "anywhere" }}>
           {item.summary || item.description}
         </p>
-      </>
-    );
-
-    const key = `${isDuplicate ? "dup" : "main"}-${item.id}`;
-
-    if (isExternal) {
-      return (
-        <a
-          key={key}
-          className="nc rv news-slide"
-          href={rawUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          style={delayStyle}
-          tabIndex={isDuplicate ? -1 : undefined}
-        >
-          {cardBody}
-        </a>
-      );
-    }
-
-    return (
-      <Link
-        key={key}
-        className="nc rv news-slide"
-        href="/news"
-        style={delayStyle}
-        tabIndex={isDuplicate ? -1 : undefined}
-      >
-        {cardBody}
-      </Link>
+        <span className="news-read-hint">Read announcement →</span>
+      </button>
     );
   };
+
+  const selectedExternalUrl = (() => {
+    const raw = (selectedNews?.url || selectedNews?.linkUrl || "").trim();
+    return /^https?:\/\//i.test(raw) ? raw : "";
+  })();
+  const selectedImgSrc = (selectedNews?.imageUrl || selectedNews?.image || "").trim();
+  const selectedBodyText =
+    selectedNews?.description?.trim() ||
+    selectedNews?.summary?.trim() ||
+    "";
 
   return (
     <section className="sec obs" id="news">
@@ -158,7 +207,8 @@ export function NewsSection({
           </div>
         ) : (
           <div
-            className="news-marquee-window"
+            ref={marqueeWindowRef}
+            className={`news-marquee-window${selectedNews ? " is-paused" : ""}`}
             role="region"
             aria-roledescription="carousel"
             aria-label="Recent laboratory news"
@@ -175,6 +225,90 @@ export function NewsSection({
           </div>
         )}
       </div>
+
+      <dialog
+        ref={dialogRef}
+        id="news-detail-dialog"
+        className="team-dialog news-dialog"
+        aria-labelledby="news-dialog-title"
+        onCancel={(e) => {
+          e.preventDefault();
+          closeNews();
+        }}
+        onClick={(e) => {
+          const dialog = dialogRef.current;
+          if (!dialog || e.target !== dialog) return;
+          const r = dialog.getBoundingClientRect();
+          if (
+            e.clientX < r.left ||
+            e.clientX > r.right ||
+            e.clientY < r.top ||
+            e.clientY > r.bottom
+          ) {
+            closeNews();
+          }
+        }}
+      >
+        <button
+          type="button"
+          className="team-close"
+          aria-label="Close announcement"
+          onClick={closeNews}
+        >
+          ×
+        </button>
+        {selectedNews && (
+          <div className="news-dialog-content">
+            {selectedImgSrc && (
+              <NewsCardFigure
+                src={selectedImgSrc}
+                alt={selectedNews.title}
+                className="imgph news-dialog-img"
+                loading="eager"
+              />
+            )}
+            <div className="news-dialog-meta">
+              {selectedNews.category && (
+                <span className="news-dialog-cat">{selectedNews.category}</span>
+              )}
+              {selectedNews.date && (
+                <span className="news-dialog-date">{selectedNews.date}</span>
+              )}
+            </div>
+            <h2 id="news-dialog-title">{selectedNews.title}</h2>
+            {selectedBodyText && (
+              <p className="news-dialog-body">{selectedBodyText}</p>
+            )}
+            {selectedNews.summary &&
+              selectedNews.description &&
+              selectedNews.summary.trim() !== selectedNews.description.trim() && (
+                <p className="news-dialog-summary">{selectedNews.summary}</p>
+              )}
+            <div className="news-dialog-actions">
+              {selectedExternalUrl && (
+                <a
+                  href={selectedExternalUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="news-dialog-ext"
+                >
+                  Open original post ↗
+                </a>
+              )}
+              <Link href="/news" className="news-dialog-all" onClick={closeNews}>
+                All news
+              </Link>
+              <button
+                type="button"
+                className="news-dialog-close-btn"
+                onClick={closeNews}
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        )}
+      </dialog>
     </section>
   );
 }

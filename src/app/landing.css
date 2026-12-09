@@ -4707,47 +4707,53 @@ html.js .landing-root .in .art .live {
 .landing-root .team-all-link {
   margin-top: 0;
 }
-.landing-root .team-carousel-track {
-  position: relative;
-  display: flex;
-  gap: 18px;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scroll-behavior: smooth;
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-  list-style: none;
-  padding: 2px 0 8px;
-  margin: 0;
+.landing-root .team-marquee-window {
+  overflow: hidden;
+  min-width: 0;
+  padding: 4px 0 10px;
 }
-.landing-root .team-carousel-track::-webkit-scrollbar {
-  display: none;
-}
-.landing-root .team-carousel-track:focus-visible {
+.landing-root .team-marquee-window:focus-visible {
   outline: 2px solid #BD1E3C;
   outline-offset: 4px;
   border-radius: 12px;
 }
-.landing-root .lab-team .team-carousel-track .team-member {
-  flex: 0 0 calc((100% - 54px) / 4);
-  scroll-snap-align: start;
+.landing-root .team-marquee-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: collab-scroll var(--team-marquee-duration, 19.2s) linear infinite;
 }
-@media (max-width: 1000px) {
-  .landing-root .lab-team .team-carousel-track .team-member {
-    flex: 0 0 calc((100% - 36px) / 3);
-  }
+.landing-root .lab-team.is-paused .team-marquee-track,
+.landing-root .team-marquee-window:hover .team-marquee-track,
+.landing-root .team-marquee-window:focus-within .team-marquee-track {
+  animation-play-state: paused;
+}
+.landing-root .team-marquee-set {
+  display: flex;
+  align-items: stretch;
+  gap: 18px;
+  padding: 0 18px 0 0;
+  margin: 0;
+  list-style: none;
+}
+.landing-root .team-marquee-single {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  max-width: 280px;
+}
+.landing-root .lab-team .team-marquee-set .team-member {
+  flex: 0 0 272px;
+  width: 272px;
 }
 @media (max-width: 650px) {
-  .landing-root .lab-team .team-carousel-track .team-member {
-    flex: 0 0 calc((100% - 14px) / 2);
-  }
-  .landing-root .team-carousel-track {
+  .landing-root .team-marquee-set {
     gap: 14px;
+    padding-right: 14px;
   }
-}
-@media (max-width: 420px) {
-  .landing-root .lab-team .team-carousel-track .team-member {
-    flex: 0 0 84%;
+  .landing-root .lab-team .team-marquee-set .team-member {
+    flex: 0 0 220px;
+    width: 220px;
   }
 }
 
@@ -4770,6 +4776,7 @@ html.js .landing-root .in .art .live {
   animation: collab-scroll 24s linear infinite;
 }
 .landing-root #news.is-paused .news-marquee-track,
+.landing-root .news-marquee-window.is-paused .news-marquee-track,
 .landing-root .news-marquee-window:hover .news-marquee-track,
 .landing-root .news-marquee-window:focus-within .news-marquee-track {
   animation-play-state: paused;
@@ -4818,6 +4825,123 @@ html.js .landing-root .in .art .live {
   -webkit-line-clamp: 4;
   -webkit-box-orient: vertical;
   overflow: hidden;
+}
+.landing-root #news .news-slide-btn {
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+}
+.landing-root #news .news-slide-btn:focus-visible {
+  outline: 2px solid #BD1E3C;
+  outline-offset: 2px;
+}
+.landing-root #news .news-read-hint {
+  margin-top: auto;
+  padding-top: 12px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #BD1E3C;
+}
+.landing-root .news-dialog {
+  width: min(680px, calc(100% - 32px));
+}
+.landing-root .news-dialog-img {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  max-height: 320px;
+  margin-bottom: 18px;
+  border-radius: 12px;
+  overflow: hidden;
+}
+.landing-root .news-dialog-img img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+}
+.landing-root .news-dialog-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 10px;
+  padding-right: 34px;
+}
+.landing-root .news-dialog-cat {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #fdf2f4;
+  color: #BD1E3C;
+  border: 1px solid #f5ccd4;
+}
+.landing-root .news-dialog-date {
+  font-size: 12px;
+  font-weight: 600;
+  color: #52606d;
+}
+.landing-root .news-dialog-body {
+  margin-top: 12px;
+  white-space: pre-line;
+  color: #263340;
+  font-size: 15px;
+  line-height: 1.7;
+}
+.landing-root .news-dialog-summary {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  font-size: 14px;
+  color: #475569;
+  white-space: pre-line;
+}
+.landing-root .news-dialog-actions {
+  margin-top: 22px;
+  padding-top: 16px;
+  border-top: 1px solid #e5e7eb;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+.landing-root .news-dialog-ext {
+  margin-right: auto;
+  font-size: 13px;
+  font-weight: 700;
+  color: #BD1E3C;
+}
+.landing-root .news-dialog-ext:hover {
+  text-decoration: underline;
+}
+.landing-root .news-dialog-all {
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px solid #d9dde1;
+  font-size: 12px;
+  font-weight: 700;
+  color: #263340;
+  background: #fff;
+}
+.landing-root .news-dialog-close-btn {
+  padding: 9px 16px;
+  border-radius: 10px;
+  border: 0;
+  background: #BD1E3C;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
 }
 @media (max-width: 650px) {
   .landing-root .news-marquee-set {

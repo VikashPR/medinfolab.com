@@ -17,13 +17,35 @@ export function SiteHeader() {
     return null;
   }
 
+  const handleNavClick = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    href: string
+  ) => {
+    setOpen(false);
+    if (pathname === href) {
+      e.preventDefault();
+      if (typeof window !== 'undefined') {
+        if (window.location.hash) {
+          window.history.replaceState(null, '', href);
+        }
+        const prefersReduced = window.matchMedia(
+          '(prefers-reduced-motion: reduce)'
+        ).matches;
+        window.scrollTo({
+          top: 0,
+          behavior: prefersReduced ? 'auto' : 'smooth',
+        });
+      }
+    }
+  };
+
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200/90 dark:border-slate-800 bg-white/95 dark:bg-[#120609]/95 backdrop-blur-md transition-colors">
-      <div className="w-full px-2 sm:px-3 lg:px-4 flex min-h-[80px] items-center justify-between gap-2 lg:gap-4">
+      <div className="w-full px-2 sm:px-3 lg:px-4 flex min-h-[96px] py-1.5 items-center justify-between gap-2 lg:gap-4">
         {/* Top-Left: MINDH Logo linking to Home */}
         <Link
           href="/"
-          onClick={() => setOpen(false)}
+          onClick={(e) => handleNavClick(e, '/')}
           className="focus-ring flex shrink-0 items-center hover:opacity-90 transition-opacity"
           aria-label="MINDH Lab Home"
         >
@@ -31,7 +53,7 @@ export function SiteHeader() {
             <img
               src={settings.headerLogoUrl || '/mindh-logo.png'}
               alt={settings.labName || 'MINDH Lab'}
-              className="h-12 sm:h-14 md:h-[58px] w-auto object-contain"
+              className="h-14 sm:h-16 md:h-[72px] lg:h-[78px] w-auto object-contain"
             />
           </div>
         </Link>
@@ -47,7 +69,8 @@ export function SiteHeader() {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`focus-ring rounded-lg px-2.5 lg:px-3.5 py-2 text-xs lg:text-sm font-semibold whitespace-nowrap transition ${
+                onClick={(e) => handleNavClick(e, item.href)}
+                className={`focus-ring rounded-lg px-2.5 lg:px-3.5 xl:px-4 py-2 lg:py-2.5 text-sm lg:text-base xl:text-[17px] font-semibold whitespace-nowrap transition ${
                   isActive
                     ? 'bg-maroon-50 dark:bg-maroon-950/80 text-maroon-800 dark:text-maroon-300 font-bold'
                     : 'text-slate-600 dark:text-slate-300 hover:bg-maroon-50 dark:hover:bg-maroon-950/60 hover:text-maroon-800 dark:hover:text-maroon-300'
@@ -72,7 +95,7 @@ export function SiteHeader() {
               <img
                 src={settings.bottomRightLogoUrl || '/iith-logo.png'}
                 alt="IIT Hyderabad"
-                className="h-12 sm:h-14 md:h-[58px] w-auto object-contain"
+                className="h-14 sm:h-16 md:h-[72px] lg:h-[78px] w-auto object-contain"
               />
             </div>
           </a>
@@ -91,7 +114,7 @@ export function SiteHeader() {
               <img
                 src={settings.bottomRightLogoUrl || '/iith-logo.png'}
                 alt="IIT Hyderabad"
-                className="h-10 sm:h-12 w-auto object-contain"
+                className="h-12 sm:h-14 w-auto object-contain"
               />
             </div>
           </a>
@@ -113,8 +136,8 @@ export function SiteHeader() {
             <Link
               key={item.href}
               href={item.href}
-              onClick={() => setOpen(false)}
-              className="focus-ring block border-b border-slate-100 dark:border-slate-800 py-3 text-sm font-semibold text-slate-800 dark:text-slate-200 last:border-0"
+              onClick={(e) => handleNavClick(e, item.href)}
+              className="focus-ring block border-b border-slate-100 dark:border-slate-800 py-3 text-base font-semibold text-slate-800 dark:text-slate-200 last:border-0"
             >
               {item.label}
             </Link>

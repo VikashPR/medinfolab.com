@@ -1,9 +1,18 @@
+import https from "node:https";
+
 const FIREBASE_PROJECT_ID =
   process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || "medinfolabdotcom";
 
 const FIRESTORE_REST_BASE = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(
   FIREBASE_PROJECT_ID,
 )}/databases/(default)/documents`;
+
+// Reuse IPv4 TLS sockets across parallel SSR/API reads and avoid Node undici IPv6 timeout stalls.
+const firestoreAgent = new https.Agent({
+  keepAlive: true,
+  maxSockets: 10,
+  family: 4,
+});
 
 type RestFirestoreValue = {
   stringValue?: string;
@@ -73,7 +82,93 @@ function sortOrderValue(item: unknown): number {
   return Number.isFinite(parsed) ? parsed : 9999;
 }
 
-/** Fetch all documents from a public Firestore collection over REST without client SDK WebChannel overhead. */
+function requestJsonOnce<T>(
+  url: string,
+  timeoutMs = 15000,
+): Promise<{ status: number; data: T | null }> {
+  return new Promise((resolve, reject) => {
+    let settled = false;
+    let req: ReturnType<typeof https.get>;
+
+    const timer = setTimeout(() => {
+      if (!settled) {
+        settled = true;
+        req?.destroy(new Error(`Firestore REST timeout after ${timeoutMs}ms`));
+      }
+    }, timeoutMs);
+
+    const finishResolve = (val: { status: number; data: T | null }) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      resolve(val);
+    };
+
+    const finishReject = (err: unknown) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      reject(err);
+    };
+
+    req = https.get(
+      url,
+      {
+        agent: firestoreAgent,
+        headers: {
+          Accept: "application/json",
+        },
+      },
+      (res) => {
+        const status = res.statusCode ?? 0;
+        const chunks: Buffer[] = [];
+        res.on("data", (chunk: Buffer) => chunks.push(chunk));
+        res.on("end", () => {
+          if (status === 403 || status === 404) {
+            finishResolve({ status, data: null });
+            return;
+          }
+          const body = Buffer.concat(chunks).toString("utf8");
+          if (status < 200 || status >= 300) {
+            finishReject(
+              new Error(`Firestore REST HTTP ${status}: ${body.slice(0, 180)}`),
+            );
+            return;
+          }
+          try {
+            finishResolve({ status, data: JSON.parse(body) as T });
+          } catch (parseErr) {
+            finishReject(parseErr);
+          }
+        });
+        res.on("error", finishReject);
+      },
+    );
+
+    req.on("error", finishReject);
+  });
+}
+
+async function fetchFirestoreJson<T>(url: string): Promise<T | null> {
+  const maxAttempts = 2;
+  let lastError: unknown;
+
+  for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+    try {
+      const result = await requestJsonOnce<T>(url, 15000);
+      return result.data;
+    } catch (err) {
+      lastError = err;
+      if (attempt < maxAttempts) {
+        await new Promise((r) => setTimeout(r, 200));
+      }
+    }
+  }
+
+  throw lastError;
+}
+
+/** Fetch all documents from a public Firestore collection over IPv4 keep-alive REST without client SDK overhead. */
 export async function getCollection<T>(collectionName: string): Promise<T[]> {
   try {
     const items: T[] = [];
@@ -89,19 +184,10 @@ export async function getCollection<T>(collectionName: string): Promise<T[]> {
         collectionName,
       )}?${params.toString()}`;
 
-      const res = await fetch(url, {
-        cache: "no-store",
-        signal: AbortSignal.timeout(10000),
-      });
-
-      if (res.status === 403 || res.status === 404) {
+      const payload = await fetchFirestoreJson<RestListResponse>(url);
+      if (!payload) {
         return [];
       }
-      if (!res.ok) {
-        throw new Error(`Firestore REST ${res.status} for "${collectionName}"`);
-      }
-
-      const payload = (await res.json()) as RestListResponse;
       if (Array.isArray(payload.documents)) {
         for (const doc of payload.documents) {
           items.push(mapRestDocument<T>(doc));
@@ -113,12 +199,12 @@ export async function getCollection<T>(collectionName: string): Promise<T[]> {
     items.sort((a, b) => sortOrderValue(a) - sortOrderValue(b));
     return items;
   } catch (error) {
-    console.error(`Error querying Firestore collection "${collectionName}":`, error);
+    console.warn(`Firestore REST fallback for collection "${collectionName}":`, error);
     return [];
   }
 }
 
-/** Fetch a single public Firestore document over REST without client SDK overhead. */
+/** Fetch a single public Firestore document over IPv4 keep-alive REST without client SDK overhead. */
 export async function getDocument<T>(
   collectionName: string,
   docId: string,
@@ -128,25 +214,11 @@ export async function getDocument<T>(
       collectionName,
     )}/${encodeURIComponent(docId)}`;
 
-    const res = await fetch(url, {
-      cache: "no-store",
-      signal: AbortSignal.timeout(10000),
-    });
-
-    if (res.status === 403 || res.status === 404) {
-      return null;
-    }
-    if (!res.ok) {
-      throw new Error(
-        `Firestore REST ${res.status} for "${collectionName}/${docId}"`,
-      );
-    }
-
-    const doc = (await res.json()) as RestFirestoreDocument;
-    return mapRestDocument<T>(doc);
+    const doc = await fetchFirestoreJson<RestFirestoreDocument>(url);
+    return doc ? mapRestDocument<T>(doc) : null;
   } catch (error) {
-    console.error(
-      `Error reading Firestore doc "${collectionName}/${docId}":`,
+    console.warn(
+      `Firestore REST fallback for doc "${collectionName}/${docId}":`,
       error,
     );
     return null;
