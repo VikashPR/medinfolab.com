@@ -136,6 +136,7 @@ export default async function LandingPage() {
         </div>
         <figure className="hero-photo imgph ok"><img alt="Members of the Medical Informatics and Digital Health Laboratory"
             fetchPriority="high"
+            decoding="async"
             src="/media/members-of-the-medical-informatics-and-digital-health-l-00912ff33d.jpg" />
           <div className="fb">Laboratory group photograph<br />Image pending</div>
         </figure>
@@ -184,7 +185,7 @@ export default async function LandingPage() {
               <rect className="ink paper" height="168" rx="5" width="126" x="312" y="98"></rect>
               <path className="ink" d="M190 128c18-34 52-38 100-10" opacity="0"></path>
             </g>
-            <g className="live" filter="url(#rough)">
+            <g className="live">
               <circle className="dot" cx="162" cy="150" r="5.5"></circle>
               <circle className="ring" cx="162" cy="150" r="9"></circle>
             </g>
@@ -238,7 +239,7 @@ export default async function LandingPage() {
               <path className="ink" d="M308 250h126"></path>
               <path className="tl" d="M92 176l6-40 6 28" opacity="0"></path>
             </g>
-            <g className="live" filter="url(#rough)">
+            <g className="live">
               <path className="lane" d="M371 92 331 150 311 208"></path>
               <path className="run" d="M371 92 331 150 311 208" pathLength={1}></path>
               <circle className="dot" cx="371" cy="92" r="11"></circle>
@@ -287,7 +288,7 @@ export default async function LandingPage() {
               <path className="ink" d="M375 194v34M335 232h80"></path>
               <rect className="ink wash" height="10" rx="3" width="90" x="330" y="228"></rect>
             </g>
-            <g className="live" filter="url(#rough)">
+            <g className="live">
               <circle className="dot led" cx="140" cy="152" r="3.6"></circle>
               <g className="needle">
                 <path className="tl" d="M375 160V122"></path>
@@ -348,90 +349,90 @@ export default async function LandingPage() {
             <div className="collab-set">
               <div className="collab-org"><img
                   src="/media/wizcore-inc-397a9fc780.webp"
-                  alt="Wizcore Inc" decoding="async" /></div>
+                  alt="Wizcore Inc" loading="lazy" decoding="async" /></div>
               <div className="collab-org"><img
                   src="/media/honeywell-f44bae6150.svg"
-                  alt="Honeywell" decoding="async" /></div>
+                  alt="Honeywell" loading="lazy" decoding="async" /></div>
               <div className="collab-org"><img
                   src="/media/isro-4f80ecf2a1.webp"
-                  alt="ISRO" decoding="async" /></div>
+                  alt="ISRO" loading="lazy" decoding="async" /></div>
               <div className="collab-org"><img
                   src="/media/wadhwani-foundation-6c0b68fafd.webp"
-                  alt="Wadhwani Foundation" decoding="async" /></div>
+                  alt="Wadhwani Foundation" loading="lazy" decoding="async" /></div>
               <div className="collab-org"><img
                   src="/media/aiims-bibinagar-bca1002e5a.webp"
-                  alt="AIIMS Bibinagar" decoding="async" /></div>
+                  alt="AIIMS Bibinagar" loading="lazy" decoding="async" /></div>
               <div className="collab-org"><img
                   src="/media/aig-bcfc127268.svg"
-                  alt="AIG" decoding="async" /></div>
+                  alt="AIG" loading="lazy" decoding="async" /></div>
               <div className="collab-org"><img
                   src="/media/l-v-prasad-eye-institute-d8c6841f02.webp"
-                  alt="L. V. Prasad Eye Institute" decoding="async" /></div>
+                  alt="L. V. Prasad Eye Institute" loading="lazy" decoding="async" /></div>
               <div className="collab-org"><img
                   src="/media/iit-madras-b94ce3688d.webp"
-                  alt="IIT Madras" decoding="async" /></div>
+                  alt="IIT Madras" loading="lazy" decoding="async" /></div>
               <div className="collab-org"><img
                   src="/media/iit-bhu-6b9cb36f62.svg"
-                  alt="IIT BHU" decoding="async" /></div>
+                  alt="IIT BHU" loading="lazy" decoding="async" /></div>
               <div className="collab-org"><img
                   src="/media/nit-trichy-077707be9a.png"
-                  alt="NIT Trichy" decoding="async" /></div>
+                  alt="NIT Trichy" loading="lazy" decoding="async" /></div>
               <div className="collab-org"><img
                   src="/media/tu-braunschweig-43b7d12da6.svg"
-                  alt="TU Braunschweig" decoding="async" /></div>
+                  alt="TU Braunschweig" loading="lazy" decoding="async" /></div>
               <div className="collab-org"><img
                   src="/media/rwth-aachen-university-06fb57639b.svg"
-                  alt="RWTH Aachen University" decoding="async" /></div>
+                  alt="RWTH Aachen University" loading="lazy" decoding="async" /></div>
               <div className="collab-org"><img
                   src="/media/kumamoto-university-29c731a96d.jpg"
-                  alt="Kumamoto University" decoding="async" /></div>
+                  alt="Kumamoto University" loading="lazy" decoding="async" /></div>
               <div className="collab-org"><img
                   src="/media/hokkaido-university-65ae1242dc.svg"
-                  alt="Hokkaido University" decoding="async" /></div>
+                  alt="Hokkaido University" loading="lazy" decoding="async" /></div>
             </div>
             <div className="collab-set" aria-hidden="true">
               <div className="collab-org"><img
                   src="/media/wizcore-inc-397a9fc780.webp"
-                  alt="Wizcore Inc" decoding="async" /></div>
+                  alt="Wizcore Inc" loading="lazy" decoding="async" /></div>
               <div className="collab-org"><img
                   src="/media/honeywell-f44bae6150.svg"
-                  alt="Honeywell" decoding="async" /></div>
+                  alt="Honeywell" loading="lazy" decoding="async" /></div>
               <div className="collab-org"><img
                   src="/media/isro-4f80ecf2a1.webp"
-                  alt="ISRO" decoding="async" /></div>
+                  alt="ISRO" loading="lazy" decoding="async" /></div>
               <div className="collab-org"><img
                   src="/media/wadhwani-foundation-6c0b68fafd.webp"
-                  alt="Wadhwani Foundation" decoding="async" /></div>
+                  alt="Wadhwani Foundation" loading="lazy" decoding="async" /></div>
               <div className="collab-org"><img
                   src="/media/aiims-bibinagar-bca1002e5a.webp"
-                  alt="AIIMS Bibinagar" decoding="async" /></div>
+                  alt="AIIMS Bibinagar" loading="lazy" decoding="async" /></div>
               <div className="collab-org"><img
                   src="/media/aig-bcfc127268.svg"
-                  alt="AIG" decoding="async" /></div>
+                  alt="AIG" loading="lazy" decoding="async" /></div>
               <div className="collab-org"><img
                   src="/media/l-v-prasad-eye-institute-d8c6841f02.webp"
-                  alt="L. V. Prasad Eye Institute" decoding="async" /></div>
+                  alt="L. V. Prasad Eye Institute" loading="lazy" decoding="async" /></div>
               <div className="collab-org"><img
                   src="/media/iit-madras-b94ce3688d.webp"
-                  alt="IIT Madras" decoding="async" /></div>
+                  alt="IIT Madras" loading="lazy" decoding="async" /></div>
               <div className="collab-org"><img
                   src="/media/iit-bhu-6b9cb36f62.svg"
-                  alt="IIT BHU" decoding="async" /></div>
+                  alt="IIT BHU" loading="lazy" decoding="async" /></div>
               <div className="collab-org"><img
                   src="/media/nit-trichy-077707be9a.png"
-                  alt="NIT Trichy" decoding="async" /></div>
+                  alt="NIT Trichy" loading="lazy" decoding="async" /></div>
               <div className="collab-org"><img
                   src="/media/tu-braunschweig-43b7d12da6.svg"
-                  alt="TU Braunschweig" decoding="async" /></div>
+                  alt="TU Braunschweig" loading="lazy" decoding="async" /></div>
               <div className="collab-org"><img
                   src="/media/rwth-aachen-university-06fb57639b.svg"
-                  alt="RWTH Aachen University" decoding="async" /></div>
+                  alt="RWTH Aachen University" loading="lazy" decoding="async" /></div>
               <div className="collab-org"><img
                   src="/media/kumamoto-university-29c731a96d.jpg"
-                  alt="Kumamoto University" decoding="async" /></div>
+                  alt="Kumamoto University" loading="lazy" decoding="async" /></div>
               <div className="collab-org"><img
                   src="/media/hokkaido-university-65ae1242dc.svg"
-                  alt="Hokkaido University" decoding="async" /></div>
+                  alt="Hokkaido University" loading="lazy" decoding="async" /></div>
             </div>
           </div>
         </div>

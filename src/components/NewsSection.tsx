@@ -55,7 +55,10 @@ export function NewsSection({
   const trackRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (initialNews.length > 0) return;
+    if (initialNews.length > 0) {
+      setIsLoading(false);
+      return;
+    }
     let active = true;
     fetch("/api/news", { cache: "no-store" })
       .then((res) => (res.ok ? res.json() : null))

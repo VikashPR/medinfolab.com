@@ -216,8 +216,10 @@ function PublicationList({
 
 export function PublicationsSection({
   initialPublications = [],
+  totalCount,
 }: {
   initialPublications?: ContentPublication[];
+  totalCount?: number;
 }) {
   const [items, setItems] = useState<NormalizedPublication[]>(() =>
     mergeWithPatents(

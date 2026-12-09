@@ -3,6 +3,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 
 const svgNamespace = "http://www.w3.org/2000/svg";
+let hasPlayedLandingEntrance = false;
 
 export function LandingMotion({ children }: { children: ReactNode }) {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -28,7 +29,6 @@ export function LandingMotion({ children }: { children: ReactNode }) {
 
     updateHeaderHeight();
     window.addEventListener("resize", updateHeaderHeight);
-    window.addEventListener("load", updateHeaderHeight);
 
     let observer: IntersectionObserver | undefined;
     let introFrame = 0;
@@ -92,14 +92,27 @@ export function LandingMotion({ children }: { children: ReactNode }) {
       );
     }
 
-    if (!prefersReducedMotion) {
+    if (!prefersReducedMotion && !hasPlayedLandingEntrance) {
+      hasPlayedLandingEntrance = true;
       documentRoot.classList.add("js");
+
+      // Batch SVG path length reads before style writes to avoid layout thrashing.
+      const pendingPathStyles: Array<{
+        path: SVGGeometryElement;
+        length: number;
+        delayMs: number;
+      }> = [];
+      const pendingWashStyles: Array<{
+        shape: SVGElement;
+        delayMs: number;
+      }> = [];
 
       for (const svg of rootElement.querySelectorAll<SVGSVGElement>(".art")) {
         const container = svg.closest<HTMLElement>(".col, .rc");
-        const column = Number(
-          container ? getComputedStyle(container).getPropertyValue("--c") : 0,
-        ) || 0;
+        const column =
+          Number(
+            container ? getComputedStyle(container).getPropertyValue("--c") : 0,
+          ) || 0;
         const paths = svg.querySelectorAll<SVGGeometryElement>(".static .ink");
 
         paths.forEach((path, index) => {
@@ -109,21 +122,29 @@ export function LandingMotion({ children }: { children: ReactNode }) {
           } catch {
             // Some browsers do not expose SVG geometry until it is rendered.
           }
-          path.style.setProperty("--L", String(length));
-          path.style.setProperty(
-            "--d",
-            `${column * 250 + Math.min(index, 36) * 45}ms`,
-          );
+          pendingPathStyles.push({
+            path,
+            length,
+            delayMs: column * 250 + Math.min(index, 36) * 45,
+          });
         });
 
         svg
           .querySelectorAll<SVGElement>(".static .wash, .static .hatch")
           .forEach((shape) => {
-            shape.style.setProperty(
-              "--d",
-              `${column * 250 + 500}ms`,
-            );
+            pendingWashStyles.push({
+              shape,
+              delayMs: column * 250 + 500,
+            });
           });
+      }
+
+      for (const item of pendingPathStyles) {
+        item.path.style.setProperty("--L", String(item.length));
+        item.path.style.setProperty("--d", `${item.delayMs}ms`);
+      }
+      for (const item of pendingWashStyles) {
+        item.shape.style.setProperty("--d", `${item.delayMs}ms`);
       }
 
       introFrame = window.requestAnimationFrame(() => {
@@ -147,6 +168,9 @@ export function LandingMotion({ children }: { children: ReactNode }) {
       } else {
         animatedElements.forEach((element) => element.classList.add("in"));
       }
+    } else if (!prefersReducedMotion) {
+      rootElement.querySelector("#intro")?.classList.add("go-h");
+      animatedElements.forEach((element) => element.classList.add("in"));
     }
 
     return () => {
@@ -154,7 +178,6 @@ export function LandingMotion({ children }: { children: ReactNode }) {
       window.cancelAnimationFrame(introFrame);
       window.cancelAnimationFrame(secondIntroFrame);
       window.removeEventListener("resize", updateHeaderHeight);
-      window.removeEventListener("load", updateHeaderHeight);
       documentRoot.classList.remove("js");
       documentRoot.style.removeProperty("--hdr");
       rootElement.querySelector("#intro")?.classList.remove("go-h");
