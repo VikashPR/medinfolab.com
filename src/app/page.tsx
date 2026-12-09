@@ -116,7 +116,18 @@ export default async function LandingPage() {
         <main className="wrap stage" id="intro">
       <div className="lead">
         <div className="hero-copy">
-          <p className="welcome">Welcome to the</p>
+          <img
+            src="/media/indian-institute-of-technology-hyderabad-56a8392e25.png"
+            alt="Indian Institute of Technology Hyderabad"
+            style={{
+              height: "clamp(48px, 5vw, 68px)",
+              width: "auto",
+              objectFit: "contain",
+              display: "block",
+              marginBottom: "22px",
+              borderRadius: 0,
+            }}
+          />
           <h1>Medical Informatics and <span>Digital Health</span> Lab</h1>
           <p className="lede">We build AI that turns health data from wearables, cameras, medical images and clinical
             records into care.</p>
