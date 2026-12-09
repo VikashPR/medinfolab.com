@@ -10,6 +10,7 @@ import { PublicationsSection } from "@/components/PublicationsSection";
 import { PeopleCarousel } from "@/components/PeopleCarousel";
 import { TeamDirectory } from "@/components/TeamDirectory";
 import { NewsSection } from "@/components/NewsSection";
+import { ContactSection } from "@/components/ContactSection";
 import {
   getFacilities,
   getFacultyProfile,
@@ -426,14 +427,7 @@ export default async function LandingPage() {
       </section>
           </div>
         </section>
-        <section className="join obs" id="join">
-      <div className="wrap">
-        <h2 className="rv">Join the lab.</h2>
-        <p className="rv" style={{"--rd": ".08s"} as CSSProperties}>We welcome PhD students, postdocs and project staff interested in AI for health.
-          Tell us what you want to build.</p>
-        <a className="btn-w rv" href="#contact" style={{"--rd": ".16s"} as CSSProperties}>Get in touch</a>
-      </div>
-    </section>
+        <ContactSection />
         <LabFooter />
       </div>
     </LandingMotion>
