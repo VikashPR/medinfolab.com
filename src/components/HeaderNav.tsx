@@ -24,7 +24,6 @@ const NAV_ITEMS = [
   { href: "#publications", label: "Publications" },
   { href: "#people", label: "People" },
   { href: "#news", label: "News" },
-  { href: "#join", label: "Join" },
   { href: "#contact", label: "Contact" },
 ] as const;
 

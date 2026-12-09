@@ -82,7 +82,7 @@ export function LabFooter() {
                 { href: "/#publications", label: "Publications" },
                 { href: "/#news", label: "News" },
                 { href: "/#people", label: "People" },
-                { href: "/#join", label: "Join" },
+                { href: "/#contact", label: "Contact" },
               ].map((item) => (
                 <Typography
                   key={item.href}
