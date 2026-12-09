@@ -1,6 +1,15 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import {
+  Box,
+  Chip,
+  Dialog,
+  DialogContent,
+  IconButton,
+  Stack,
+  Typography,
+} from "@mui/material";
 import type { TeamMember as FirestoreTeamMember } from "@/lib/content";
 
 const CATEGORY_PRIORITY_ORDER: Record<string, number> = {
@@ -219,11 +228,10 @@ export function TeamDirectory({
 }) {
   const [rawTeam, setRawTeam] = useState<FirestoreTeamMember[]>(initialTeam);
   const [isLoading, setIsLoading] = useState<boolean>(initialTeam.length === 0);
-  const dialogRef = useRef<HTMLDialogElement>(null);
-  const triggerRef = useRef<HTMLButtonElement | null>(null);
   const [selectedMember, setSelectedMember] = useState<TeamMember | null>(null);
 
   useEffect(() => {
+    if (initialTeam.length > 0) return;
     let active = true;
     fetch("/api/team", { cache: "no-store" })
       .then((res) => (res.ok ? res.json() : null))
@@ -243,7 +251,7 @@ export function TeamDirectory({
     return () => {
       active = false;
     };
-  }, []);
+  }, [initialTeam.length]);
 
   const team = useMemo(() => {
     return rawTeam
@@ -257,54 +265,13 @@ export function TeamDirectory({
       });
   }, [rawTeam]);
 
-  const openProfile = (member: TeamMember, button: HTMLButtonElement | null) => {
-    triggerRef.current = button;
+  const openProfile = (member: TeamMember) => {
     setSelectedMember(member);
-
-    const dialog = dialogRef.current;
-    if (dialog) {
-      try {
-        if (!dialog.open) {
-          dialog.showModal();
-        }
-      } catch {
-        dialog.setAttribute("open", "");
-      }
-      document.documentElement.style.overflow = "hidden";
-      window.requestAnimationFrame(() => {
-        dialog.querySelector<HTMLButtonElement>(".team-close")?.focus();
-      });
-    }
   };
 
   const closeProfile = () => {
-    const dialog = dialogRef.current;
-    if (dialog?.open) {
-      dialog.close();
-    } else {
-      dialog?.removeAttribute("open");
-      document.documentElement.style.overflow = "";
-      setSelectedMember(null);
-      triggerRef.current?.focus();
-    }
+    setSelectedMember(null);
   };
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-
-    const handleClose = () => {
-      document.documentElement.style.overflow = "";
-      setSelectedMember(null);
-      triggerRef.current?.focus();
-    };
-
-    dialog.addEventListener("close", handleClose);
-    return () => {
-      dialog.removeEventListener("close", handleClose);
-      document.documentElement.style.overflow = "";
-    };
-  }, []);
 
   return (
     <>
@@ -326,11 +293,7 @@ export function TeamDirectory({
                   key={m.id}
                   onClick={(e) => {
                     if ((e.target as Element).closest("a, button")) return;
-                    const btn =
-                      e.currentTarget.querySelector<HTMLButtonElement>(
-                        ".team-open",
-                      );
-                    openProfile(m, btn);
+                    openProfile(m);
                   }}
                 >
                   <button
@@ -338,7 +301,7 @@ export function TeamDirectory({
                     className="team-open"
                     aria-label={`View profile of ${m.name}`}
                     aria-haspopup="dialog"
-                    onClick={(e) => openProfile(m, e.currentTarget)}
+                    onClick={() => openProfile(m)}
                   >
                     <Avatar member={m} />
                     <span className="team-name">{m.name}</span>
@@ -352,77 +315,113 @@ export function TeamDirectory({
         </div>
       </div>
 
-      <dialog
-        ref={dialogRef}
-        id="team-profile"
-        className="team-dialog"
+      <Dialog
+        open={Boolean(selectedMember)}
+        onClose={closeProfile}
+        maxWidth="sm"
+        fullWidth
         aria-labelledby="team-profile-name"
-        onCancel={(e) => {
-          e.preventDefault();
-          closeProfile();
-        }}
-        onClick={(e) => {
-          const dialog = dialogRef.current;
-          if (!dialog || e.target !== dialog) return;
-          const r = dialog.getBoundingClientRect();
-          if (
-            e.clientX < r.left ||
-            e.clientX > r.right ||
-            e.clientY < r.top ||
-            e.clientY > r.bottom
-          ) {
-            closeProfile();
-          }
-        }}
       >
-        <button
-          type="button"
-          className="team-close"
+        <IconButton
           aria-label="Close profile"
           onClick={closeProfile}
+          sx={{
+            position: "absolute",
+            right: 12,
+            top: 12,
+            color: "text.secondary",
+          }}
         >
           ×
-        </button>
-        <div id="team-profile-content">
+        </IconButton>
+        <DialogContent sx={{ p: { xs: 3, sm: 4 } }}>
           {selectedMember && (
-            <>
-              <div className="team-dialog-head">
+            <Box>
+              <Stack
+                direction={{ xs: "column", sm: "row" }}
+                spacing={2.5}
+                sx={{ alignItems: { xs: "flex-start", sm: "center" }, mb: 3 }}
+              >
                 <Avatar member={selectedMember} />
-                <div>
-                  <h2 id="team-profile-name">{selectedMember.name}</h2>
-                  <p>
+                <Box>
+                  <Typography
+                    id="team-profile-name"
+                    variant="h5"
+                    sx={{ fontWeight: 600, color: "text.primary" }}
+                  >
+                    {selectedMember.name}
+                  </Typography>
+                  <Typography sx={{ color: "text.secondary", mt: 0.5 }}>
                     {selectedMember.role}
                     {selectedMember.credentials
                       ? ` · ${selectedMember.credentials}`
                       : ""}
-                  </p>
-                  <SocialBar member={selectedMember} />
-                </div>
-              </div>
-              <h3>About</h3>
-              <p>{selectedMember.description}</p>
+                  </Typography>
+                  <Box sx={{ mt: 1 }}>
+                    <SocialBar member={selectedMember} />
+                  </Box>
+                </Box>
+              </Stack>
+
+              <Typography
+                variant="subtitle2"
+                sx={{ fontWeight: 700, color: "text.primary", mb: 0.75 }}
+              >
+                About
+              </Typography>
+              <Typography
+                sx={{ color: "text.secondary", lineHeight: 1.65, mb: 2.5 }}
+              >
+                {selectedMember.description}
+              </Typography>
+
               {selectedMember.researchFocus.length > 0 && (
-                <>
-                  <h3>Research focus</h3>
-                  <p>{selectedMember.researchFocus.join(" · ")}</p>
-                </>
+                <Box sx={{ mb: 2.5 }}>
+                  <Typography
+                    variant="subtitle2"
+                    sx={{ fontWeight: 700, color: "text.primary", mb: 0.75 }}
+                  >
+                    Research focus
+                  </Typography>
+                  <Typography sx={{ color: "text.secondary", lineHeight: 1.6 }}>
+                    {selectedMember.researchFocus.join(" · ")}
+                  </Typography>
+                </Box>
               )}
+
               {selectedMember.technologies.length > 0 && (
-                <>
-                  <h3>Technologies</h3>
-                  <div className="team-tags">
+                <Box>
+                  <Typography
+                    variant="subtitle2"
+                    sx={{ fontWeight: 700, color: "text.primary", mb: 1 }}
+                  >
+                    Technologies
+                  </Typography>
+                  <Stack
+                    direction="row"
+                    spacing={1}
+                    useFlexGap
+                    sx={{ flexWrap: "wrap" }}
+                  >
                     {selectedMember.technologies.map((tech) => (
-                      <span className="team-tag" key={tech}>
-                        {tech}
-                      </span>
+                      <Chip
+                        key={tech}
+                        label={tech}
+                        size="small"
+                        variant="outlined"
+                        sx={{
+                          borderColor: "divider",
+                          color: "text.primary",
+                        }}
+                      />
                     ))}
-                  </div>
-                </>
+                  </Stack>
+                </Box>
               )}
-            </>
+            </Box>
           )}
-        </div>
-      </dialog>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }

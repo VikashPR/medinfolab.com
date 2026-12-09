@@ -3,6 +3,19 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import {
+  AppBar,
+  Box,
+  Button,
+  Container,
+  Drawer,
+  IconButton,
+  List,
+  ListItemButton,
+  ListItemText,
+  Stack,
+  Toolbar,
+} from "@mui/material";
 
 const NAV_ITEMS = [
   { href: "#intro", label: "Home" },
@@ -18,14 +31,13 @@ export function HeaderNav() {
   const pathname = usePathname();
   const isHome = pathname === "/";
   const headerRef = useRef<HTMLElement>(null);
-  const menuBtnRef = useRef<HTMLButtonElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeHref, setActiveHref] = useState<string>(
     pathname.startsWith("/research")
       ? "#research"
       : pathname.startsWith("/publications")
-      ? "#publications"
-      : "#intro",
+        ? "#publications"
+        : "#intro",
   );
 
   useEffect(() => {
@@ -37,16 +49,17 @@ export function HeaderNav() {
         pathname.startsWith("/research")
           ? "#research"
           : pathname.startsWith("/publications")
-          ? "#publications"
-          : "#intro",
+            ? "#publications"
+            : "#intro",
       );
     }
 
     const entries = NAV_ITEMS.map((item) => ({
       href: item.href,
       target: document.getElementById(item.href.slice(1)),
-    })).filter((entry): entry is { href: (typeof NAV_ITEMS)[number]["href"]; target: HTMLElement } =>
-      Boolean(entry.target),
+    })).filter(
+      (entry): entry is { href: (typeof NAV_ITEMS)[number]["href"]; target: HTMLElement } =>
+        Boolean(entry.target),
     );
 
     const ordered = [...entries].sort((a, b) =>
@@ -70,7 +83,7 @@ export function HeaderNav() {
       if (
         window.scrollY > 0 &&
         window.scrollY + window.innerHeight >=
-          document.documentElement.scrollHeight - 4
+        document.documentElement.scrollHeight - 4
       ) {
         active = ordered[ordered.length - 1];
       }
@@ -114,95 +127,175 @@ export function HeaderNav() {
     };
   }, [isHome, pathname]);
 
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && menuOpen) {
-        setMenuOpen(false);
-        menuBtnRef.current?.focus();
-      }
-    };
-
-    const onDocumentClick = (event: MouseEvent) => {
-      if (menuOpen && !(event.target as Element | null)?.closest(".top")) {
-        setMenuOpen(false);
-      }
-    };
-
-    const mediaQuery = window.matchMedia("(max-width:1100px)");
-    const onMediaChange = () => setMenuOpen(false);
-
-    document.addEventListener("keydown", onKeyDown);
-    document.addEventListener("click", onDocumentClick);
-    mediaQuery.addEventListener("change", onMediaChange);
-
-    return () => {
-      document.removeEventListener("keydown", onKeyDown);
-      document.removeEventListener("click", onDocumentClick);
-      mediaQuery.removeEventListener("change", onMediaChange);
-    };
-  }, [menuOpen]);
-
   return (
-    <header className="top" ref={headerRef}>
-      <nav aria-label="Primary" className="wrap nav">
-        <Link aria-label="MINDH Lab home" className="nav-logo" href={isHome ? "#intro" : "/"}>
-          <img
-            alt="MINDH, Medical Informatics and Digital Health Lab"
-            className="mindh"
-            src="/media/mindh-medical-informatics-and-digital-health-lab-93f93b4145.png"
-          />
-        </Link>
-        <button
-          ref={menuBtnRef}
-          className="mobile-menu"
-          type="button"
-          aria-expanded={menuOpen}
-          aria-controls="primary-links"
-          aria-label={menuOpen ? "Close navigation" : "Open navigation"}
-          onClick={() => setMenuOpen((prev) => !prev)}
-        >
-          <svg
-            viewBox="0 0 24 24"
-            width="24"
-            height="24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            aria-hidden="true"
-          >
-            <path
-              d={
-                menuOpen
-                  ? "M6 6l12 12M18 6L6 18"
-                  : "M4 6h16M4 12h16M4 18h16"
-              }
-            />
-          </svg>
-        </button>
-        <div
-          className={menuOpen ? "links is-open" : "links"}
-          id="primary-links"
-          onClick={(event) => {
-            if ((event.target as Element).closest("a")) {
-              setMenuOpen(false);
-            }
+    <>
+      <AppBar
+        ref={headerRef}
+        position="sticky"
+        color="transparent"
+        elevation={0}
+        className="top"
+        sx={{
+          backgroundColor: "rgba(253, 253, 252, 0.88)",
+          backdropFilter: "blur(14px)",
+          borderBottom: 1,
+          borderColor: "divider",
+        }}
+      >
+        <Container
+          maxWidth={false}
+          sx={{
+            maxWidth: "1240px",
+            px: { xs: "20px", sm: "32px", md: "48px" },
           }}
         >
+          <Toolbar
+            disableGutters
+            sx={{
+              justifyContent: "space-between",
+              minHeight: { xs: 68, md: 78 },
+              gap: 2,
+            }}
+          >
+            <Link
+              aria-label="MINDH Lab home"
+              href={isHome ? "#intro" : "/"}
+              style={{ display: "inline-flex", alignItems: "center" }}
+            >
+              <Box
+                component="img"
+                alt="MINDH, Medical Informatics and Digital Health Lab"
+                src="/media/mindh-medical-informatics-and-digital-health-lab-93f93b4145.png"
+                sx={{
+                  height: { xs: 36, md: 44 },
+                  width: "auto",
+                  objectFit: "contain",
+                  display: "block",
+                  borderRadius: "6px !important",
+                }}
+              />
+            </Link>
+
+            <Stack
+              component="nav"
+              aria-label="Primary"
+              direction="row"
+              spacing={0.5}
+              sx={{
+                display: { xs: "none", md: "flex" },
+                alignItems: "center",
+              }}
+            >
+              {NAV_ITEMS.map((item) => {
+                const targetHref = isHome ? item.href : `/${item.href}`;
+                const isActive = activeHref === item.href;
+                return (
+                  <Button
+                    key={item.href}
+                    component={Link}
+                    href={targetHref}
+                    aria-current={isActive ? "location" : undefined}
+                    sx={{
+                      px: 1.5,
+                      py: 0.75,
+                      borderRadius: 0,
+                      borderBottom: "2px solid",
+                      borderColor: isActive ? "primary.main" : "transparent",
+                      color: isActive ? "primary.main" : "text.secondary",
+                      fontWeight: isActive ? 600 : 500,
+                      fontSize: "0.94rem",
+                      "&:hover": {
+                        color: "primary.main",
+                        backgroundColor: "transparent",
+                      },
+                    }}
+                  >
+                    {item.label}
+                  </Button>
+                );
+              })}
+            </Stack>
+
+            <IconButton
+              aria-label={menuOpen ? "Close navigation" : "Open navigation"}
+              aria-expanded={menuOpen}
+              onClick={() => setMenuOpen((prev) => !prev)}
+              sx={{
+                display: { xs: "inline-flex", md: "none" },
+                color: "text.primary",
+              }}
+            >
+              <svg
+                viewBox="0 0 24 24"
+                width="24"
+                height="24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                aria-hidden="true"
+              >
+                <path
+                  d={
+                    menuOpen
+                      ? "M6 6l12 12M18 6L6 18"
+                      : "M4 6h16M4 12h16M4 18h16"
+                  }
+                />
+              </svg>
+            </IconButton>
+          </Toolbar>
+        </Container>
+      </AppBar>
+
+      <Drawer
+        anchor="right"
+        open={menuOpen}
+        onClose={() => setMenuOpen(false)}
+        sx={{ display: { xs: "block", md: "none" } }}
+        slotProps={{
+          paper: {
+            sx: {
+              width: 260,
+              backgroundColor: "background.default",
+              pt: 2,
+            },
+          },
+        }}
+      >
+        <List>
           {NAV_ITEMS.map((item) => {
             const targetHref = isHome ? item.href : `/${item.href}`;
+            const isActive = activeHref === item.href;
             return (
-              <Link
+              <ListItemButton
                 key={item.href}
+                component={Link}
                 href={targetHref}
-                aria-current={activeHref === item.href ? "location" : undefined}
+                selected={isActive}
+                onClick={() => setMenuOpen(false)}
+                sx={{
+                  py: 1.5,
+                  px: 3,
+                  "&.Mui-selected": {
+                    color: "primary.main",
+                    backgroundColor: "primary.light",
+                  },
+                }}
               >
-                {item.label}
-              </Link>
+                <ListItemText
+                  primary={item.label}
+                  slotProps={{
+                    primary: {
+                      sx: { fontWeight: isActive ? 600 : 500 },
+                    },
+                  }}
+                />
+              </ListItemButton>
             );
           })}
-        </div>
-      </nav>
-    </header>
+        </List>
+      </Drawer>
+    </>
   );
 }

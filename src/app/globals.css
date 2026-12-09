@@ -1273,8 +1273,7 @@ html.js .landing-root .in .art .static .hatch {
     .landing-root .li-card {
       display: flex;
       flex-direction: column;
-      gap: 14px;
-      padding: 18px 20px 16px;
+      padding: 0;
       border: 1px solid var(--line);
       border-radius: 12px;
       background: #fff;
@@ -3040,7 +3039,7 @@ html.js .landing-root .in .art .live {
 
     .landing-root .btn,
 .landing-root .btn-w,
-.landing-root button,
+.landing-root button:not(.MuiTab-root),
 .landing-root input,
 .landing-root select,
 .landing-root textarea {
@@ -4472,7 +4471,6 @@ html.js .landing-root .in .art .live {
 
     .landing-root .collab-head h2 {
       color: #BD1E3C;
-      font-size: clamp(24px, 3vw, 32px);
       margin: 0
     }
 
@@ -4738,7 +4736,7 @@ html.js .landing-root .in .art .live {
 
           .landing-root #publications input,
 .landing-root #publications select,
-.landing-root #publications button {
+.landing-root #publications button:not(.MuiButtonBase-root) {
             font: inherit;
             color: inherit;
             background: white;
@@ -4849,7 +4847,7 @@ html.js .landing-root .in .art .live {
             }
           }
 
-          .landing-root #publications button {
+          .landing-root #publications button:not(.MuiButtonBase-root) {
             cursor: pointer
           }
 

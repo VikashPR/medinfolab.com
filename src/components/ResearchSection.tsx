@@ -2,6 +2,8 @@
 
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import Link from "next/link";
+import { Box, Container, Stack } from "@mui/material";
+import { SectionHeading } from "@/components/SectionHeading";
 import type { ResearchArea } from "@/lib/content";
 import { ResearchSvg } from "@/components/ResearchSvg";
 import {
@@ -23,6 +25,7 @@ export function ResearchSection({
   const [items, setItems] = useState<ResearchSectionItem[]>(initialResearch);
 
   useEffect(() => {
+    if (initialResearch.length > 0) return;
     let active = true;
     fetch("/api/research", { cache: "no-store" })
       .then((res) => (res.ok ? res.json() : null))
@@ -39,12 +42,15 @@ export function ResearchSection({
     return () => {
       active = false;
     };
-  }, []);
+  }, [initialResearch.length]);
 
   const extraItems = useMemo(() => {
     return items
       .filter((item) => item.published !== false)
-      .filter((item) => !CORE_RESEARCH_TITLES.has((item.title || "").trim().toLowerCase()))
+      .filter(
+        (item) =>
+          !CORE_RESEARCH_TITLES.has((item.title || "").trim().toLowerCase()),
+      )
       .sort(
         (a, b) =>
           (a.order ?? a.orderIndex ?? 999) - (b.order ?? b.orderIndex ?? 999),
@@ -52,27 +58,33 @@ export function ResearchSection({
   }, [items]);
 
   return (
-    <section className="sec" id="research">
-      <div className="wrap">
-        <div
-          style={{
-            display: "flex",
+    <Box component="section" className="sec" id="research">
+      <Container
+        maxWidth={false}
+        sx={{
+          maxWidth: "1240px",
+          px: { xs: "20px", sm: "32px", md: "48px" },
+        }}
+      >
+        <Stack
+          direction="row"
+          sx={{
             alignItems: "center",
             justifyContent: "space-between",
-            gap: "16px",
+            gap: 2,
             flexWrap: "wrap",
           }}
         >
-          <h2 className="big2 faculty-editorial-heading research-title">
+          <SectionHeading className="big2 faculty-editorial-heading research-title">
             Research Areas
-          </h2>
+          </SectionHeading>
           <Link className="more" href="/research">
             Explore all research
             <svg viewBox="0 0 16 10" aria-hidden="true">
               <path d="M1 5h13M10 1l4.5 4L10 9" />
             </svg>
           </Link>
-        </div>
+        </Stack>
 
         <div className="rgrid">
           {CORE_RESEARCH_PILLARS.map((pillar, idx) => (
@@ -123,7 +135,7 @@ export function ResearchSection({
             );
           })}
         </div>
-      </div>
-    </section>
+      </Container>
+    </Box>
   );
 }

@@ -1,6 +1,8 @@
 import type { CSSProperties } from "react";
 import { LandingMotion } from "@/components/LandingMotion";
 import { HeaderNav } from "@/components/HeaderNav";
+import { LabFooter } from "@/components/LabFooter";
+import { SectionHeading } from "@/components/SectionHeading";
 import { FacultySection } from "@/components/FacultySection";
 import { ResearchSection } from "@/components/ResearchSection";
 import { PublicationsSection } from "@/components/PublicationsSection";
@@ -306,7 +308,7 @@ export default async function LandingPage() {
         <FacultySection initialFaculty={facultyProfile} />
         <section className="sec obs" id="people">
           <div className="wrap">
-            <h2 className="big2 rv">People</h2>
+            <SectionHeading className="big2 rv">People</SectionHeading>
             <PeopleCarousel />
             <TeamDirectory initialTeam={teamMembers} />
           </div>
@@ -317,7 +319,7 @@ export default async function LandingPage() {
           <div className="wrap">
       <section className="collab" aria-labelledby="collab-title">
         <div className="collab-head">
-          <h2 id="collab-title">Collaborations</h2>
+          <SectionHeading id="collab-title">Collaborations</SectionHeading>
         </div>
         <div className="collab-window" tabIndex={0} aria-label="Collaborating institutions">
           <div className="collab-track">
@@ -422,30 +424,7 @@ export default async function LandingPage() {
         <a className="btn-w rv" href="#contact" style={{"--rd": ".16s"} as CSSProperties}>Get in touch</a>
       </div>
     </section>
-        <footer className="foot" id="contact">
-      <div className="wrap">
-        <div className="fgrid">
-          <div className="fbrand">
-            <div className="flogos"><img alt="Indian Institute of Technology Hyderabad"
-                src="/media/indian-institute-of-technology-hyderabad-56a8392e25.png" /><img
-                alt="MINDH Lab"
-                src="/media/mindh-medical-informatics-and-digital-health-lab-93f93b4145.png" />
-            </div>
-            <p>Department of Biomedical Engineering<br />Indian Institute of Technology Hyderabad<br />Kandi,
-              Sangareddy, Telangana, India</p>
-          </div>
-          <nav aria-label="Lab">
-            <h4>Lab</h4><a href="#research">Research</a><a href="#publications">Publications</a><a
-              href="#news">News</a><a href="#people">People</a><a href="#join">Join</a>
-          </nav>
-          <nav aria-label="Institute">
-            <h4>Institute</h4><a href="https://iith.ac.in">IIT Hyderabad</a><a href="https://iith.ac.in/bme">Biomedical
-              Engineering</a><a href="https://iith.ac.in/bme/gnagarajan">Faculty profile</a>
-          </nav>
-        </div>
-        <div className="fbase"><span>© 2026 MINDH Lab, IIT Hyderabad</span></div>
-      </div>
-    </footer>
+        <LabFooter />
       </div>
     </LandingMotion>
   );

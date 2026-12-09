@@ -59,7 +59,7 @@ export function ResearchDirectoryView({
       component="main"
       sx={{
         py: { xs: 5, md: 8 },
-        backgroundColor: "var(--bg)",
+        backgroundColor: "background.default",
       }}
     >
       <Container
@@ -89,7 +89,7 @@ export function ResearchDirectoryView({
               fontSize: "clamp(2.2rem, 4.6vw, 3.5rem)",
               lineHeight: 1.05,
               letterSpacing: "-0.03em",
-              color: "#BD1E3C",
+              color: "primary.main",
               mt: 2.5,
             }}
           >
@@ -106,8 +106,9 @@ export function ResearchDirectoryView({
               sx={{
                 scrollMarginTop: "104px",
                 borderRadius: "20px",
-                border: "1px solid var(--line)",
-                backgroundColor: "#FFFFFF",
+                border: 1,
+                borderColor: "divider",
+                backgroundColor: "background.paper",
                 overflow: "hidden",
               }}
             >
@@ -157,12 +158,11 @@ export function ResearchDirectoryView({
                   <Typography
                     component="h2"
                     sx={{
-                      fontFamily: "var(--sans)",
                       fontWeight: 600,
                       fontSize: { xs: "1.3rem", md: "1.55rem" },
                       letterSpacing: "-0.02em",
                       lineHeight: 1.25,
-                      color: "var(--ink)",
+                      color: "text.primary",
                     }}
                   >
                     {item.title}
@@ -170,11 +170,10 @@ export function ResearchDirectoryView({
 
                   <Typography
                     sx={{
-                      fontFamily: "var(--sans)",
                       mt: 1.5,
                       fontSize: "1rem",
                       lineHeight: 1.65,
-                      color: "var(--soft)",
+                      color: "text.secondary",
                       maxWidth: "56ch",
                     }}
                   >

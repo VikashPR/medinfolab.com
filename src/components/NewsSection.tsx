@@ -1,6 +1,17 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import {
+  Avatar,
+  Box,
+  Card,
+  CardActionArea,
+  Container,
+  IconButton,
+  Stack,
+  Typography,
+} from "@mui/material";
+import { SectionHeading } from "@/components/SectionHeading";
 import type { NewsItem } from "@/lib/content";
 import { NewsCardFigure } from "@/components/NewsCardImage";
 
@@ -44,6 +55,7 @@ export function NewsSection({
   const trackRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    if (initialNews.length > 0) return;
     let active = true;
     fetch("/api/news", { cache: "no-store" })
       .then((res) => (res.ok ? res.json() : null))
@@ -63,7 +75,7 @@ export function NewsSection({
     return () => {
       active = false;
     };
-  }, []);
+  }, [initialNews.length]);
 
   const allItems = useMemo(() => {
     return items
@@ -111,141 +123,76 @@ export function NewsSection({
     }
   };
 
-  const renderCard = (item: NewsSectionItem, idx: number) => {
-    const rawUrl = (item.url || item.linkUrl || "").trim();
-    const isExternal = /^https?:\/\//i.test(rawUrl);
-    const imgSrc = (item.imageUrl || item.image || "").trim();
-    const dateLabel = formatNewsDate(item.date || item.category);
-    const snippet = getPostSnippet(
-      item.title,
-      item.summary || item.description,
-    );
-
-    const delayStyle = {
-      "--rd": `${(idx % 3) * 0.08}s`,
-    } as CSSProperties;
-
-    const cardBody = (
-      <>
-        <div className="li-card-head">
-          <img
-            src="/icon.png"
-            alt="MInDH Lab"
-            className="li-card-avatar"
-          />
-          <div className="li-card-author">
-            <span className="li-card-name">MInDH Lab</span>
-            {dateLabel && <span className="li-card-date">{dateLabel}</span>}
-          </div>
-        </div>
-
-        <p className="li-card-text">
-          {snippet}{" "}
-          <span className="li-card-readmore">Read More</span>
-        </p>
-
-        {imgSrc && (
-          <NewsCardFigure
-            src={imgSrc}
-            alt={item.title}
-            className="li-card-media"
-            loading="lazy"
-          />
-        )}
-
-        <div className="li-card-foot">
-          <span className="li-badge" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="#0A66C2">
-              <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
-            </svg>
-          </span>
-          <span className="li-card-foot-label">
-            {isExternal ? "View on LinkedIn" : "Lab update"}
-          </span>
-        </div>
-      </>
-    );
-
-    if (isExternal) {
-      return (
-        <a
-          key={item.id}
-          className="nc rv in li-card"
-          href={rawUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          style={delayStyle}
-        >
-          {cardBody}
-        </a>
-      );
-    }
-
-    return (
-      <a
-        key={item.id}
-        className="nc rv in li-card"
-        href="#news"
-        style={delayStyle}
-      >
-        {cardBody}
-      </a>
-    );
-  };
-
   return (
-    <section className="sec obs" id="news">
-      <div className="wrap">
-        <div
-          style={{
-            display: "flex",
+    <Box component="section" className="sec obs" id="news">
+      <Container
+        maxWidth={false}
+        sx={{
+          maxWidth: "1240px",
+          px: { xs: "20px", sm: "32px", md: "48px" },
+        }}
+      >
+        <Stack
+          direction="row"
+          sx={{
             alignItems: "center",
             justifyContent: "space-between",
-            gap: "16px",
+            gap: 2,
             flexWrap: "wrap",
           }}
         >
-          <h2 className="big2 rv" style={{ color: "#BD1E3C" }}>
-            News
-          </h2>
-          <div className="news-header-actions">
-            <a
-              className="more rv"
-              href="https://www.linkedin.com/company/medical-informatics-and-digital-health-lab"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Follow on LinkedIn
-              <svg viewBox="0 0 16 10" aria-hidden="true">
-                <path d="M1 5h13M10 1l4.5 4L10 9" />
-              </svg>
-            </a>
-          </div>
-        </div>
+          <SectionHeading className="big2 rv">News</SectionHeading>
+          <a
+            className="more rv"
+            href="https://www.linkedin.com/company/medical-informatics-and-digital-health-lab"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Follow on LinkedIn
+            <svg viewBox="0 0 16 10" aria-hidden="true">
+              <path d="M1 5h13M10 1l4.5 4L10 9" />
+            </svg>
+          </a>
+        </Stack>
 
         {isLoading ? (
-          <p className="team-placeholder-note" style={{ marginTop: "24px" }}>
+          <Typography sx={{ mt: 3, color: "text.secondary" }}>
             Loading news from database...
-          </p>
+          </Typography>
         ) : allItems.length === 0 ? (
-          <p className="team-placeholder-note" style={{ marginTop: "24px" }}>
+          <Typography sx={{ mt: 3, color: "text.secondary" }}>
             No news updates published yet.
-          </p>
+          </Typography>
         ) : (
-          <div className="news-carousel-wrap">
+          <Box className="news-carousel-wrap">
             {allItems.length > 1 && (
-              <button
-                type="button"
-                className="team-arrow news-carousel-arrow news-carousel-arrow-prev"
+              <IconButton
                 aria-label="Previous posts"
                 onClick={() => scrollTrack(-1)}
+                className="team-arrow news-carousel-arrow news-carousel-arrow-prev"
+                sx={{
+                  position: "absolute",
+                  top: "50%",
+                  transform: "translateY(-50%)",
+                  zIndex: 5,
+                  backgroundColor: "rgba(255, 255, 255, 0.96)",
+                  border: 1,
+                  borderColor: "divider",
+                  boxShadow: "0 4px 16px rgba(20, 34, 47, 0.14)",
+                  "&:hover": {
+                    backgroundColor: "#FFFFFF",
+                    borderColor: "primary.main",
+                    color: "primary.main",
+                  },
+                }}
               >
-                <svg viewBox="0 0 24 24" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                   <path d="M15 18l-6-6 6-6" />
                 </svg>
-              </button>
+              </IconButton>
             )}
-            <div
+
+            <Box
               ref={trackRef}
               className="news-carousel-track"
               role="region"
@@ -262,23 +209,170 @@ export function NewsSection({
                 }
               }}
             >
-              {allItems.map((item, idx) => renderCard(item, idx))}
-            </div>
+              {allItems.map((item, idx) => {
+                const rawUrl = (item.url || item.linkUrl || "").trim();
+                const isExternal = /^https?:\/\//i.test(rawUrl);
+                const imgSrc = (item.imageUrl || item.image || "").trim();
+                const dateLabel = formatNewsDate(item.date || item.category);
+                const snippet = getPostSnippet(
+                  item.title,
+                  item.summary || item.description,
+                );
+                const delayStyle = {
+                  "--rd": `${(idx % 3) * 0.08}s`,
+                } as CSSProperties;
+
+                return (
+                  <Card
+                    key={item.id}
+                    className="nc rv in li-card"
+                    style={delayStyle}
+                    sx={{
+                      p: "0 !important",
+                      overflow: "hidden",
+                      borderRadius: "12px",
+                      boxShadow: "0 2px 10px rgba(20, 34, 47, 0.04)",
+                      transition: "border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease",
+                      "&:hover": {
+                        borderColor: "rgba(10, 102, 194, 0.4)",
+                        boxShadow: "0 10px 26px rgba(20, 34, 47, 0.08)",
+                        transform: "translateY(-2px)",
+                      },
+                    }}
+                  >
+                    <CardActionArea
+                      component="a"
+                      href={isExternal ? rawUrl : "#news"}
+                      target={isExternal ? "_blank" : undefined}
+                      rel={isExternal ? "noopener noreferrer" : undefined}
+                      sx={{
+                        p: "18px 20px 16px",
+                        display: "flex",
+                        flexDirection: "column",
+                        alignItems: "stretch",
+                        justifyContent: "flex-start",
+                        gap: "14px",
+                        height: "100%",
+                      }}
+                    >
+                      <Stack direction="row" spacing={1.25} sx={{ alignItems: "center" }}>
+                        <Avatar
+                          src="/icon.png"
+                          alt="MInDH Lab"
+                          sx={{
+                            width: 40,
+                            height: 40,
+                            border: 1,
+                            borderColor: "divider",
+                            backgroundColor: "#FFFFFF",
+                          }}
+                        />
+                        <Box sx={{ minWidth: 0 }}>
+                          <Typography
+                            sx={{
+                              fontSize: "0.92rem",
+                              fontWeight: 600,
+                              color: "#0A66C2",
+                              lineHeight: 1.25,
+                            }}
+                          >
+                            MInDH Lab
+                          </Typography>
+                          {dateLabel && (
+                            <Typography
+                              sx={{
+                                fontSize: "0.8rem",
+                                color: "text.secondary",
+                                lineHeight: 1.3,
+                              }}
+                            >
+                              {dateLabel}
+                            </Typography>
+                          )}
+                        </Box>
+                      </Stack>
+
+                      <Typography
+                        sx={{
+                          fontSize: "0.92rem",
+                          lineHeight: 1.5,
+                          color: "text.primary",
+                          overflowWrap: "anywhere",
+                        }}
+                      >
+                        {snippet}{" "}
+                        <Box
+                          component="span"
+                          sx={{ color: "#0A66C2", fontWeight: 500 }}
+                        >
+                          Read More
+                        </Box>
+                      </Typography>
+
+                      {imgSrc && (
+                        <NewsCardFigure
+                          src={imgSrc}
+                          alt={item.title}
+                          className="li-card-media"
+                          loading="lazy"
+                        />
+                      )}
+
+                      <Stack
+                        direction="row"
+                        spacing={1}
+                        sx={{ mt: "auto", pt: 0.5, alignItems: "center" }}
+                      >
+                        <Box component="span" sx={{ display: "inline-flex" }} aria-hidden="true">
+                          <svg viewBox="0 0 24 24" width="18" height="18" fill="#0A66C2">
+                            <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
+                          </svg>
+                        </Box>
+                        <Typography
+                          sx={{
+                            fontSize: "0.8rem",
+                            color: "text.secondary",
+                            fontWeight: 500,
+                          }}
+                        >
+                          {isExternal ? "View on LinkedIn" : "Lab update"}
+                        </Typography>
+                      </Stack>
+                    </CardActionArea>
+                  </Card>
+                );
+              })}
+            </Box>
+
             {allItems.length > 1 && (
-              <button
-                type="button"
-                className="team-arrow news-carousel-arrow news-carousel-arrow-next"
+              <IconButton
                 aria-label="Next posts"
                 onClick={() => scrollTrack(1)}
+                className="team-arrow news-carousel-arrow news-carousel-arrow-next"
+                sx={{
+                  position: "absolute",
+                  top: "50%",
+                  transform: "translateY(-50%)",
+                  zIndex: 5,
+                  backgroundColor: "rgba(255, 255, 255, 0.96)",
+                  border: 1,
+                  borderColor: "divider",
+                  boxShadow: "0 4px 16px rgba(20, 34, 47, 0.14)",
+                  "&:hover": {
+                    backgroundColor: "#FFFFFF",
+                    borderColor: "primary.main",
+                    color: "primary.main",
+                  },
+                }}
               >
-                <svg viewBox="0 0 24 24" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                   <path d="M9 18l6-6-6-6" />
                 </svg>
-              </button>
+              </IconButton>
             )}
-          </div>
+          </Box>
         )}
-      </div>
-    </section>
+      </Container>
+    </Box>
   );
 }
