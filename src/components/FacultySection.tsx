@@ -93,7 +93,9 @@ export function FacultySection({
                 alt={faculty.photo?.alt || `Portrait of ${faculty.name}`}
                 width={360}
                 height={360}
-                loading="lazy"
+                loading="eager"
+                fetchPriority="low"
+                decoding="async"
                 referrerPolicy="no-referrer"
                 onError={() => {
                   if (portraitSrc !== DEFAULT_PORTRAIT_URL) {

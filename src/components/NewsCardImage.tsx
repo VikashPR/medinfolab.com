@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
-function toDisplayImageSrc(rawUrl: string): string {
+export function toDisplayImageSrc(rawUrl: string): string {
   const trimmed = rawUrl.trim();
   if (!trimmed) return "";
   try {
@@ -62,6 +62,7 @@ export function NewsCardFigure({
         ref={imgRef}
         alt={alt}
         loading={loading}
+        decoding="async"
         fetchPriority={fetchPriority}
         referrerPolicy="no-referrer"
         src={cleanSrc}

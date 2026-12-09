@@ -1,5 +1,15 @@
 import { TeamMember, TeamCategory } from '@/types';
 
+export const TEAM_HIERARCHY_SECTIONS = [
+  { key: 'Professor', label: 'Professor' },
+  { key: 'Post Doc', label: 'Postdoctoral Fellows' },
+  { key: 'PhD', label: 'PhD Scholars' },
+  { key: 'M.tech', label: 'M.Tech Researchers' },
+  { key: 'Interns', label: 'Research Interns' },
+  { key: 'Project Staff', label: 'Project Staff' },
+  { key: 'Alumni', label: 'Alumni' },
+] as const;
+
 export const TEAM_PRIORITY_CATEGORIES = [
   { key: 'ALL', label: 'All Team' },
   { key: 'Professor', label: 'Professor' },
@@ -18,23 +28,48 @@ export const CATEGORY_PRIORITY_ORDER: Record<string, number> = {
   'Professor': 1,
   'Faculty': 1,
   'Post Doc': 2,
+  'Postdoc': 2,
   'Researchers': 2,
   'PhD': 3,
   'PhD Scholars': 3,
   'M.tech': 4,
+  'M.Tech': 4,
+  'MTech': 4,
   'Students': 4,
   'Interns': 5,
+  'Intern': 5,
   'Inters': 5,
   'Project Staff': 6,
   'Alumni': 7,
   'Collaborators': 8,
 };
 
-export function getCategoryPriority(category: string): number {
-  return CATEGORY_PRIORITY_ORDER[category] ?? 99;
+export function normalizeHierarchyCategoryKey(category?: string): string {
+  const c = (category || '').trim();
+  const lower = c.toLowerCase();
+  if (lower === 'professor' || lower === 'faculty') return 'Professor';
+  if (lower === 'post doc' || lower === 'postdoc' || lower === 'researchers') return 'Post Doc';
+  if (lower === 'phd' || lower === 'phd scholars') return 'PhD';
+  if (lower === 'm.tech' || lower === 'mtech' || lower === 'students') return 'M.tech';
+  if (lower === 'interns' || lower === 'intern' || lower === 'inters') return 'Interns';
+  if (lower === 'project staff') return 'Project Staff';
+  if (lower === 'alumni') return 'Alumni';
+  if (lower === 'collaborators') return 'Collaborators';
+  return c || 'Other';
 }
 
-export function isExternalTrack(member: TeamMember): boolean {
+export function getCategoryPriority(category?: string): number {
+  if (!category) return 99;
+  return CATEGORY_PRIORITY_ORDER[category] ?? CATEGORY_PRIORITY_ORDER[normalizeHierarchyCategoryKey(category)] ?? 99;
+}
+
+export function getMemberDisplayOrder(member: { order?: number; orderIndex?: number }): number {
+  const raw = member.order ?? member.orderIndex;
+  const parsed = Number(raw);
+  return Number.isFinite(parsed) ? parsed : 999;
+}
+
+export function isExternalTrack(member: Pick<TeamMember, 'subType' | 'role' | 'credentials'>): boolean {
   if (member.subType === 'External') return true;
   const roleLower = (member.role || '').toLowerCase();
   const credsLower = (member.credentials || '').toLowerCase();
@@ -53,8 +88,38 @@ export function sortTeamMembersByPriority(members: TeamMember[]): TeamMember[] {
     if (!extA && extB) return -1;
     if (extA && !extB) return 1;
 
-    return (a.orderIndex ?? 999) - (b.orderIndex ?? 999);
+    const orderDiff = getMemberDisplayOrder(a) - getMemberDisplayOrder(b);
+    if (orderDiff !== 0) return orderDiff;
+
+    return (a.name || '').localeCompare(b.name || '');
   });
+}
+
+export function groupTeamMembersByHierarchy(members: TeamMember[]) {
+  const sorted = sortTeamMembersByPriority(members);
+  const grouped = new Map<string, TeamMember[]>();
+
+  for (const member of sorted) {
+    const key = normalizeHierarchyCategoryKey(member.category);
+    const list = grouped.get(key) || [];
+    list.push(member);
+    grouped.set(key, list);
+  }
+
+  const sections: Array<{ key: string; label: string; members: TeamMember[] }> = [];
+  for (const tier of TEAM_HIERARCHY_SECTIONS) {
+    const tierMembers = grouped.get(tier.key);
+    if (tierMembers && tierMembers.length > 0) {
+      sections.push({ key: tier.key, label: tier.label, members: tierMembers });
+      grouped.delete(tier.key);
+    }
+  }
+  for (const [key, remaining] of grouped.entries()) {
+    if (remaining.length > 0) {
+      sections.push({ key, label: key, members: remaining });
+    }
+  }
+  return sections;
 }
 
 export function getTeamCategoryBadge(member: TeamMember) {

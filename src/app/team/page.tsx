@@ -21,6 +21,7 @@ import {
   CategoryFilterKey,
   SubFilterKey,
   sortTeamMembersByPriority,
+  groupTeamMembersByHierarchy,
   filterTeamMembers,
   getTeamCategoryBadge,
   isExternalTrack,
@@ -39,7 +40,7 @@ export default function TeamPage() {
   const fetchTeam = async () => {
     setIsLoading(true);
     try {
-      const res = await fetch('/api/team');
+      const res = await fetch('/api/team', { cache: 'no-store' });
       if (res.ok) {
         const data = await res.json();
         if (data.success && Array.isArray(data.team) && data.team.length > 0) {
@@ -74,6 +75,11 @@ export default function TeamPage() {
     const filtered = filterTeamMembers(team, activeCategory, subFilter, searchQuery);
     return sortTeamMembersByPriority(filtered);
   }, [team, activeCategory, subFilter, searchQuery]);
+
+  const hierarchyGroups = useMemo(() => {
+    if (activeCategory !== 'ALL') return [];
+    return groupTeamMembersByHierarchy(filteredTeam);
+  }, [activeCategory, filteredTeam]);
 
   // Category counts
   const categoryCounts = useMemo(() => {
@@ -296,7 +302,7 @@ export default function TeamPage() {
           </div>
         )}
 
-        {/* Members Grid (Sorted by Priority Order: Professor, Post Doc, PhD, M.Tech, Interns, Project Staff) */}
+        {/* Members Grid (Strict Hierarchy Sections on All Team: Professor → Post Doc → PhD → M.Tech → Interns → Project Staff → Alumni) */}
         {isLoading ? (
           <div className="py-20 text-center text-slate-500 text-sm">
             <div className="w-8 h-8 border-2 border-maroon-800 border-t-transparent rounded-full animate-spin mx-auto mb-3"></div>
@@ -306,24 +312,31 @@ export default function TeamPage() {
           <div className="py-20 text-center bg-slate-50 dark:bg-slate-900/40 rounded-2xl border border-slate-200 dark:border-slate-800 text-slate-500 text-sm">
             No personnel found matching the specified category and search filters.
           </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredTeam.map((member) => {
-              const badge = getTeamCategoryBadge(member);
+        ) : (() => {
+          const renderMemberCard = (member: TeamMember) => {
+            const badge = getTeamCategoryBadge(member);
+            const initials = (member.name || 'TM')
+              .split(' ')
+              .filter(Boolean)
+              .map((part) => part[0])
+              .join('')
+              .toUpperCase()
+              .slice(0, 2);
 
-              return (
-                <div
-                  key={member.id}
-                  id={`member-${member.id}`}
-                  onClick={() => setSelectedMember(member)}
-                  className="group cursor-pointer rounded-3xl p-6 bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 hover:border-maroon-400 dark:hover:border-maroon-800 hover:shadow-lg transition-all flex flex-col justify-between"
-                >
-                  <div>
-                    {/* Avatar & Category Badge (with Regular/External distinctions) */}
-                    <div className="flex items-start justify-between gap-4 mb-4">
-                      <div className="relative w-20 h-20 overflow-hidden rounded-2xl border-2 border-slate-100 dark:border-slate-800 group-hover:border-maroon-300 transition-colors shadow-sm">
+            return (
+              <div
+                key={member.id}
+                id={`member-${member.id}`}
+                onClick={() => setSelectedMember(member)}
+                className="group cursor-pointer rounded-3xl p-6 bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 hover:border-maroon-400 dark:hover:border-maroon-800 hover:shadow-lg transition-all flex flex-col justify-between"
+              >
+                <div>
+                  {/* Avatar & Category Badge (with Regular/External distinctions) */}
+                  <div className="flex items-start justify-between gap-4 mb-4">
+                    <div className="relative w-28 h-28 sm:w-32 sm:h-32 overflow-hidden rounded-2xl border-2 border-slate-100 dark:border-slate-800 group-hover:border-maroon-300 transition-colors shadow-sm bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 font-bold text-xl">
+                      {member.avatarUrl ? (
                         <img
-                          src={member.avatarUrl || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=400'}
+                          src={member.avatarUrl}
                           alt={member.name}
                           className="w-full h-full object-cover"
                           style={member.avatarFocus ? {
@@ -331,93 +344,121 @@ export default function TeamPage() {
                             transform: `scale(${member.avatarFocus.zoom})`,
                             transformOrigin: `${member.avatarFocus.x}% ${member.avatarFocus.y}%`,
                           } : undefined}
-                          onError={(e) => {
-                            (e.target as HTMLImageElement).src =
-                              'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=400';
-                          }}
                         />
-                      </div>
-                      <span
-                        className={`text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full border ${badge.colorClass}`}
-                      >
-                        {badge.label}
-                      </span>
+                      ) : (
+                        <span>{initials}</span>
+                      )}
                     </div>
-
-                    {/* Name & Role */}
-                    <h3 className="text-lg font-extrabold text-slate-900 dark:text-white group-hover:text-maroon-800 dark:group-hover:text-maroon-400 transition-colors">
-                      {member.name}
-                    </h3>
-                    <div className="text-xs font-semibold text-maroon-800 dark:text-maroon-400 mt-0.5">
-                      {member.role}
-                    </div>
-                    {member.credentials && (
-                      <div className="text-[11px] font-mono text-slate-500 dark:text-slate-400 mt-0.5">
-                        {member.credentials}
-                      </div>
-                    )}
-
-                    {/* Short Bio */}
-                    <p className="mt-3 text-xs text-slate-600 dark:text-slate-300 line-clamp-3 leading-relaxed">
-                      {member.bio}
-                    </p>
-
-                    {/* Research Focus Chips */}
-                    {member.focus && member.focus.length > 0 && (
-                      <div className="mt-4 flex flex-wrap gap-1.5">
-                        {member.focus.slice(0, 4).map((f) => (
-                          <span
-                            key={f}
-                            className="text-[10px] px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-medium"
-                          >
-                            {f}
-                          </span>
-                        ))}
-                        {member.focus.length > 4 && (
-                          <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-400">
-                            +{member.focus.length - 4}
-                          </span>
-                        )}
-                      </div>
-                    )}
+                    <span
+                      className={`text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full border ${badge.colorClass}`}
+                    >
+                      {badge.label}
+                    </span>
                   </div>
 
-                  {/* Footer action */}
-                  <div className="pt-4 mt-5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
-                    <span className="text-xs font-semibold text-maroon-800 dark:text-maroon-400 group-hover:underline flex items-center gap-1">
-                      <span>View full profile</span>
-                      <ArrowUpRight className="w-3.5 h-3.5" />
-                    </span>
+                  {/* Name & Role */}
+                  <h3 className="text-lg font-extrabold text-slate-900 dark:text-white group-hover:text-maroon-800 dark:group-hover:text-maroon-400 transition-colors">
+                    {member.name}
+                  </h3>
+                  <div className="text-xs font-semibold text-maroon-800 dark:text-maroon-400 mt-0.5">
+                    {member.role}
+                  </div>
+                  {member.credentials && (
+                    <div className="text-[11px] font-mono text-slate-500 dark:text-slate-400 mt-0.5">
+                      {member.credentials}
+                    </div>
+                  )}
 
-                    <div className="flex items-center gap-2 text-slate-400" onClick={(e) => e.stopPropagation()}>
-                      {member.email && member.showEmail !== false && (
-                        <a
-                          href={`mailto:${member.email}`}
-                          className="hover:text-maroon-800 dark:hover:text-maroon-400 p-1"
-                          title="Send Email"
+                  {/* Short Bio */}
+                  <p className="mt-3 text-xs text-slate-600 dark:text-slate-300 line-clamp-3 leading-relaxed">
+                    {member.bio}
+                  </p>
+
+                  {/* Research Focus Chips */}
+                  {member.focus && member.focus.length > 0 && (
+                    <div className="mt-4 flex flex-wrap gap-1.5">
+                      {member.focus.slice(0, 4).map((f) => (
+                        <span
+                          key={f}
+                          className="text-[10px] px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-medium"
                         >
-                          <Mail className="w-3.5 h-3.5" />
-                        </a>
-                      )}
-                      {member.scholarUrl && (
-                        <a
-                          href={member.scholarUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="hover:text-maroon-800 dark:hover:text-maroon-400 p-1"
-                          title="Google Scholar"
-                        >
-                          <BookOpen className="w-3.5 h-3.5" />
-                        </a>
+                          {f}
+                        </span>
+                      ))}
+                      {member.focus.length > 4 && (
+                        <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-400">
+                          +{member.focus.length - 4}
+                        </span>
                       )}
                     </div>
+                  )}
+                </div>
+
+                {/* Footer action */}
+                <div className="pt-4 mt-5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                  <span className="text-xs font-semibold text-maroon-800 dark:text-maroon-400 group-hover:underline flex items-center gap-1">
+                    <span>View full profile</span>
+                    <ArrowUpRight className="w-3.5 h-3.5" />
+                  </span>
+
+                  <div className="flex items-center gap-2 text-slate-400" onClick={(e) => e.stopPropagation()}>
+                    {member.email && member.showEmail !== false && (
+                      <a
+                        href={`mailto:${member.email}`}
+                        className="hover:text-maroon-800 dark:hover:text-maroon-400 p-1"
+                        title="Send Email"
+                      >
+                        <Mail className="w-3.5 h-3.5" />
+                      </a>
+                    )}
+                    {member.scholarUrl && (
+                      <a
+                        href={member.scholarUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="hover:text-maroon-800 dark:hover:text-maroon-400 p-1"
+                        title="Google Scholar"
+                      >
+                        <BookOpen className="w-3.5 h-3.5" />
+                      </a>
+                    )}
                   </div>
                 </div>
-              );
-            })}
+              </div>
+            );
+          };
 
-          </div>
-        )}
+          if (activeCategory === 'ALL') {
+            return (
+              <div className="space-y-12">
+                {hierarchyGroups.map((group) => (
+                  <section key={group.key} aria-labelledby={`tier-${group.key}`}>
+                    <div className="flex items-center justify-between gap-4 pb-3 mb-6 border-b border-slate-200 dark:border-slate-800">
+                      <h2
+                        id={`tier-${group.key}`}
+                        className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight"
+                      >
+                        {group.label}
+                      </h2>
+                      <span className="text-xs font-semibold px-3 py-1 rounded-full bg-maroon-50 dark:bg-maroon-950/70 text-maroon-800 dark:text-maroon-300 border border-maroon-200/80 dark:border-maroon-800/80">
+                        {group.members.length} {group.members.length === 1 ? 'member' : 'members'}
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                      {group.members.map(renderMemberCard)}
+                    </div>
+                  </section>
+                ))}
+              </div>
+            );
+          }
+
+          return (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {filteredTeam.map(renderMemberCard)}
+            </div>
+          );
+        })()}
 
         
       </div>

@@ -3,7 +3,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import type { TeamMember as FirestoreTeamMember } from "@/lib/content";
-import { getCategoryPriority } from "@/lib/teamUtils";
+import {
+  getCategoryPriority,
+  getMemberDisplayOrder,
+  isExternalTrack,
+} from "@/lib/teamUtils";
 
 export interface TeamMember {
   id: string;
@@ -23,6 +27,7 @@ export interface TeamMember {
   };
   orderIndex: number;
   categoryPriority: number;
+  isExternal: boolean;
 }
 
 function cleanExternalUrl(raw?: string | null): string | null {
@@ -93,8 +98,13 @@ function mapFirestoreMember(m: FirestoreTeamMember): TeamMember {
       linkedin: cleanExternalUrl(m.linkedinUrl || m.social?.linkedin),
       scholar: cleanExternalUrl(m.scholarUrl || m.social?.scholar),
     },
-    orderIndex: m.orderIndex ?? m.order ?? 999,
+    orderIndex: getMemberDisplayOrder(m),
     categoryPriority,
+    isExternal: isExternalTrack({
+      subType: m.subType,
+      role: m.role || "",
+      credentials: m.credentials || "",
+    }),
   };
 }
 
@@ -147,7 +157,15 @@ function Avatar({ member }: { member: TeamMember }) {
   return (
     <div className="team-avatar">
       {member.avatar ? (
-        <img src={member.avatar} alt={member.name} style={focusStyle} />
+        <img
+          src={member.avatar}
+          alt={member.name}
+          loading="eager"
+          fetchPriority="low"
+          decoding="async"
+          referrerPolicy="no-referrer"
+          style={focusStyle}
+        />
       ) : (
         <svg viewBox="0 0 48 48" aria-hidden="true" fill="currentColor">
           <circle cx="24" cy="15" r="9" />
@@ -201,13 +219,15 @@ export function TeamDirectory({
 }) {
   const [rawTeam, setRawTeam] = useState<FirestoreTeamMember[]>(initialTeam);
   const [isLoading, setIsLoading] = useState<boolean>(initialTeam.length === 0);
-  const [interacting, setInteracting] = useState<boolean>(false);
-  const trackRef = useRef<HTMLUListElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const [selectedMember, setSelectedMember] = useState<TeamMember | null>(null);
 
   useEffect(() => {
+    if (initialTeam.length > 0) {
+      setIsLoading(false);
+      return;
+    }
     let active = true;
     fetch("/api/team", { cache: "no-store" })
       .then((res) => (res.ok ? res.json() : null))
@@ -227,7 +247,7 @@ export function TeamDirectory({
     return () => {
       active = false;
     };
-  }, []);
+  }, [initialTeam.length]);
 
   const team = useMemo(() => {
     return rawTeam
@@ -237,52 +257,17 @@ export function TeamDirectory({
         if (a.categoryPriority !== b.categoryPriority) {
           return a.categoryPriority - b.categoryPriority;
         }
-        return a.orderIndex - b.orderIndex;
+        if (a.isExternal !== b.isExternal) {
+          return a.isExternal ? 1 : -1;
+        }
+        if (a.orderIndex !== b.orderIndex) {
+          return a.orderIndex - b.orderIndex;
+        }
+        return a.name.localeCompare(b.name);
       });
   }, [rawTeam]);
 
-  const scrollTrack = (direction: -1 | 1, smooth = true) => {
-    const track = trackRef.current;
-    if (!track) return;
-    const maxScroll = track.scrollWidth - track.clientWidth;
-    if (maxScroll <= 4) return;
-
-    const cards = Array.from(track.querySelectorAll<HTMLElement>(".team-member"));
-    const currentLeft = track.scrollLeft;
-    const behavior: ScrollBehavior = smooth ? "smooth" : "auto";
-
-    if (direction === 1) {
-      if (currentLeft >= maxScroll - 8) {
-        track.scrollTo({ left: 0, behavior });
-        return;
-      }
-      const nextCard = cards.find((el) => el.offsetLeft > currentLeft + 12);
-      track.scrollTo({
-        left: nextCard ? Math.min(nextCard.offsetLeft, maxScroll) : 0,
-        behavior,
-      });
-    } else {
-      if (currentLeft <= 8) {
-        track.scrollTo({ left: maxScroll, behavior });
-        return;
-      }
-      const prevCards = cards.filter((el) => el.offsetLeft < currentLeft - 12);
-      const prevCard = prevCards[prevCards.length - 1];
-      track.scrollTo({ left: prevCard ? prevCard.offsetLeft : 0, behavior });
-    }
-  };
-
-  useEffect(() => {
-    if (team.length <= 1 || interacting || selectedMember) return;
-
-    const timer = window.setInterval(() => {
-      if (document.hidden) return;
-      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      scrollTrack(1, !reduced);
-    }, 3500);
-
-    return () => window.clearInterval(timer);
-  }, [team.length, interacting, selectedMember]);
+  const marqueeDurationSec = Math.max(14, team.length * 2.4);
 
   const openProfile = (member: TeamMember, button: HTMLButtonElement | null) => {
     triggerRef.current = button;
@@ -299,7 +284,7 @@ export function TeamDirectory({
       }
       document.documentElement.style.overflow = "hidden";
       window.requestAnimationFrame(() => {
-        dialog.querySelector<HTMLButtonElement>(".team-close")?.focus();
+        dialog.querySelector<HTMLButtonElement>(".team-close")?.focus({ preventScroll: true });
       });
     }
   };
@@ -312,7 +297,7 @@ export function TeamDirectory({
       dialog?.removeAttribute("open");
       document.documentElement.style.overflow = "";
       setSelectedMember(null);
-      triggerRef.current?.focus();
+      triggerRef.current?.focus({ preventScroll: true });
     }
   };
 
@@ -323,7 +308,7 @@ export function TeamDirectory({
     const handleClose = () => {
       document.documentElement.style.overflow = "";
       setSelectedMember(null);
-      triggerRef.current?.focus();
+      triggerRef.current?.focus({ preventScroll: true });
     };
 
     dialog.addEventListener("close", handleClose);
@@ -333,45 +318,41 @@ export function TeamDirectory({
     };
   }, []);
 
+  const renderMemberCard = (m: TeamMember, isDuplicate: boolean) => (
+    <li
+      className="team-member"
+      key={`${isDuplicate ? "dup" : "main"}-${m.id}`}
+      onClick={(e) => {
+        if ((e.target as Element).closest("a, button")) return;
+        const btn = e.currentTarget.querySelector<HTMLButtonElement>(".team-open");
+        openProfile(m, btn);
+      }}
+    >
+      <button
+        type="button"
+        className="team-open"
+        aria-label={`View profile of ${m.name}`}
+        aria-haspopup="dialog"
+        tabIndex={isDuplicate ? -1 : undefined}
+        onClick={(e) => openProfile(m, e.currentTarget)}
+      >
+        <Avatar member={m} />
+        <span className="team-name">{m.name}</span>
+        <span className="team-role">{m.role}</span>
+      </button>
+      <SocialBar member={m} />
+    </li>
+  );
+
   return (
     <>
       <div
-        className="lab-team"
+        className={`lab-team${selectedMember ? " is-paused" : ""}`}
         id="lab-team"
-        onPointerEnter={(e) => {
-          if (e.pointerType === "mouse") setInteracting(true);
-        }}
-        onPointerLeave={(e) => {
-          if (e.pointerType === "mouse") setInteracting(false);
-        }}
       >
         <div className="team-carousel-head">
           <h3>Meet the Team</h3>
           <div className="team-carousel-actions">
-            {team.length > 1 && (
-              <div className="team-carousel-arrows" aria-label="Team carousel controls">
-                <button
-                  type="button"
-                  className="team-arrow"
-                  aria-label="Previous team members"
-                  onClick={() => scrollTrack(-1)}
-                >
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M15 18l-6-6 6-6" />
-                  </svg>
-                </button>
-                <button
-                  type="button"
-                  className="team-arrow"
-                  aria-label="Next team members"
-                  onClick={() => scrollTrack(1)}
-                >
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M9 18l6-6-6-6" />
-                  </svg>
-                </button>
-              </div>
-            )}
             <Link className="more team-all-link" href="/team">
               View all team
               <svg viewBox="0 0 16 10">
@@ -386,52 +367,34 @@ export function TeamDirectory({
             <p className="team-placeholder-note">Loading team members from database...</p>
           ) : team.length === 0 ? (
             <p className="team-placeholder-note">No team members found in the directory.</p>
+          ) : team.length === 1 ? (
+            <ul className="team-marquee-single">
+              {renderMemberCard(team[0], false)}
+            </ul>
           ) : (
-            <ul
-              ref={trackRef}
-              className="team-carousel-track"
+            <div
+              className="team-marquee-window"
               role="region"
               aria-roledescription="carousel"
               aria-label="Laboratory team members"
               tabIndex={0}
-              onKeyDown={(e) => {
-                if (e.key === "ArrowLeft") {
-                  e.preventDefault();
-                  scrollTrack(-1);
-                } else if (e.key === "ArrowRight") {
-                  e.preventDefault();
-                  scrollTrack(1);
-                }
-              }}
             >
-              {team.map((m) => (
-                <li
-                  className="team-member"
-                  key={m.id}
-                  onClick={(e) => {
-                    if ((e.target as Element).closest("a, button")) return;
-                    const btn =
-                      e.currentTarget.querySelector<HTMLButtonElement>(
-                        ".team-open",
-                      );
-                    openProfile(m, btn);
-                  }}
-                >
-                  <button
-                    type="button"
-                    className="team-open"
-                    aria-label={`View profile of ${m.name}`}
-                    aria-haspopup="dialog"
-                    onClick={(e) => openProfile(m, e.currentTarget)}
-                  >
-                    <Avatar member={m} />
-                    <span className="team-name">{m.name}</span>
-                    <span className="team-role">{m.role}</span>
-                  </button>
-                  <SocialBar member={m} />
-                </li>
-              ))}
-            </ul>
+              <div
+                className="team-marquee-track"
+                style={
+                  {
+                    "--team-marquee-duration": `${marqueeDurationSec}s`,
+                  } as React.CSSProperties
+                }
+              >
+                <ul className="team-marquee-set">
+                  {team.map((m) => renderMemberCard(m, false))}
+                </ul>
+                <ul className="team-marquee-set" aria-hidden="true">
+                  {team.map((m) => renderMemberCard(m, true))}
+                </ul>
+              </div>
+            </div>
           )}
         </div>
       </div>

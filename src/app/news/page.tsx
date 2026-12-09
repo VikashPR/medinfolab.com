@@ -9,9 +9,12 @@ import {
   Search,
   ChevronRight,
   ArrowLeft,
-  Sparkles
+  Sparkles,
+  X,
+  BookOpen,
 } from 'lucide-react';
 import { LabNewsItem } from '@/types';
+import { toDisplayImageSrc } from '@/components/NewsCardImage';
 
 const PAGE_SIZE = 6;
 
@@ -23,11 +26,12 @@ export default function NewsPage() {
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [visibleCount, setVisibleCount] = useState<number>(PAGE_SIZE);
   const [failedImageIds, setFailedImageIds] = useState<Record<string, boolean>>({});
+  const [selectedNews, setSelectedNews] = useState<LabNewsItem | null>(null);
 
   const fetchNews = async () => {
     setIsLoading(true);
     try {
-      const res = await fetch('/api/news');
+      const res = await fetch('/api/news', { cache: 'no-store' });
       if (res.ok) {
         const data = await res.json();
         if (data.success && Array.isArray(data.news)) {
@@ -49,6 +53,17 @@ export default function NewsPage() {
   useEffect(() => {
     fetchNews();
   }, []);
+
+  useEffect(() => {
+    if (!selectedNews) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setSelectedNews(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [selectedNews]);
 
   // Filtered list
   const filteredNews = newsList.filter((item) => {
@@ -171,20 +186,28 @@ export default function NewsPage() {
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-            {displayedNews.map((item) => (
+            {displayedNews.map((item) => {
+              const displayImg = item.image?.trim() ? toDisplayImageSrc(item.image) : '';
+              const hasExternalUrl = Boolean(item.linkUrl && /^https?:\/\//i.test(item.linkUrl.trim()));
+              return (
               <article
                 key={item.id}
-                className="group flex flex-col justify-between rounded-2xl overflow-hidden bg-white dark:bg-[#15070b] border border-slate-200/80 dark:border-slate-800 hover:border-maroon-200 dark:hover:border-maroon-900/60 shadow-sm hover:shadow-md transition-all duration-300"
+                role="button"
+                tabIndex={0}
+                onClick={() => setSelectedNews(item)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setSelectedNews(item);
+                  }
+                }}
+                className="group cursor-pointer flex flex-col justify-between rounded-2xl overflow-hidden bg-white dark:bg-[#15070b] border border-slate-200/80 dark:border-slate-800 hover:border-maroon-300 dark:hover:border-maroon-800 shadow-sm hover:shadow-md transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-maroon-500"
               >
                 <div>
-                  {item.image?.trim() && !failedImageIds[item.id] ? (
+                  {displayImg && !failedImageIds[item.id] ? (
                     <div className="relative h-48 sm:h-52 overflow-hidden bg-slate-100 dark:bg-slate-900">
                       <img
-                        src={
-                          /^https:\/\/([^/]+\.)?(licdn\.com|rss\.app)\//i.test(item.image)
-                            ? `/api/news-image?url=${encodeURIComponent(item.image)}`
-                            : item.image
-                        }
+                        src={displayImg}
                         alt={item.title}
                         referrerPolicy="no-referrer"
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
@@ -243,23 +266,28 @@ export default function NewsPage() {
                 </div>
 
                 {/* Card Action Link */}
-                <div className="p-6 pt-0 border-t border-slate-100 dark:border-slate-850/80 mt-2 flex items-center justify-between">
-                  {item.linkUrl && item.linkUrl !== '#' ? (
+                <div className="p-6 pt-0 border-t border-slate-100 dark:border-slate-850/80 mt-2 flex items-center justify-between gap-3">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-maroon-800 dark:text-maroon-400 group-hover:translate-x-0.5 transition-transform">
+                    <BookOpen className="w-3.5 h-3.5" />
+                    <span>Read Full Story</span>
+                  </span>
+
+                  {hasExternalUrl && (
                     <a
                       href={item.linkUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-xs font-bold text-maroon-800 dark:text-maroon-400 hover:text-maroon-900 dark:hover:text-maroon-300 group-hover:translate-x-0.5 transition-transform"
+                      onClick={(e) => e.stopPropagation()}
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-maroon-800 dark:hover:text-maroon-300"
+                      title={item.linkText || 'Open external source'}
                     >
-                      <span>{item.linkText || 'Read Announcement'}</span>
+                      <span>Source</span>
                       <ExternalLink className="w-3.5 h-3.5" />
                     </a>
-                  ) : (
-                    <span className="text-xs font-medium text-slate-400">Laboratory Press Wire</span>
                   )}
                 </div>
               </article>
-            ))}
+            );})}
           </div>
         )}
 
@@ -275,6 +303,112 @@ export default function NewsPage() {
           </div>
         )}
       </div>
+
+      {/* Full News Reader Modal */}
+      {selectedNews && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="news-modal-title"
+          onClick={() => setSelectedNews(null)}
+        >
+          <div
+            className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl bg-white dark:bg-[#16070c] border border-slate-200 dark:border-slate-800 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => setSelectedNews(null)}
+              aria-label="Close news story"
+              className="absolute top-4 right-4 z-10 w-9 h-9 rounded-full bg-white/90 dark:bg-slate-900/90 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 flex items-center justify-center hover:bg-slate-100 dark:hover:bg-slate-800 shadow-sm cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+
+            {selectedNews.image?.trim() && !failedImageIds[selectedNews.id] && (
+              <div className="relative h-56 sm:h-72 w-full overflow-hidden bg-slate-100 dark:bg-slate-900">
+                <img
+                  src={toDisplayImageSrc(selectedNews.image)}
+                  alt={selectedNews.title}
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-cover"
+                  onError={() =>
+                    setFailedImageIds((prev) => ({
+                      ...prev,
+                      [selectedNews.id]: true,
+                    }))
+                  }
+                />
+              </div>
+            )}
+
+            <div className="p-6 sm:p-8 space-y-5">
+              <div className="flex items-center gap-2.5 flex-wrap pr-10">
+                {selectedNews.category && (
+                  <span
+                    className={`text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full border ${getCategoryClass(selectedNews.category)}`}
+                  >
+                    {selectedNews.category}
+                  </span>
+                )}
+                {selectedNews.date && (
+                  <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400">
+                    <Calendar className="w-3.5 h-3.5" />
+                    <span>{selectedNews.date}</span>
+                  </span>
+                )}
+              </div>
+
+              <h2
+                id="news-modal-title"
+                className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white leading-snug"
+              >
+                {selectedNews.title}
+              </h2>
+
+              {selectedNews.description && (
+                <p className="text-sm sm:text-base text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line">
+                  {selectedNews.description}
+                </p>
+              )}
+
+              {selectedNews.summary &&
+                selectedNews.summary.trim() !== (selectedNews.description || '').trim() && (
+                  <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 text-xs sm:text-sm text-slate-600 dark:text-slate-300 flex items-start gap-2.5">
+                    <Sparkles className="w-4 h-4 text-maroon-700 dark:text-maroon-400 shrink-0 mt-0.5" />
+                    <span className="whitespace-pre-line">{selectedNews.summary}</span>
+                  </div>
+                )}
+
+              <div className="pt-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3 flex-wrap">
+                {selectedNews.linkUrl && /^https?:\/\//i.test(selectedNews.linkUrl.trim()) ? (
+                  <a
+                    href={selectedNews.linkUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-xs font-bold text-maroon-800 dark:text-maroon-400 hover:underline"
+                  >
+                    <span>{selectedNews.linkText || 'Open original post'}</span>
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+                ) : (
+                  <span className="text-xs font-medium text-slate-400">
+                    Laboratory Press Wire
+                  </span>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setSelectedNews(null)}
+                  className="rounded-xl bg-maroon-800 hover:bg-maroon-900 text-white px-5 py-2.5 text-xs font-bold transition-colors cursor-pointer"
+                >
+                  Close
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

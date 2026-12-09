@@ -152,6 +152,7 @@ export interface TeamMember {
   showProjects?: boolean;
   isPublic?: boolean;
   published?: boolean;
+  order?: number;
   orderIndex?: number;
 }
 

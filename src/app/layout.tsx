@@ -4,6 +4,13 @@ import "./globals.css";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteSettingsProvider } from "@/context/SiteSettingsContext";
+import {
+  DEFAULT_OG_IMAGE,
+  DEFAULT_SITE_DESCRIPTION,
+  DEFAULT_SITE_TITLE,
+  SITE_NAME,
+  SITE_URL,
+} from "@/lib/seo";
 
 const sans = DM_Sans({ subsets: ["latin"], variable: "--font-sans" });
 const serif = Newsreader({ subsets: ["latin"], variable: "--font-serif" });
@@ -21,13 +28,37 @@ const newsreader = Newsreader({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: "MINDH Laboratory | Medical Informatics & Digital Health",
-    template: "%s | MINDH Laboratory",
+    default: DEFAULT_SITE_TITLE,
+    template: "%s | MInDH Lab, IIT Hyderabad",
   },
-  description:
-    "The Medical Informatics and Digital Health Laboratory studies clinical data, physiological signals, and digital health systems.",
-  keywords: ["medical informatics", "digital health", "clinical research", "physiological signals"],
+  description: DEFAULT_SITE_DESCRIPTION,
+  keywords: [
+    "MInDH Lab",
+    "MINDH Laboratory",
+    "Medical Informatics",
+    "Digital Health",
+    "IIT Hyderabad",
+    "Department of Biomedical Engineering",
+    "Dr. Nagarajan Ganapathy",
+    "physiological signals",
+    "wearable sensing",
+    "remote photoplethysmography",
+    "rPPG",
+    "clinical AI",
+    "affective computing",
+    "explainable AI",
+  ],
+  authors: [
+    { name: "Dr. Nagarajan Ganapathy" },
+    { name: "MInDH Lab, IIT Hyderabad" },
+  ],
+  creator: "MInDH Lab, IIT Hyderabad",
+  publisher: "MInDH Lab, IIT Hyderabad",
+  alternates: {
+    canonical: "/",
+  },
   icons: {
     icon: [
       { url: '/favicon.ico', sizes: 'any' },
@@ -39,12 +70,38 @@ export const metadata: Metadata = {
     ],
   },
   openGraph: {
-    title: "MINDH Laboratory",
-    description: "Medical Informatics and Digital Health research.",
+    title: DEFAULT_SITE_TITLE,
+    description: DEFAULT_SITE_DESCRIPTION,
+    url: "/",
     type: "website",
-    siteName: "MINDH Laboratory",
+    siteName: SITE_NAME,
+    locale: "en_IN",
+    images: [
+      {
+        url: DEFAULT_OG_IMAGE,
+        width: 1200,
+        height: 800,
+        alt: "Members of the Medical Informatics and Digital Health Laboratory at IIT Hyderabad",
+      },
+    ],
   },
-  robots: { index: true, follow: true },
+  twitter: {
+    card: "summary_large_image",
+    title: DEFAULT_SITE_TITLE,
+    description: DEFAULT_SITE_DESCRIPTION,
+    images: [DEFAULT_OG_IMAGE],
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
