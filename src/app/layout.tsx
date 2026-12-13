@@ -99,7 +99,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${sans.variable} ${serif.variable}`}>
+    <html lang="en" data-scroll-behavior="smooth" className={`${sans.variable} ${serif.variable}`}>
       <body suppressHydrationWarning>
         <AppRouterCacheProvider>
           <ThemeRegistry>{children}</ThemeRegistry>

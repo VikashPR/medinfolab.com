@@ -62,7 +62,7 @@ export const labTheme = createTheme({
           backgroundColor: "#FDFDFC",
           color: "#14222F",
           WebkitFontSmoothing: "antialiased",
-          overflowX: "hidden",
+          overflowX: "clip",
         },
       },
     },

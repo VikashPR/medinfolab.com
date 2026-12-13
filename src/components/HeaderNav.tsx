@@ -6,149 +6,122 @@ import { usePathname } from "next/navigation";
 import {
   AppBar,
   Box,
+  Button,
   Container,
   Divider,
   Drawer,
   IconButton,
   List,
+  ListItem,
   ListItemButton,
-  ListItemText,
   Stack,
-  Tab,
-  Tabs,
+  SvgIcon,
   Toolbar,
-  useScrollTrigger,
+  Typography,
+  useMediaQuery,
+  useTheme,
 } from "@mui/material";
 
 const NAV_ITEMS = [
-  { href: "#intro", label: "Home", isRoute: false },
-  { href: "#research", label: "Research", isRoute: false },
-  { href: "/facilities", label: "Facilities", isRoute: true },
-  { href: "#publications", label: "Publications", isRoute: false },
-  { href: "/people", label: "People", isRoute: true },
-  { href: "#news", label: "News", isRoute: false },
-  { href: "#contact", label: "Contact", isRoute: false },
+  { label: "Home", href: "/", section: "intro" },
+  { label: "Research", href: "/research" },
+  { label: "Facilities", href: "/facilities" },
+  { label: "Publications", href: "/publications", section: "publications" },
+  { label: "People", href: "/people" },
+  { label: "News", href: "/", section: "news" },
+  { label: "Contact", href: "/", section: "contact" },
 ] as const;
 
-type NavHref = (typeof NAV_ITEMS)[number]["href"];
+const HOME_SECTIONS = ["intro", "publications", "news", "contact"] as const;
+type HomeSection = (typeof HOME_SECTIONS)[number];
 
-function resolveRouteActive(pathname: string): NavHref {
-  if (pathname.startsWith("/facilities")) return "/facilities";
-  if (pathname.startsWith("/people")) return "/people";
-  if (pathname.startsWith("/research")) return "#research";
-  if (pathname.startsWith("/publications")) return "#publications";
-  return "#intro";
-}
+const focusStyles = {
+  "&.Mui-focusVisible, &:focus-visible": {
+    borderRadius: "var(--radius-control)",
+    outline: "2px solid",
+    outlineColor: "primary.main",
+    outlineOffset: 2,
+  },
+} as const;
 
 export function HeaderNav() {
   const pathname = usePathname();
   const isHome = pathname === "/";
+  const theme = useTheme();
+  const isDesktop = useMediaQuery(theme.breakpoints.up("md"));
+  const reduceMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
   const headerRef = useRef<HTMLElement>(null);
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [activeHref, setActiveHref] = useState<NavHref>(() =>
-    resolveRouteActive(pathname),
-  );
-
-  const scrolled = useScrollTrigger({
-    disableHysteresis: true,
-    threshold: 20,
-  });
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [homeSection, setHomeSection] = useState<HomeSection>("intro");
 
   useEffect(() => {
+    if (isDesktop) setDrawerOpen(false);
+  }, [isDesktop]);
+
+  useEffect(() => {
+    if (!isHome) return;
+
     const header = headerRef.current;
     if (!header) return;
 
-    if (!isHome) {
-      setActiveHref(resolveRouteActive(pathname));
-    }
-
-    const entries = NAV_ITEMS.filter((item) => !item.isRoute)
-      .map((item) => ({
-        href: item.href,
-        target: document.getElementById(item.href.slice(1)),
-      }))
-      .filter(
-        (
-          entry,
-        ): entry is {
-          href: Extract<(typeof NAV_ITEMS)[number], { isRoute: false }>["href"];
-          target: HTMLElement;
-        } => Boolean(entry.target),
-      );
-
-    const ordered = [...entries].sort((a, b) =>
-      a.target.compareDocumentPosition(b.target) &
-      Node.DOCUMENT_POSITION_FOLLOWING
-        ? -1
-        : 1,
+    const sections = HOME_SECTIONS.flatMap((id) => {
+      const element = document.getElementById(id);
+      return element ? [{ id, element }] : [];
+    });
+    const anchorOffset = Number.parseFloat(
+      getComputedStyle(document.documentElement).getPropertyValue("--header-anchor-gap"),
     );
+    let frame = 0;
 
-    let pending = false;
-
-    const updateActive = () => {
-      pending = false;
-      if (!isHome || !ordered.length) return;
-      const offset = header.getBoundingClientRect().height + 24;
-      let active = ordered[0];
-      for (const item of ordered) {
-        if (item.target.getBoundingClientRect().top <= offset) {
-          active = item;
-        }
-      }
-      if (
+    const update = () => {
+      frame = 0;
+      const activationLine = header.getBoundingClientRect().bottom + anchorOffset + 8;
+      const visibleSection = sections.findLast(
+        ({ element }) => element.getBoundingClientRect().top <= activationLine,
+      );
+      const atBottom =
         window.scrollY > 0 &&
-        window.scrollY + window.innerHeight >=
-          document.documentElement.scrollHeight - 4
-      ) {
-        active = ordered[ordered.length - 1];
-      }
-      setActiveHref(active.href);
+        window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+
+      setHomeSection(atBottom ? "contact" : (visibleSection?.id ?? "intro"));
     };
 
     const schedule = () => {
-      if (!pending) {
-        pending = true;
-        window.requestAnimationFrame(updateActive);
-      }
+      if (!frame) frame = window.requestAnimationFrame(update);
     };
 
-    const handleResize = () => {
-      document.documentElement.style.setProperty(
-        "--header-offset",
-        `${Math.ceil(header.getBoundingClientRect().height + 12)}px`,
-      );
-      schedule();
-    };
-
+    schedule();
+    const resizeObserver = new ResizeObserver(schedule);
+    resizeObserver.observe(document.body);
     window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", handleResize);
+    window.addEventListener("resize", schedule);
     window.addEventListener("hashchange", schedule);
-    window.addEventListener("load", handleResize);
-
-    let resizeObserver: ResizeObserver | undefined;
-    if ("ResizeObserver" in window) {
-      resizeObserver = new ResizeObserver(handleResize);
-      resizeObserver.observe(header);
-    }
-
-    handleResize();
 
     return () => {
+      resizeObserver.disconnect();
+      window.cancelAnimationFrame(frame);
       window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", handleResize);
+      window.removeEventListener("resize", schedule);
       window.removeEventListener("hashchange", schedule);
-      window.removeEventListener("load", handleResize);
-      resizeObserver?.disconnect();
     };
-  }, [isHome, pathname]);
+  }, [isHome]);
 
-  const ease = "280ms cubic-bezier(0.2, 0.7, 0.1, 1)";
+  const links = NAV_ITEMS.map((item) => {
+    const section = "section" in item ? item.section : undefined;
+    const isContact = section === "contact";
+    const href = section && (section !== "intro" || isHome)
+      ? `/#${section}`
+      : item.href;
+    const current =
+      isHome && section === homeSection
+        ? ("location" as const)
+        : !isHome && item.href !== "/" &&
+            (pathname === item.href || pathname.startsWith(`${item.href}/`))
+          ? ("page" as const)
+          : undefined;
 
-  const getTargetHref = (item: (typeof NAV_ITEMS)[number]) => {
-    if (item.isRoute) return item.href;
-    if (isHome) return item.href;
-    return item.href === "#intro" ? "/" : `/${item.href}`;
-  };
+    return { label: item.label, href, current, isContact };
+  });
 
   return (
     <>
@@ -156,197 +129,148 @@ export function HeaderNav() {
         ref={headerRef}
         position="sticky"
         color="default"
-        elevation={scrolled ? 2 : 0}
+        elevation={0}
         sx={{
-          top: 0,
-          backgroundColor: scrolled
-            ? "rgba(253, 253, 252, 0.9)"
-            : "rgba(253, 253, 252, 0.98)",
-          backdropFilter: scrolled ? "blur(16px) saturate(1.4)" : "none",
-          WebkitBackdropFilter: scrolled ? "blur(16px) saturate(1.4)" : "none",
+          bgcolor: "background.paper",
           borderBottom: 1,
-          borderColor: scrolled ? "rgba(217, 224, 229, 0.95)" : "divider",
-          boxShadow: scrolled
-            ? "0 6px 24px rgba(20, 34, 47, 0.08)"
-            : "none",
-          transition: `background-color ${ease}, box-shadow ${ease}, border-color ${ease}, backdrop-filter ${ease}`,
-          "@media (prefers-reduced-motion: reduce)": {
-            transition: "none",
-          },
+          borderColor: "divider",
         }}
       >
         <Container
           maxWidth={false}
-          sx={{
-            maxWidth: "1240px",
-            mx: "auto !important",
-            px: { xs: "20px", sm: "32px", md: "48px" },
-          }}
+          disableGutters
+          sx={{ maxWidth: 1240, px: "clamp(20px, 4vw, 48px)" }}
         >
           <Toolbar
             disableGutters
             sx={{
               justifyContent: "space-between",
-              minHeight: scrolled
-                ? { xs: 64, md: 70 }
-                : { xs: 76, md: 92 },
-              gap: 2,
-              transition: `min-height ${ease}`,
-              "@media (prefers-reduced-motion: reduce)": {
-                transition: "none",
-              },
+              gap: { xs: 1, md: 2 },
+              "&&": { minHeight: "calc(var(--header-height) - 1px)" },
             }}
           >
             <Stack
               direction="row"
-              spacing={{ xs: 1.5, sm: 2 }}
+              spacing={{ xs: 1.25, sm: 1.75 }}
               sx={{ alignItems: "center", flexShrink: 0 }}
             >
-              <Link
+              <Box
+                component={Link}
+                href="/"
                 aria-label="MInDH Lab home"
-                href={isHome ? "#intro" : "/"}
-                style={{ display: "inline-flex", alignItems: "center" }}
+                sx={{ display: "inline-flex", alignItems: "center", minHeight: 44, ...focusStyles }}
               >
                 <Box
                   component="img"
-                  alt="MInDH, Medical Informatics and Digital Health Lab"
+                  alt=""
                   src="/media/mindh-medical-informatics-and-digital-health-lab-93f93b4145.png"
+                  width={486}
+                  height={172}
                   sx={{
-                    height: scrolled
-                      ? { xs: 30, md: 38 }
-                      : { xs: 36, md: 44 },
-                    width: "auto",
-                    objectFit: "contain",
                     display: "block",
-                    borderRadius: "5px !important",
-                    transition: `height ${ease}`,
-                    "@media (prefers-reduced-motion: reduce)": {
-                      transition: "none",
-                    },
+                    height: { xs: 30, md: 37 },
+                    width: "auto",
+                    "&&": { borderRadius: "var(--radius-logo)" },
                   }}
                 />
-              </Link>
+              </Box>
 
-              <Divider
-                orientation="vertical"
-                flexItem
-                sx={{
-                  height: scrolled ? { xs: 24, md: 30 } : { xs: 28, md: 36 },
-                  alignSelf: "center",
-                  borderColor: "divider",
-                  transition: `height ${ease}`,
-                }}
-              />
+              <Divider orientation="vertical" flexItem sx={{ height: 28, alignSelf: "center" }} />
 
-              <a
+              <Box
+                component="a"
                 href="https://iith.ac.in"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Indian Institute of Technology Hyderabad"
-                style={{ display: "inline-flex", alignItems: "center" }}
+                sx={{ display: "inline-flex", alignItems: "center", minHeight: 44, ...focusStyles }}
               >
                 <Box
                   component="img"
-                  alt="Indian Institute of Technology Hyderabad"
+                  alt=""
                   src="/media/indian-institute-of-technology-hyderabad-56a8392e25.png"
+                  width={1024}
+                  height={334}
                   sx={{
-                    height: scrolled
-                      ? { xs: 34, md: 42 }
-                      : { xs: 42, md: 52 },
-                    width: "auto",
-                    objectFit: "contain",
                     display: "block",
-                    borderRadius: "10px !important",
-                    transition: `height ${ease}`,
-                    "@media (prefers-reduced-motion: reduce)": {
-                      transition: "none",
-                    },
+                    height: { xs: 34, md: 42 },
+                    width: "auto",
+                    "&&": { borderRadius: "var(--radius-logo)" },
                   }}
                 />
-              </a>
+              </Box>
             </Stack>
 
-            <Tabs
+            <Stack
               component="nav"
-              aria-label="Primary"
-              value={activeHref}
-              textColor="primary"
-              indicatorColor="primary"
+              aria-label="Primary navigation"
+              direction="row"
               sx={{
                 display: { xs: "none", md: "flex" },
-                minHeight: 44,
-                "& .MuiTabs-flexContainer": {
-                  gap: 0.5,
-                },
-                "& .MuiTabs-indicator": {
-                  height: 2,
-                  transition: `all ${ease}`,
-                },
-                "& .MuiTab-root": {
-                  minWidth: "auto",
-                  minHeight: 44,
-                  px: 1.5,
-                  py: 1,
-                  border: 0,
-                  borderRadius: 0,
-                  backgroundColor: "transparent",
-                  fontSize: "0.94rem",
-                  fontWeight: 500,
-                  textTransform: "none",
-                  color: "text.secondary",
-                  "&:hover": {
-                    color: "primary.main",
-                  },
-                  "&.Mui-selected": {
-                    color: "primary.main",
-                    fontWeight: 600,
-                  },
-                },
+                gap: { md: 0.25, lg: 0.5 },
+                alignItems: "center",
               }}
             >
-              {NAV_ITEMS.map((item) => {
-                const isActive = activeHref === item.href;
-                return (
-                  <Tab
-                    key={item.href}
-                    component={Link}
-                    href={getTargetHref(item)}
-                    label={item.label}
-                    value={item.href}
-                    disableRipple
-                    aria-current={isActive ? "page" : undefined}
-                  />
-                );
-              })}
-            </Tabs>
+              {links.map(({ label, href, current, isContact }) => (
+                <Button
+                  key={label}
+                  component={Link}
+                  href={href}
+                  aria-current={current}
+                  variant={isContact ? "outlined" : "text"}
+                  disableRipple
+                  sx={{
+                    minWidth: 0,
+                    minHeight: 42,
+                    px: isContact ? 1.75 : { md: 1.125, lg: 1.5 },
+                    ml: isContact ? { md: 0.5, lg: 1.25 } : 0,
+                    whiteSpace: "nowrap",
+                    lineHeight: 1.25,
+                    "&&": {
+                      borderRadius: isContact ? "var(--radius-control)" : 0,
+                      color: current || isContact ? "primary.dark" : "text.secondary",
+                      bgcolor: current && isContact ? "primary.light" : "transparent",
+                      "&:hover": {
+                        color: "primary.dark",
+                        bgcolor: isContact ? "primary.light" : "transparent",
+                      },
+                    },
+                    ...(!isContact && current && {
+                      "&::after": {
+                        content: '""',
+                        position: "absolute",
+                        bottom: 0,
+                        insetInline: 8,
+                        height: 2,
+                        bgcolor: "primary.main",
+                      },
+                    }),
+                    ...focusStyles,
+                  }}
+                >
+                  {label}
+                </Button>
+              ))}
+            </Stack>
 
             <IconButton
-              aria-label={menuOpen ? "Close navigation" : "Open navigation"}
-              aria-expanded={menuOpen}
-              onClick={() => setMenuOpen((prev) => !prev)}
+              aria-label="Open navigation"
+              aria-expanded={drawerOpen}
+              aria-controls={drawerOpen ? "primary-navigation-drawer" : undefined}
+              onClick={() => setDrawerOpen(true)}
               sx={{
                 display: { xs: "inline-flex", md: "none" },
+                width: 44,
+                height: 44,
                 color: "text.primary",
+                bgcolor: "action.hover",
+                borderRadius: "var(--radius-control)",
+                ...focusStyles,
               }}
             >
-              <svg
-                viewBox="0 0 24 24"
-                width="24"
-                height="24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                aria-hidden="true"
-              >
-                <path
-                  d={
-                    menuOpen
-                      ? "M6 6l12 12M18 6L6 18"
-                      : "M4 6h16M4 12h16M4 18h16"
-                  }
-                />
-              </svg>
+              <SvgIcon>
+                <path d="M4 6h16M4 12h16M4 18h16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+              </SvgIcon>
             </IconButton>
           </Toolbar>
         </Container>
@@ -354,50 +278,64 @@ export function HeaderNav() {
 
       <Drawer
         anchor="right"
-        open={menuOpen}
-        onClose={() => setMenuOpen(false)}
-        sx={{ display: { xs: "block", md: "none" } }}
+        open={drawerOpen && !isDesktop}
+        onClose={() => setDrawerOpen(false)}
+        transitionDuration={reduceMotion ? 0 : undefined}
         slotProps={{
           paper: {
-            sx: {
-              width: 260,
-              backgroundColor: "background.default",
-              pt: 2,
-            },
+            id: "primary-navigation-drawer",
+            "aria-labelledby": "primary-navigation-title",
+            sx: { width: 320, maxWidth: "calc(100% - 24px)" },
           },
         }}
       >
-        <List>
-          {NAV_ITEMS.map((item) => {
-            const isActive = activeHref === item.href;
-            return (
-              <ListItemButton
-                key={item.href}
-                component={Link}
-                href={getTargetHref(item)}
-                selected={isActive}
-                onClick={() => setMenuOpen(false)}
-                sx={{
-                  py: 1.5,
-                  px: 3,
-                  "&.Mui-selected": {
-                    color: "primary.main",
-                    backgroundColor: "primary.light",
-                  },
-                }}
-              >
-                <ListItemText
-                  primary={item.label}
-                  slotProps={{
-                    primary: {
-                      sx: { fontWeight: isActive ? 600 : 500 },
+        <Stack
+          direction="row"
+          sx={{ alignItems: "center", justifyContent: "space-between", px: 2.5, py: 1.5 }}
+        >
+          <Typography id="primary-navigation-title" variant="subtitle1" sx={{ fontWeight: 700 }}>
+            MInDH Lab
+          </Typography>
+          <IconButton
+            aria-label="Close navigation"
+            onClick={() => setDrawerOpen(false)}
+            sx={{ width: 44, height: 44, borderRadius: "var(--radius-control)", ...focusStyles }}
+          >
+            <SvgIcon>
+              <path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+            </SvgIcon>
+          </IconButton>
+        </Stack>
+        <Divider />
+
+        <Box component="nav" aria-label="Primary navigation">
+          <List sx={{ px: 1.5, py: 1.5 }}>
+            {links.map(({ label, href, current }) => (
+              <ListItem key={label} disablePadding>
+                <ListItemButton
+                  component={Link}
+                  href={href}
+                  aria-current={current}
+                  selected={Boolean(current)}
+                  onNavigate={() => setDrawerOpen(false)}
+                  sx={{
+                    minHeight: 48,
+                    px: 1.5,
+                    borderRadius: "var(--radius-control)",
+                    fontWeight: 600,
+                    "&.Mui-selected, &.Mui-selected:hover": {
+                      color: "primary.dark",
+                      bgcolor: "primary.light",
                     },
+                    ...focusStyles,
                   }}
-                />
-              </ListItemButton>
-            );
-          })}
-        </List>
+                >
+                  {label}
+                </ListItemButton>
+              </ListItem>
+            ))}
+          </List>
+        </Box>
       </Drawer>
     </>
   );

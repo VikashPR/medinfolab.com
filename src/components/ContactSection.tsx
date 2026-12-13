@@ -88,14 +88,7 @@ export function ContactSection() {
             </Typography>
           </Box>
 
-          <Box
-            component="form"
-            id="contact"
-            onSubmit={handleSubmit}
-            sx={{
-              scrollMarginTop: "var(--header-offset, 96px)",
-            }}
-          >
+          <Box component="form" id="contact" onSubmit={handleSubmit}>
             <Stack spacing={2.25}>
               {submitted && (
                 <Alert

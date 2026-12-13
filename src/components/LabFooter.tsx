@@ -7,7 +7,6 @@ export function LabFooter() {
   return (
     <Box
       component="footer"
-      id="contact"
       sx={{
         borderTop: 1,
         borderColor: "divider",

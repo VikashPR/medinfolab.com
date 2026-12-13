@@ -17,19 +17,6 @@ export function LandingMotion({ children }: { children: ReactNode }) {
       "(prefers-reduced-motion: reduce)",
     ).matches;
 
-    const updateHeaderHeight = () => {
-      const headerHeight = [".brandbar", ".ann", "header"].reduce(
-        (height, selector) =>
-          height +
-          (document.querySelector<HTMLElement>(selector)?.offsetHeight ?? 0),
-        0,
-      );
-      documentRoot.style.setProperty("--hdr", `${headerHeight}px`);
-    };
-
-    updateHeaderHeight();
-    window.addEventListener("resize", updateHeaderHeight);
-
     let observer: IntersectionObserver | undefined;
     let introFrame = 0;
     let secondIntroFrame = 0;
@@ -177,9 +164,7 @@ export function LandingMotion({ children }: { children: ReactNode }) {
       observer?.disconnect();
       window.cancelAnimationFrame(introFrame);
       window.cancelAnimationFrame(secondIntroFrame);
-      window.removeEventListener("resize", updateHeaderHeight);
       documentRoot.classList.remove("js");
-      documentRoot.style.removeProperty("--hdr");
       rootElement.querySelector("#intro")?.classList.remove("go-h");
       animatedElements.forEach((element) => element.classList.remove("in"));
       generatedTraces.forEach((trace) => trace.remove());
