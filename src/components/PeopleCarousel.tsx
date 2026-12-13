@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { Box, IconButton } from "@mui/material";
 
 const SLIDES = [
@@ -23,56 +23,23 @@ const SLIDES = [
 ] as const;
 
 export function PeopleCarousel() {
-  const containerRef = useRef<HTMLDivElement>(null);
   const touchStartRef = useRef({ x: 0, y: 0 });
   const [index, setIndex] = useState(0);
-  const [interacting, setInteracting] = useState(false);
 
   const show = (next: number) => {
     setIndex(((next % SLIDES.length) + SLIDES.length) % SLIDES.length);
   };
 
-  useEffect(() => {
-    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-
-    const shouldRun = () =>
-      !interacting && !motion.matches && !document.hidden;
-
-    let timer: ReturnType<typeof setInterval> | undefined;
-    const restart = () => {
-      if (timer) clearInterval(timer);
-      if (shouldRun()) {
-        timer = setInterval(() => {
-          setIndex((prev) => (prev + 1) % SLIDES.length);
-        }, 3000);
-      }
-    };
-
-    restart();
-    document.addEventListener("visibilitychange", restart);
-    motion.addEventListener("change", restart);
-
-    return () => {
-      if (timer) clearInterval(timer);
-      document.removeEventListener("visibilitychange", restart);
-      motion.removeEventListener("change", restart);
-    };
-  }, [interacting, index]);
 
   const currentSlide = SLIDES[index];
 
   return (
     <div
-      ref={containerRef}
       className="people-carousel"
       id="people-carousel"
       role="region"
       aria-roledescription="carousel"
       aria-label="CRC 2026 photographs"
-      onMouseEnter={() => setInteracting(true)}
-      onMouseLeave={() => setInteracting(false)}
-      onFocus={() => setInteracting(true)}
-      onBlur={() => setInteracting(false)}
       onKeyDown={(e) => {
         if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
           e.preventDefault();

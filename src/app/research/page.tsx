@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { HeaderNav } from "@/components/HeaderNav";
 import { LabFooter } from "@/components/LabFooter";
 import { ResearchDirectoryView } from "@/components/ResearchDirectoryView";
-import { getResearchAreas } from "@/lib/content";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -16,14 +15,12 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function ResearchPage() {
-  const researchAreas = await getResearchAreas();
-
+export default function ResearchPage() {
   return (
     <div className="landing-root">
       <div className="page">
         <HeaderNav />
-        <ResearchDirectoryView initialResearch={researchAreas} />
+        <ResearchDirectoryView />
         <LabFooter />
       </div>
     </div>

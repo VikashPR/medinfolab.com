@@ -391,19 +391,13 @@ body {
       stroke-width: 1.6;
       transform-box: fill-box;
       transform-origin: center;
-      animation: ring 2.4s ease-out infinite
+      animation: ring 6s ease-in-out infinite
     }
 
     @keyframes ring {
-      from {
-        transform: scale(1);
-        opacity: .9
-      }
-
-      to {
-        transform: scale(2.8);
-        opacity: 0
-      }
+      0% { transform: scale(1); opacity: 0 }
+      25% { opacity: .8 }
+      100% { transform: scale(1.9); opacity: 0 }
     }
 
     .landing-root .run {
@@ -477,7 +471,7 @@ body {
     }
 
     .landing-root .led {
-      animation: led 1.6s steps(2, jump-none) infinite
+      animation: led 6s ease-in-out infinite
     }
 
     @keyframes led {
@@ -4453,263 +4447,94 @@ html.js .landing-root .in .art .live {
       padding-block: min(var(--section-space), 48px)
     }
 
-    .landing-root .collab {
-      min-width: 0
-    }
-
-    .landing-root .collab-head {
-      margin-bottom: 24px
-    }
-
-    .landing-root .collab-head h2 {
-      color: #BD1E3C;
-      margin: 0
-    }
-
-    .landing-root .collab-row {
+    .landing-root .collab-grid {
       display: grid;
-      grid-template-columns: 155px minmax(0, 1fr);
-      align-items: center;
-      gap: 20px;
-      border-top: 1px solid #e5e7eb;
-      padding: 12px 0
+      grid-template-columns: repeat(var(--desktop-tracks), minmax(0, 1fr));
+      gap: 28px 20px;
+      padding: 0;
+      margin-top: 28px;
+      list-style: none;
     }
 
-    .landing-root .collab-row h3 {
-      font-size: 14px;
-      font-weight: 600;
-      margin: 0;
-      color: #475569
+    .landing-root .collab-grid li {
+      display: grid;
+      grid-column: var(--desktop-start) / span 2;
+      place-items: center;
+      min-width: 0;
+      height: 72px;
     }
 
-    .landing-root .collab-window {
-      overflow: hidden;
-      min-width: 0
+    .landing-root .collab-grid img {
+      max-width: 100%;
+      max-height: 68px;
+      object-fit: contain;
     }
 
-    .landing-root .collab-track {
-      display: flex;
-      width: max-content;
-      animation: collab-scroll 32s linear infinite
-    }
-
-    .landing-root .collab-set {
-      display: flex;
-      align-items: center;
-      gap: 32px;
-      padding-right: 32px
-    }
-
-    .landing-root .collab-org {
-      width: 180px;
-      height: 70px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      color: #344054;
-      font-size: 16px;
-      font-weight: 600;
-      line-height: 1.25
-    }
-
-    .landing-root .collab-org img {
-      max-width: 150px;
-      max-height: 54px;
-      object-fit: contain
-    }
-
-    .landing-root .collab-row:nth-child(3) .collab-track {
-      animation-direction: reverse
-    }
-
-    .landing-root .collab:hover .collab-track,
-.landing-root .collab:focus-within .collab-track,
-.landing-root .collab.is-paused .collab-track {
-      animation-play-state: paused
-    }
-
-    @keyframes collab-scroll {
-      to {
-        transform: translateX(-50%)
+    @media (max-width: 999px) {
+      .landing-root .collab-grid {
+        grid-template-columns: repeat(var(--tablet-tracks), minmax(0, 1fr));
+      }
+      .landing-root .collab-grid li {
+        grid-column-start: var(--tablet-start);
       }
     }
 
-    .landing-root .collab-pause,
-.landing-root .pc-pause {
-      border: 0;
-      background: transparent;
-      color: #BD1E3C;
-      font: inherit;
-      font-size: 12px;
-      cursor: pointer;
-      padding: 8px
-    }
-
-    .landing-root .pc-pause {
-      display: block;
-      margin: 4px auto 0
-    }
-
-    .landing-root .pc-nav {
-      display: none !important
-    }
-
-    @media(max-width:600px) {
-      .landing-root .collab-row {
-        grid-template-columns: 1fr;
-        gap: 6px
+    @media (max-width: 599px) {
+      .landing-root .collab-grid {
+        grid-template-columns: repeat(var(--mobile-tracks), minmax(0, 1fr));
+        gap: 16px 24px;
       }
-
-      .landing-root .collab-org {
-        width: 145px;
-        height: 58px
-      }
-
-      .landing-root .collab-set {
-        gap: 20px;
-        padding-right: 20px
+      .landing-root .collab-grid li {
+        grid-column-start: var(--mobile-start);
       }
     }
 
-    @media(prefers-reduced-motion:reduce) {
-      .landing-root .collab-track {
-        animation: none
+    /* Keep the illustrations legible at rest and move only the signal layer. */
+    .landing-root .signal-sweep {
+      opacity: 0;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .landing-root .art .signal-sweep {
+        animation: signal-sweep 12s linear infinite;
       }
 
-      .landing-root .collab-window {
-        overflow-x: auto
+      .landing-root .art .signal-flow {
+        animation: signal-flow 9s linear infinite;
       }
 
-      .landing-root .collab-set[aria-hidden=true] {
-        display: none
+      .landing-root .art .signal-highlight {
+        animation: signal-highlight 8s ease-in-out infinite;
       }
 
-      .landing-root .collab-pause,
-.landing-root .pc-pause {
-        display: none
+      .landing-root .art .signal-ecg {
+        animation: signal-ecg 6s linear infinite;
+      }
+
+      .landing-root .art:is(:hover, :focus-within) *,
+      .landing-root .rc:focus-visible .art * {
+        animation-play-state: paused;
       }
     }
 
-    .landing-root .collab-window {
-      overflow: hidden;
-      mask-image: linear-gradient(to right, transparent, #000 4%, #000 96%, transparent)
+    @keyframes signal-sweep {
+      0% { transform: translateX(0); opacity: 0 }
+      12%, 88% { opacity: .72 }
+      100% { transform: translateX(var(--travel)); opacity: 0 }
     }
 
-    .landing-root .collab-track {
-      animation: collab-scroll 65s linear infinite
+    /* Six complete 4 + 5 dash intervals make a seamless loop. */
+    @keyframes signal-flow {
+      to { stroke-dashoffset: -54 }
     }
 
-    .landing-root .collab-set {
-      gap: 42px;
-      padding-right: 42px
+    @keyframes signal-highlight {
+      50% { opacity: .45 }
     }
 
-    .landing-root .collab-org {
-      width: 156px;
-      height: 80px;
-      flex: none
+    @keyframes signal-ecg {
+      to { transform: translateX(-60px) }
     }
-
-    .landing-root .collab-org img {
-      display: block;
-      width: auto;
-      height: auto;
-      max-width: 150px;
-      max-height: 76px;
-      object-fit: contain
-    }
-
-    .landing-root .collab:hover .collab-track,
-.landing-root .collab:focus-within .collab-track {
-      animation-play-state: paused
-    }
-
-    @media(max-width:600px) {
-      .landing-root .collab-org {
-        width: 124px;
-        height: 76px
-      }
-
-      .landing-root .collab-org img {
-        max-width: 118px;
-        max-height: 60px
-      }
-
-      .landing-root .collab-set {
-        gap: 26px;
-        padding-right: 26px
-      }
-    }
-
-    @media(prefers-reduced-motion:reduce) {
-      .landing-root .collab-track {
-        animation: none
-      }
-
-      .landing-root .collab-window {
-        overflow-x: auto;
-        mask-image: none
-      }
-
-      .landing-root .collab-set[aria-hidden=true] {
-        display: none
-      }
-    }
-
-@media(prefers-reduced-motion:reduce) {
-                    .landing-root .new-motion {
-                      display: none
-                    }
-                  }
-
-@keyframes sa-scan {
-
-                    0%,
-                    100% {
-                      transform: translateX(0);
-                      opacity: .2
-                    }
-
-                    50% {
-                      transform: translateX(151px);
-                      opacity: 1
-                    }
-                  }
-
-                  @keyframes sa-contour {
-
-                    0%,
-                    100% {
-                      opacity: .45
-                    }
-
-                    50% {
-                      opacity: 1
-                    }
-                  }
-
-                  .landing-root .sa-scan {
-                    animation: sa-scan 5s ease-in-out infinite
-                  }
-
-                  .landing-root .sa-contour {
-                    animation: sa-contour 3s ease-in-out infinite
-                  }
-
-                  @media(prefers-reduced-motion:reduce) {
-
-                    .landing-root .sa-scan,
-.landing-root .sa-contour {
-                      animation: none
-                    }
-                  }
-
-@media(prefers-reduced-motion:reduce) {
-                    .landing-root .new-motion {
-                      display: none
-                    }
-                  }
 
 .landing-root #publications .p-tools {
             display: flex;
@@ -4984,7 +4809,7 @@ html.js .landing-root .in .art .live {
 .landing-root .news-marquee-track {
   display: flex;
   width: max-content;
-  animation: collab-scroll 24s linear infinite;
+
 }
 .landing-root #news.is-paused .news-marquee-track,
 .landing-root .news-marquee-window:hover .news-marquee-track,
@@ -5062,7 +4887,7 @@ html.js .landing-root .in .art .live {
 .landing-root .research-marquee-track {
   display: flex;
   width: max-content;
-  animation: collab-scroll var(--research-marquee-duration, 42s) linear infinite;
+
 }
 .landing-root #research.is-paused .research-marquee-track,
 .landing-root .research-marquee-window:hover .research-marquee-track,

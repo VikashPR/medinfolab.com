@@ -1,15 +1,12 @@
-import type { ResearchArea } from "./content";
-
 interface ResearchTopic {
   slug: string;
   title: string;
   summary: string;
   description: string;
-  illustrationSource?: string;
-  fallbackSvg?: string;
+  legacySlug?: string;
 }
 
-const topics: ResearchTopic[] = [
+export const researchTopics: ResearchTopic[] = [
   {
     slug: "explainable-ai-for-healthcare",
     title: "AI & Explainable AI for Healthcare",
@@ -30,8 +27,6 @@ const topics: ResearchTopic[] = [
     summary: "Detecting and measuring changes in medical images.",
     description:
       "We use computer vision to identify anatomical structures and detect abnormalities in clinical and thermal images. Our work includes image segmentation and early detection of keratoconus from corneal images.",
-    illustrationSource: "medical-image-processing-in-ai",
-    fallbackSvg: "signal-and-image-analysis",
   },
   {
     slug: "multimodal-sensor-fusion",
@@ -39,8 +34,7 @@ const topics: ResearchTopic[] = [
     summary: "Combining wearable, camera and ambient sensor data.",
     description:
       "We combine signals from wearables, cameras and ambient sensors to assess stress, attention and cognitive workload. We study how models can use complementary signals when a sensor is noisy or unavailable.",
-    illustrationSource: "ai-driven-physiological-stress-assessment",
-    fallbackSvg: "affective-computing",
+    legacySlug: "ai-driven-physiological-stress-assessment",
   },
   {
     slug: "affective-computing",
@@ -62,8 +56,6 @@ const topics: ResearchTopic[] = [
     summary: "Studying brain activity during emotion and cognitive tasks.",
     description:
       "We analyse EEG and functional near-infrared spectroscopy signals to study emotion and cognitive load. We also investigate how neural signals can be used to control devices.",
-    illustrationSource: "neurotechnology",
-    fallbackSvg: "signal-and-image-analysis",
   },
   {
     slug: "wearables-and-sensors",
@@ -78,8 +70,6 @@ const topics: ResearchTopic[] = [
     summary: "Measuring pulse and breathing from video and thermal images.",
     description:
       "We estimate vital signs from subtle changes in skin colour, temperature and movement. Our work includes camera-based pulse and respiration monitoring in vehicles and other everyday environments.",
-    illustrationSource: "contactless-physiological-assessment",
-    fallbackSvg: "behaviour-analytics",
   },
   {
     slug: "iomt-and-smart-spaces",
@@ -89,19 +79,3 @@ const topics: ResearchTopic[] = [
       "We study how the Internet of Medical Things connects wearable and ambient sensors in homes and clinical settings. Our work on assisted living considers data privacy, ethics, regulation and medical standards.",
   },
 ];
-
-export function getResearchTopics(records: ResearchArea[]) {
-  return topics.map((topic) => {
-    const record = topic.illustrationSource && records.find((area) => {
-      const slug = area.slug || area.id;
-      return area.published !== false &&
-        (slug === topic.slug || slug === topic.illustrationSource);
-    });
-
-    return {
-      ...topic,
-      imageUrl: record ? record.imageUrl : undefined,
-      svgSlug: topic.fallbackSvg ?? topic.slug,
-    };
-  });
-}

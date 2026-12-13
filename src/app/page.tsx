@@ -1,5 +1,4 @@
 import type { CSSProperties } from "react";
-import { LandingMotion } from "@/components/LandingMotion";
 import { HeaderNav } from "@/components/HeaderNav";
 import { LabFooter } from "@/components/LabFooter";
 import { SectionHeading } from "@/components/SectionHeading";
@@ -12,7 +11,6 @@ import { ContactSection } from "@/components/ContactSection";
 import {
   getFacultyProfile,
   getNewsItems,
-  getResearchAreas,
   getPublications,
 } from "@/lib/content";
 
@@ -21,17 +19,52 @@ export const revalidate = 0;
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://medinfolab.com";
 
+const collaborators = [
+  { src: "/media/wizcore-inc-397a9fc780.webp", name: "Wizcore Inc", width: 132 },
+  { src: "/media/honeywell-f44bae6150.svg", name: "Honeywell", width: 130 },
+  { src: "/media/isro-4f80ecf2a1.webp", name: "ISRO", width: 66 },
+  { src: "/media/wadhwani-foundation-6c0b68fafd.webp", name: "Wadhwani Foundation", width: 112 },
+  { src: "/media/aiims-bibinagar-bca1002e5a.webp", name: "AIIMS Bibinagar", width: 68 },
+  { src: "/media/aig-bcfc127268.svg", name: "AIG", width: 94 },
+  { src: "/media/l-v-prasad-eye-institute-d8c6841f02.webp", name: "L. V. Prasad Eye Institute", width: 122 },
+  { src: "/media/iit-madras-b94ce3688d.webp", name: "IIT Madras", width: 68 },
+  { src: "/media/iit-bhu-6b9cb36f62.svg", name: "IIT BHU", width: 72 },
+  { src: "/media/nit-trichy-077707be9a.png", name: "NIT Trichy", width: 76 },
+  { src: "/media/tu-braunschweig-43b7d12da6.svg", name: "TU Braunschweig", width: 112 },
+  { src: "/media/rwth-aachen-university-06fb57639b.svg", name: "RWTH Aachen University", width: 134 },
+  { src: "/media/kumamoto-university-29c731a96d.jpg", name: "Kumamoto University", width: 135 },
+  { src: "/media/hokkaido-university-65ae1242dc.svg", name: "Hokkaido University", width: 146 },
+  { src: "/media/ritsumeikan-university-32b55b4b86.png", name: "Ritsumeikan University", width: 136 },
+];
+
+// Each logo spans two tracks so shorter rows can start half a logo further in.
+function logoLayout(maxColumns: number) {
+  const count = collaborators.length;
+  const rows = Math.max(1, Math.ceil(count / maxColumns));
+  const columns = Math.ceil(count / rows);
+  const starts: number[] = [];
+  for (let row = 0; row < rows; row++) {
+    const size = Math.floor(count / rows) + (row < count % rows ? 1 : 0);
+    for (let col = 0; col < size; col++) {
+      starts.push(1 + columns - size + col * 2);
+    }
+  }
+  return { tracks: columns * 2, starts };
+}
+
+const desktop = logoLayout(7);
+const tablet = logoLayout(4);
+const mobile = logoLayout(2);
+
 export default async function LandingPage() {
   const [
     facultyProfile,
     publications,
     newsItems,
-    researchAreas,
   ] = await Promise.all([
     getFacultyProfile(),
     getPublications(),
     getNewsItems(),
-    getResearchAreas(),
   ]);
   const jsonLd = {
     "@context": "https://schema.org",
@@ -78,7 +111,7 @@ export default async function LandingPage() {
   };
 
   return (
-    <LandingMotion>
+    <div className="landing-root">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -172,7 +205,14 @@ export default async function LandingPage() {
               <circle className="dot" cx="154.84" cy="126" r="5.5"></circle>
               <circle className="ring" cx="154.84" cy="126" r="9"></circle>
             </g>
-            <g className="live" id="live1"></g>
+            {["cs", "ch"].map((clip) => (
+              <g key={clip} clipPath={`url(#${clip})`}>
+                <path
+                  className={clip === "ch" ? "tr hot signal-ecg" : "tr signal-ecg"}
+                  d={`M312 140${"h8l4-6 4 6h6l3-10 4 26 4-40 4 24h7l4-8 4 8h8".repeat(4)}`}
+                />
+              </g>
+            ))}
             <g transform="translate(322 165)">
               <rect width="66" height="83" rx="3" fill="#303b45" />
               <g transform="translate(0 1)">
@@ -200,20 +240,6 @@ export default async function LandingPage() {
               <path className="tl ink" d="M242 116 C256 90 276 90 292 120"></path>
               <path className="tl ink" d="M292 109 L292 120 L282.9 113.9"></path>
             </g>
-            <g className="live">
-              <circle className="dot" r="3.2">
-                <animateMotion begin="2.8s" dur="2.6s" path="M242 116 C256 90 276 90 292 120" repeatCount="indefinite">
-                </animateMotion>
-                <animate attributeName="opacity" begin="2.8s" dur="2.6s" keyTimes="0;.15;.85;1" repeatCount="indefinite"
-                  values="0;1;1;0"></animate>
-              </circle>
-              <circle className="dot" r="3.2">
-                <animateMotion begin="4.1s" dur="2.6s" path="M242 116 C256 90 276 90 292 120" repeatCount="indefinite">
-                </animateMotion>
-                <animate attributeName="opacity" begin="4.1s" dur="2.6s" keyTimes="0;.15;.85;1" repeatCount="indefinite"
-                  values="0;1;1;0"></animate>
-              </circle>
-            </g>
             <g className="static" filter="url(#rough)">
               <rect className="ink wash" x="89" y="225" width="98" height="34" rx="7" />
               <circle className="ink paper" cx="108" cy="242" r="10" />
@@ -223,9 +249,6 @@ export default async function LandingPage() {
               <path className="ink" d="M138 259v10m-20 0h40" />
               <path className="tl ink" d="M195 242 C235 242 256 214 292 214 M282 208L292 214 282 220" />
             </g>
-            <circle className="dot live" r="3">
-              <animateMotion dur="3.4s" path="M195 242 C235 242 256 214 292 214" repeatCount="indefinite" />
-            </circle>
           </svg>
           <div className="cap rv" style={{"--rd": ".9s"} as CSSProperties}><span>Multimodal sensing</span><svg viewBox="0 0 22 12">
               <path d="M1 6h19M15 1.5 20.5 6 15 10.5"></path>
@@ -276,7 +299,7 @@ export default async function LandingPage() {
                 <path d="M392 102L432 130" /><path d="M392 153L432 130" />
                 <path d="M392 153L432 175" /><path d="M392 204L432 175" />
               </g>
-              <path d="M310 102L350 130L392 153L432 130M310 153L350 130M310 204L350 175L392 153" fill="none" stroke="#BD1E3C" strokeWidth="2.3" />
+              <path className="signal-highlight" d="M310 102L350 130L392 153L432 130M310 153L350 130M310 204L350 175L392 153" fill="none" stroke="#BD1E3C" strokeWidth="2.3" />
               <circle cx="310" cy="102" r="8" fill="#fff" stroke="#BD1E3C" strokeWidth="2" />
               <circle cx="310" cy="153" r="8" fill="#0755a1" stroke="#BD1E3C" strokeWidth="2" />
               <circle cx="310" cy="204" r="8" fill="#fff" stroke="#BD1E3C" strokeWidth="2" />
@@ -291,35 +314,10 @@ export default async function LandingPage() {
               <circle cx="432" cy="175" r="8" fill="#fff" stroke="#BD1E3C" strokeWidth="2" />
               <path className="ink" d="M308 250h126"></path>
             </g>
-            <g className="live">
-              <circle r="3.2" fill="#fff" stroke="#BD1E3C" strokeWidth="1.5">
-                <animateMotion path="M310 102L350 130L392 153L432 130" dur="2.8s" repeatCount="indefinite" />
-              </circle>
-              <circle r="3" fill="#0755a1">
-                <animateMotion path="M310 204L350 175L392 153L432 130" dur="2.8s" begin=".7s" repeatCount="indefinite" />
-              </circle>
-            </g>
             <g className="static" filter="url(#rough)">
               <path className="tl ink" d="M206 168 C228 130 250 118 278 120"></path>
               <path className="tl ink" d="M268.7 114.2 L278 120 L267.9 124.5"></path>
             </g>
-            <g className="live">
-              <circle className="dot" r="3.2">
-                <animateMotion begin="3s" dur="2.6s" path="M206 168 C228 130 250 118 278 120" repeatCount="indefinite">
-                </animateMotion>
-                <animate attributeName="opacity" begin="3s" dur="2.6s" keyTimes="0;.15;.85;1" repeatCount="indefinite"
-                  values="0;1;1;0"></animate>
-              </circle>
-              <circle className="dot" r="3.2">
-                <animateMotion begin="4.3s" dur="2.6s" path="M206 168 C228 130 250 118 278 120"
-                  repeatCount="indefinite"></animateMotion>
-                <animate attributeName="opacity" begin="4.3s" dur="2.6s" keyTimes="0;.15;.85;1" repeatCount="indefinite"
-                  values="0;1;1;0"></animate>
-              </circle>
-            </g>
-            <circle className="live" fill="#BD1E3C" r="3">
-              <animateMotion begin="1.4s" dur="2.8s" path="M310 153L350 130L392 153L432 130" repeatCount="indefinite" />
-            </circle>
           </svg>
           <div className="cap rv" style={{"--rd": ".9s"} as CSSProperties}><span>Multimodal data</span><svg viewBox="0 0 22 12">
               <path d="M1 6h19M15 1.5 20.5 6 15 10.5"></path>
@@ -347,7 +345,7 @@ export default async function LandingPage() {
                 <rect x="314" y="143" width="48" height="29" rx="3" fill="#e7ebef" />
                 <path d="M320 164l9-9 8 4 9-10 10 5" stroke="#0755a1" />
                 <path d="M374 146h60M374 157h60M374 168h60" opacity=".25" />
-                <path d="M374 146h43M374 157h30M374 168h51" stroke="#BD1E3C" strokeWidth="3" />
+                <path className="signal-highlight" d="M374 146h43M374 157h30M374 168h51" stroke="#BD1E3C" strokeWidth="3" />
               </g>
               <text x="314" y="97" fontSize="8" fill="#53616f" fontFamily="Arial,sans-serif">Health assessment</text>
               <path className="ink" d="M375 194v34M335 232h80"></path>
@@ -360,20 +358,6 @@ export default async function LandingPage() {
               <path className="tl ink" d="M174 170 C204 138 246 98 282 112"></path>
               <path className="tl ink" d="M274.8 103.7 L282 112 L271.1 113.3"></path>
             </g>
-            <g className="live">
-              <circle className="dot" r="3.2">
-                <animateMotion begin="3.2s" dur="2.6s" path="M174 170 C204 138 246 98 282 112" repeatCount="indefinite">
-                </animateMotion>
-                <animate attributeName="opacity" begin="3.2s" dur="2.6s" keyTimes="0;.15;.85;1" repeatCount="indefinite"
-                  values="0;1;1;0"></animate>
-              </circle>
-              <circle className="dot" r="3.2">
-                <animateMotion begin="4.5s" dur="2.6s" path="M174 170 C204 138 246 98 282 112" repeatCount="indefinite">
-                </animateMotion>
-                <animate attributeName="opacity" begin="4.5s" dur="2.6s" keyTimes="0;.15;.85;1" repeatCount="indefinite"
-                  values="0;1;1;0"></animate>
-              </circle>
-            </g>
           </svg>
           <div className="cap rv" style={{"--rd": ".9s"} as CSSProperties}><span>Intelligence</span><svg viewBox="0 0 22 12">
               <path d="M1 6h19M15 1.5 20.5 6 15 10.5"></path>
@@ -382,106 +366,31 @@ export default async function LandingPage() {
         </article>
       </section>
     </main>
-        <ResearchSection initialResearch={researchAreas} />
-        <section className="sec" id="collaborations">
+        <ResearchSection />
+        <section className="sec" id="collaborations" aria-labelledby="collab-title">
           <div className="wrap">
-      <section className="collab" aria-labelledby="collab-title">
-        <div className="collab-head">
-          <SectionHeading id="collab-title">Collaborations</SectionHeading>
-        </div>
-        <div className="collab-window" tabIndex={0} aria-label="Collaborating institutions">
-          <div className="collab-track">
-            <div className="collab-set">
-              <div className="collab-org"><img
-                  src="/media/wizcore-inc-397a9fc780.webp"
-                  alt="Wizcore Inc" loading="lazy" decoding="async" /></div>
-              <div className="collab-org"><img
-                  src="/media/honeywell-f44bae6150.svg"
-                  alt="Honeywell" loading="lazy" decoding="async" /></div>
-              <div className="collab-org"><img
-                  src="/media/isro-4f80ecf2a1.webp"
-                  alt="ISRO" loading="lazy" decoding="async" /></div>
-              <div className="collab-org"><img
-                  src="/media/wadhwani-foundation-6c0b68fafd.webp"
-                  alt="Wadhwani Foundation" loading="lazy" decoding="async" /></div>
-              <div className="collab-org"><img
-                  src="/media/aiims-bibinagar-bca1002e5a.webp"
-                  alt="AIIMS Bibinagar" loading="lazy" decoding="async" /></div>
-              <div className="collab-org"><img
-                  src="/media/aig-bcfc127268.svg"
-                  alt="AIG" loading="lazy" decoding="async" /></div>
-              <div className="collab-org"><img
-                  src="/media/l-v-prasad-eye-institute-d8c6841f02.webp"
-                  alt="L. V. Prasad Eye Institute" loading="lazy" decoding="async" /></div>
-              <div className="collab-org"><img
-                  src="/media/iit-madras-b94ce3688d.webp"
-                  alt="IIT Madras" loading="lazy" decoding="async" /></div>
-              <div className="collab-org"><img
-                  src="/media/iit-bhu-6b9cb36f62.svg"
-                  alt="IIT BHU" loading="lazy" decoding="async" /></div>
-              <div className="collab-org"><img
-                  src="/media/nit-trichy-077707be9a.png"
-                  alt="NIT Trichy" loading="lazy" decoding="async" /></div>
-              <div className="collab-org"><img
-                  src="/media/tu-braunschweig-43b7d12da6.svg"
-                  alt="TU Braunschweig" loading="lazy" decoding="async" /></div>
-              <div className="collab-org"><img
-                  src="/media/rwth-aachen-university-06fb57639b.svg"
-                  alt="RWTH Aachen University" loading="lazy" decoding="async" /></div>
-              <div className="collab-org"><img
-                  src="/media/kumamoto-university-29c731a96d.jpg"
-                  alt="Kumamoto University" loading="lazy" decoding="async" /></div>
-              <div className="collab-org"><img
-                  src="/media/hokkaido-university-65ae1242dc.svg"
-                  alt="Hokkaido University" loading="lazy" decoding="async" /></div>
-            </div>
-            <div className="collab-set" aria-hidden="true">
-              <div className="collab-org"><img
-                  src="/media/wizcore-inc-397a9fc780.webp"
-                  alt="Wizcore Inc" loading="lazy" decoding="async" /></div>
-              <div className="collab-org"><img
-                  src="/media/honeywell-f44bae6150.svg"
-                  alt="Honeywell" loading="lazy" decoding="async" /></div>
-              <div className="collab-org"><img
-                  src="/media/isro-4f80ecf2a1.webp"
-                  alt="ISRO" loading="lazy" decoding="async" /></div>
-              <div className="collab-org"><img
-                  src="/media/wadhwani-foundation-6c0b68fafd.webp"
-                  alt="Wadhwani Foundation" loading="lazy" decoding="async" /></div>
-              <div className="collab-org"><img
-                  src="/media/aiims-bibinagar-bca1002e5a.webp"
-                  alt="AIIMS Bibinagar" loading="lazy" decoding="async" /></div>
-              <div className="collab-org"><img
-                  src="/media/aig-bcfc127268.svg"
-                  alt="AIG" loading="lazy" decoding="async" /></div>
-              <div className="collab-org"><img
-                  src="/media/l-v-prasad-eye-institute-d8c6841f02.webp"
-                  alt="L. V. Prasad Eye Institute" loading="lazy" decoding="async" /></div>
-              <div className="collab-org"><img
-                  src="/media/iit-madras-b94ce3688d.webp"
-                  alt="IIT Madras" loading="lazy" decoding="async" /></div>
-              <div className="collab-org"><img
-                  src="/media/iit-bhu-6b9cb36f62.svg"
-                  alt="IIT BHU" loading="lazy" decoding="async" /></div>
-              <div className="collab-org"><img
-                  src="/media/nit-trichy-077707be9a.png"
-                  alt="NIT Trichy" loading="lazy" decoding="async" /></div>
-              <div className="collab-org"><img
-                  src="/media/tu-braunschweig-43b7d12da6.svg"
-                  alt="TU Braunschweig" loading="lazy" decoding="async" /></div>
-              <div className="collab-org"><img
-                  src="/media/rwth-aachen-university-06fb57639b.svg"
-                  alt="RWTH Aachen University" loading="lazy" decoding="async" /></div>
-              <div className="collab-org"><img
-                  src="/media/kumamoto-university-29c731a96d.jpg"
-                  alt="Kumamoto University" loading="lazy" decoding="async" /></div>
-              <div className="collab-org"><img
-                  src="/media/hokkaido-university-65ae1242dc.svg"
-                  alt="Hokkaido University" loading="lazy" decoding="async" /></div>
-            </div>
-          </div>
-        </div>
-      </section>
+            <SectionHeading id="collab-title">Collaborations</SectionHeading>
+            <ul
+              className="collab-grid"
+              style={{
+                "--desktop-tracks": desktop.tracks,
+                "--tablet-tracks": tablet.tracks,
+                "--mobile-tracks": mobile.tracks,
+              } as CSSProperties}
+            >
+              {collaborators.map(({ name, src, width }, index) => (
+                <li
+                  key={name}
+                  style={{
+                    "--desktop-start": desktop.starts[index],
+                    "--tablet-start": tablet.starts[index],
+                    "--mobile-start": mobile.starts[index],
+                  } as CSSProperties}
+                >
+                  <img src={src} alt={name} width={width} loading="lazy" decoding="async" />
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
         <FacultySection initialFaculty={facultyProfile} />
@@ -493,6 +402,6 @@ export default async function LandingPage() {
         <ContactSection />
         <LabFooter />
       </div>
-    </LandingMotion>
+    </div>
   );
 }

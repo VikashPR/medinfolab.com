@@ -59,8 +59,6 @@ export function NewsSection({
 }) {
   const [items, setItems] = useState<NewsSectionItem[]>(initialNews);
   const [isLoading, setIsLoading] = useState<boolean>(initialNews.length === 0);
-  const [interacting, setInteracting] = useState(false);
-  const [manualTick, setManualTick] = useState(0);
   const trackRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -102,10 +100,7 @@ export function NewsSection({
       });
   }, [items]);
 
-  const scrollTrack = useCallback((direction: -1 | 1, isManual = false) => {
-    if (isManual) {
-      setManualTick((prev) => prev + 1);
-    }
+  const scrollTrack = useCallback((direction: -1 | 1) => {
     const track = trackRef.current;
     if (!track) return;
     const maxScroll = track.scrollWidth - track.clientWidth;
@@ -138,33 +133,6 @@ export function NewsSection({
     }
   }, []);
 
-  useEffect(() => {
-    if (allItems.length <= 1) return;
-    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-
-    const shouldRun = () =>
-      !interacting && !motion.matches && !document.hidden;
-
-    let timer: ReturnType<typeof setInterval> | undefined;
-    const restart = () => {
-      if (timer) clearInterval(timer);
-      if (shouldRun()) {
-        timer = setInterval(() => {
-          scrollTrack(1);
-        }, 5000);
-      }
-    };
-
-    restart();
-    document.addEventListener("visibilitychange", restart);
-    motion.addEventListener("change", restart);
-
-    return () => {
-      if (timer) clearInterval(timer);
-      document.removeEventListener("visibilitychange", restart);
-      motion.removeEventListener("change", restart);
-    };
-  }, [allItems.length, interacting, manualTick, scrollTrack]);
 
   return (
     <Box component="section" className="sec obs" id="news">
@@ -203,17 +171,11 @@ export function NewsSection({
         ) : (
           <Box
             className="news-carousel-wrap"
-            onMouseEnter={() => setInteracting(true)}
-            onMouseLeave={() => setInteracting(false)}
-            onFocus={() => setInteracting(true)}
-            onBlur={() => setInteracting(false)}
-            onTouchStart={() => setInteracting(true)}
-            onTouchEnd={() => setInteracting(false)}
           >
             {allItems.length > 1 && (
               <IconButton
                 aria-label="Previous posts"
-                onClick={() => scrollTrack(-1, true)}
+                onClick={() => scrollTrack(-1)}
                 className="team-arrow news-carousel-arrow news-carousel-arrow-prev"
                 sx={{
                   position: "absolute",
@@ -247,10 +209,10 @@ export function NewsSection({
               onKeyDown={(e) => {
                 if (e.key === "ArrowLeft") {
                   e.preventDefault();
-                  scrollTrack(-1, true);
+                  scrollTrack(-1);
                 } else if (e.key === "ArrowRight") {
                   e.preventDefault();
-                  scrollTrack(1, true);
+                  scrollTrack(1);
                 }
               }}
             >
@@ -392,7 +354,7 @@ export function NewsSection({
             {allItems.length > 1 && (
               <IconButton
                 aria-label="Next posts"
-                onClick={() => scrollTrack(1, true)}
+                onClick={() => scrollTrack(1)}
                 className="team-arrow news-carousel-arrow news-carousel-arrow-next"
                 sx={{
                   position: "absolute",

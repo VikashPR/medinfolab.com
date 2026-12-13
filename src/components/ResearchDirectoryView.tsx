@@ -9,13 +9,10 @@ import {
   Stack,
   Typography,
 } from "@mui/material";
-import type { ResearchArea } from "@/lib/content";
 import { ResearchSvg } from "@/components/ResearchSvg";
-import { getResearchTopics } from "@/lib/research";
+import { researchTopics } from "@/lib/research";
 
-export function ResearchDirectoryView({ initialResearch }: { initialResearch: ResearchArea[] }) {
-  const allItems = getResearchTopics(initialResearch);
-
+export function ResearchDirectoryView() {
   return (
     <Box
       component="main"
@@ -54,7 +51,7 @@ export function ResearchDirectoryView({ initialResearch }: { initialResearch: Re
         </Box>
 
         <Stack spacing={3}>
-          {allItems.map((item) => (
+          {researchTopics.map((item) => (
             <Card
               key={item.slug}
               id={item.slug}
@@ -76,9 +73,9 @@ export function ResearchDirectoryView({ initialResearch }: { initialResearch: Re
                   alignItems: "center",
                 }}
               >
-                {item.illustrationSource && item.illustrationSource !== item.slug && (
+                {item.legacySlug && item.legacySlug !== item.slug && (
                   <Box
-                    id={item.illustrationSource}
+                    id={item.legacySlug}
                     sx={{ position: "absolute", top: 0, scrollMarginTop: "104px" }}
                   />
                 )}
@@ -93,24 +90,9 @@ export function ResearchDirectoryView({ initialResearch }: { initialResearch: Re
                     justifyContent: "center",
                   }}
                 >
-                  {!item.imageUrl ? (
-                    <Box sx={{ width: "100%" }}>
-                      <ResearchSvg slug={item.svgSlug} />
-                    </Box>
-                  ) : (
-                    <Box
-                      component="img"
-                      src={item.imageUrl}
-                      alt={item.title}
-                      referrerPolicy="no-referrer"
-                      sx={{
-                        width: "100%",
-                        maxHeight: 260,
-                        objectFit: "contain",
-                        display: "block",
-                      }}
-                    />
-                  )}
+                  <Box sx={{ width: "100%" }}>
+                    <ResearchSvg slug={item.slug} />
+                  </Box>
                 </Box>
 
                 <CardContent

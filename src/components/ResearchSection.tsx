@@ -4,13 +4,10 @@ import type { CSSProperties } from "react";
 import Link from "next/link";
 import { Box, Container } from "@mui/material";
 import { SectionHeader } from "@/components/SectionHeading";
-import type { ResearchArea } from "@/lib/content";
 import { ResearchSvg } from "@/components/ResearchSvg";
-import { getResearchTopics } from "@/lib/research";
+import { researchTopics } from "@/lib/research";
 
-export function ResearchSection({ initialResearch }: { initialResearch: ResearchArea[] }) {
-  const topics = getResearchTopics(initialResearch);
-
+export function ResearchSection() {
   return (
     <Box component="section" className="sec" id="research">
       <Container maxWidth={false} disableGutters className="site-container">
@@ -21,7 +18,7 @@ export function ResearchSection({ initialResearch }: { initialResearch: Research
         />
 
         <div className="rgrid">
-          {topics.map((topic, idx) => (
+          {researchTopics.map((topic, idx) => (
             <Link
               key={topic.slug}
               className="rc"
@@ -29,17 +26,7 @@ export function ResearchSection({ initialResearch }: { initialResearch: Research
               style={{ "--c": String(idx % 5) } as CSSProperties}
             >
               <div className="rc-fig">
-                {topic.imageUrl ? (
-                  <img
-                    className="art"
-                    src={topic.imageUrl}
-                    alt=""
-                    loading="lazy"
-                    referrerPolicy="no-referrer"
-                  />
-                ) : (
-                  <ResearchSvg slug={topic.svgSlug} />
-                )}
+                <ResearchSvg slug={topic.slug} />
               </div>
               <h3>{topic.title}</h3>
               <p>{topic.summary}</p>
