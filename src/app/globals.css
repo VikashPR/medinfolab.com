@@ -1,5 +1,5 @@
 :root {
-  --bg: #FDFDFC;
+  --bg: #fff;
   --ink: #14222F;
   --soft: #4A5B6B;
   --line: #D9E0E5;
@@ -46,7 +46,6 @@ body {
 
 /* Scoped Frontpage Landing Design Styles (auto-scoped from frontpage/medinfolab.com) */
 .landing-root {
-      --bg: #FDFDFC;
       --ink: #14222F;
       --soft: #4A5B6B;
       --line: #D9E0E5;
@@ -104,7 +103,7 @@ body {
       position: sticky;
       top: 0;
       z-index: 20;
-      background: rgba(253, 253, 252, .84);
+      background: var(--bg);
       backdrop-filter: saturate(1.4) blur(12px);
       -webkit-backdrop-filter: saturate(1.4) blur(12px);
       border-bottom: 1px solid var(--line);
@@ -803,7 +802,7 @@ html.js .landing-root .in .art .static .hatch {
     .landing-root .btn.ghost {
       border: 1.5px solid var(--red);
       color: var(--red);
-      background: rgba(253, 253, 252, .7)
+      background: var(--bg)
     }
 
     .landing-root .btn.ghost:hover {
@@ -1151,7 +1150,7 @@ html.js .landing-root .in .art .static .hatch {
       position: relative;
       margin: 0;
       overflow: hidden;
-      background: linear-gradient(135deg, #F4F7F9, #E4EAEF)
+      background: var(--bg)
     }
 
     .landing-root .imgph img {
@@ -1217,7 +1216,7 @@ html.js .landing-root .in .art .static .hatch {
     }
 
     .landing-root .rc-fig {
-      background: #F7F9FA;
+      background: var(--bg);
       border: 1px solid var(--line);
       border-radius: var(--radius-surface);
       padding: 8px
@@ -1377,7 +1376,7 @@ html.js .landing-root .in .art .static .hatch {
       margin: 0;
       border-radius: 8px;
       border: 1px solid var(--line);
-      background: #F7F9FA;
+      background: var(--bg);
       overflow: hidden;
       flex-shrink: 0;
     }
@@ -1518,8 +1517,8 @@ html.js .landing-root .in .art .static .hatch {
     }
 
     .landing-root .join {
-      background: var(--red);
-      color: #fff;
+      background: var(--bg);
+      color: var(--ink);
       padding: var(--section-space) 0
     }
 
@@ -1535,7 +1534,7 @@ html.js .landing-root .in .art .static .hatch {
       max-width: 34em;
       font-size: 1.2rem;
       line-height: 1.5;
-      color: rgba(255, 255, 255, .9)
+      color: var(--soft)
     }
 
     .landing-root .btn-w {
@@ -1653,7 +1652,7 @@ html.js .landing-root .in .art .static .hatch {
     }
 
     .landing-root #research {
-      background: #fdfdfc
+      background: var(--bg)
     }
 
     .landing-root .research-head {
@@ -1761,10 +1760,6 @@ html.js .landing-root .in .art .static .hatch {
       .landing-root .research-num {
         padding-top: 4px
       }
-    }
-
-    .landing-root {
-      --bg: #fff
     }
 
     .landing-root,
@@ -3064,19 +3059,11 @@ html.js .landing-root .in .art .live {
     }
 
     .landing-root #join.join {
-      background: var(--red);
-      color: #fff;
       border: 0;
-      border-radius: 0;
-      padding: var(--section-space) 0
     }
 
     .landing-root #join.join h2 {
-      color: #fff
-    }
-
-    .landing-root #join.join p {
-      color: rgba(255, 255, 255, .94)
+      color: var(--red)
     }
 
     .landing-root #join .btn-w {
@@ -4132,7 +4119,7 @@ html.js .landing-root .in .art .live {
       width: 84px;
       height: 84px;
       border-radius: 50%;
-      background: #f1f3f5;
+      background: var(--bg);
       color: #a1aab3;
       display: grid;
       place-items: center;
@@ -4332,7 +4319,7 @@ html.js .landing-root .in .art .live {
       aspect-ratio: 16/9;
       overflow: hidden;
       border-radius: 12px;
-      background: #f2f3f4;
+      background: var(--bg);
       touch-action: pan-y
     }
 

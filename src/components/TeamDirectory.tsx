@@ -184,7 +184,7 @@ function Avatar({
         width: size,
         height: size,
         borderRadius: "50%",
-        backgroundColor: "#f1f3f5",
+        backgroundColor: "background.paper",
         color: "#a1aab3",
         display: "grid",
         placeItems: "center",

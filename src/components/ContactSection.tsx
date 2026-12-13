@@ -17,16 +17,13 @@ const fieldSx = {
     borderRadius: "6px",
     color: "#14222F",
     "& fieldset": {
-      borderColor: "transparent",
+      borderColor: "#8795A2",
     },
     "&:hover fieldset": {
-      borderColor: "rgba(255, 255, 255, 0.7)",
-    },
-    "&.Mui-focused": {
-      boxShadow: "0 0 0 3px rgba(255, 255, 255, 0.35)",
+      borderColor: "text.secondary",
     },
     "&.Mui-focused fieldset": {
-      borderColor: "#FFFFFF",
+      borderColor: "primary.main",
       borderWidth: "1px",
     },
   },
@@ -39,7 +36,7 @@ const fieldSx = {
 
 const labelSx = {
   display: "block",
-  color: "#FFFFFF",
+  color: "text.primary",
   fontSize: "0.875rem",
   fontWeight: 600,
   mb: 0.75,
@@ -176,7 +173,7 @@ export function ContactSection() {
               <Typography
                 variant="body2"
                 sx={{
-                  color: "rgba(255, 255, 255, 0.88)",
+                  color: "text.secondary",
                   fontSize: "0.84rem",
                 }}
               >
@@ -189,19 +186,14 @@ export function ContactSection() {
                   variant="contained"
                   disableElevation
                   sx={{
-                    backgroundColor: "#FFFFFF",
-                    color: "#BD1E3C",
                     borderRadius: "6px",
                     px: 3,
                     py: 1.15,
                     fontSize: "0.95rem",
                     fontWeight: 600,
                     textTransform: "none",
-                    "&:hover": {
-                      backgroundColor: "#F5F5F5",
-                    },
                     "&:focus-visible": {
-                      outline: "3px solid #FFFFFF",
+                      outline: "3px solid var(--red)",
                       outlineOffset: "3px",
                     },
                   }}

@@ -171,11 +171,9 @@ export function HeaderNav() {
               </Box>
 
               <Box
-                component="a"
-                href="https://iith.ac.in"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Indian Institute of Technology Hyderabad"
+                component={Link}
+                href="/"
+                aria-label="MInDH Lab home, IIT Hyderabad"
                 sx={{ display: "inline-flex", alignItems: "center", minHeight: 44, ...focusStyles }}
               >
                 <Box

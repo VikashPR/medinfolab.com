@@ -84,7 +84,7 @@ export function ResearchDirectoryView({ initialResearch }: { initialResearch: Re
                 )}
                 <Box
                   sx={{
-                    backgroundColor: !item.imageUrl ? "#F7F9FA" : "#FFFFFF",
+                    backgroundColor: "background.paper",
                     borderRight: { md: "1px solid var(--line)" },
                     borderBottom: { xs: "1px solid var(--line)", md: "none" },
                     p: { xs: 2, md: 3 },

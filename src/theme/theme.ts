@@ -18,7 +18,7 @@ export const labTheme = createTheme({
       contrastText: "#FFFFFF",
     },
     background: {
-      default: "#FDFDFC",
+      default: "#FFFFFF",
       paper: "#FFFFFF",
     },
     text: {
@@ -59,7 +59,7 @@ export const labTheme = createTheme({
           scrollBehavior: "smooth",
         },
         body: {
-          backgroundColor: "#FDFDFC",
+          backgroundColor: "#FFFFFF",
           color: "#14222F",
           WebkitFontSmoothing: "antialiased",
           overflowX: "clip",
