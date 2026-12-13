@@ -40,12 +40,12 @@ export function PublicationsDirectoryView({
       initialPublications.length > 0
         ? initialPublications.map(normalizeContentPublication)
         : (fallbackData as Array<{
-            id: string;
-            year: number;
-            type: string;
-            citation: string;
-            doi?: string;
-          }>).map(normalizeFallbackJsonPublication),
+          id: string;
+          year: number;
+          type: string;
+          citation: string;
+          doi?: string;
+        }>).map(normalizeFallbackJsonPublication),
     ),
   );
   const [tab, setTab] = useState<TabValue>(initialTab);
@@ -377,8 +377,8 @@ export function PublicationsDirectoryView({
                   copiedId === item.id
                     ? "copied"
                     : item.bibtex
-                    ? "bibtex"
-                    : "cite",
+                      ? "bibtex"
+                      : "cite",
                 onClick: () => handleCopyCitation(item),
               });
 

@@ -18,7 +18,7 @@ export function LandingMotion({ children }: { children: ReactNode }) {
     ).matches;
 
     const updateHeaderHeight = () => {
-      const headerHeight = [".brandbar", ".ann", ".top"].reduce(
+      const headerHeight = [".brandbar", ".ann", "header"].reduce(
         (height, selector) =>
           height +
           (document.querySelector<HTMLElement>(selector)?.offsetHeight ?? 0),

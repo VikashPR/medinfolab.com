@@ -78,10 +78,10 @@ export function LabFooter() {
             <Stack spacing={1}>
               {[
                 { href: "/#research", label: "Research" },
-                { href: "/#facilities", label: "Facilities" },
+                { href: "/facilities", label: "Facilities" },
                 { href: "/#publications", label: "Publications" },
                 { href: "/#news", label: "News" },
-                { href: "/#people", label: "People" },
+                { href: "/people", label: "People" },
                 { href: "/#contact", label: "Contact" },
               ].map((item) => (
                 <Typography

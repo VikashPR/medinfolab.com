@@ -112,7 +112,7 @@ export function FacilitiesDirectoryView({
         }}
       >
         <Box sx={{ mb: { xs: 3.5, md: 4.5 } }}>
-          <Link href="/#facilities" className="more" style={{ marginBottom: 20 }}>
+          <Link href="/" className="more" style={{ marginBottom: 20 }}>
             <svg
               viewBox="0 0 16 10"
               aria-hidden="true"

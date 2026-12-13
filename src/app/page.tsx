@@ -5,19 +5,13 @@ import { LabFooter } from "@/components/LabFooter";
 import { SectionHeading } from "@/components/SectionHeading";
 import { FacultySection } from "@/components/FacultySection";
 import { ResearchSection } from "@/components/ResearchSection";
-import { FacilitiesSection } from "@/components/FacilitiesSection";
 import { PublicationsSection } from "@/components/PublicationsSection";
-import { PeopleCarousel } from "@/components/PeopleCarousel";
-import { TeamDirectory } from "@/components/TeamDirectory";
 import { NewsSection } from "@/components/NewsSection";
 import { ContactSection } from "@/components/ContactSection";
 import {
-  getFacilities,
   getFacultyProfile,
   getNewsItems,
   getPublications,
-  getResearchAreas,
-  getTeamMembers,
 } from "@/lib/content";
 
 export const dynamic = "force-dynamic";
@@ -28,18 +22,12 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://medinfolab.com";
 export default async function LandingPage() {
   const [
     facultyProfile,
-    researchAreas,
-    facilities,
     publications,
     newsItems,
-    teamMembers,
   ] = await Promise.all([
     getFacultyProfile(),
-    getResearchAreas(),
-    getFacilities(),
     getPublications(),
     getNewsItems(),
-    getTeamMembers(),
   ]);
   const jsonLd = {
     "@context": "https://schema.org",
@@ -116,18 +104,7 @@ export default async function LandingPage() {
         <main className="wrap stage" id="intro">
       <div className="lead">
         <div className="hero-copy">
-          <img
-            src="/media/indian-institute-of-technology-hyderabad-56a8392e25.png"
-            alt="Indian Institute of Technology Hyderabad"
-            style={{
-              height: "clamp(48px, 5vw, 68px)",
-              width: "auto",
-              objectFit: "contain",
-              display: "block",
-              marginBottom: "22px",
-              borderRadius: 0,
-            }}
-          />
+          <p className="welcome">Welcome to the</p>
           <h1>Medical Informatics and <span>Digital Health</span> Lab</h1>
           <p className="lede">We build AI that turns health data from wearables, cameras, medical images and clinical
             records into care.</p>
@@ -326,18 +303,7 @@ export default async function LandingPage() {
         </article>
       </section>
     </main>
-        <ResearchSection initialResearch={researchAreas} />
-        <FacilitiesSection initialFacilities={facilities} />
-        <FacultySection initialFaculty={facultyProfile} />
-        <section className="sec obs" id="people">
-          <div className="wrap">
-            <SectionHeading className="big2 rv">People</SectionHeading>
-            <PeopleCarousel />
-            <TeamDirectory initialTeam={teamMembers} />
-          </div>
-        </section>
-        <PublicationsSection initialPublications={publications} />
-        <NewsSection initialNews={newsItems} />
+        <ResearchSection />
         <section className="sec" id="collaborations">
           <div className="wrap">
       <section className="collab" aria-labelledby="collab-title">
@@ -439,6 +405,9 @@ export default async function LandingPage() {
       </section>
           </div>
         </section>
+        <FacultySection initialFaculty={facultyProfile} />
+        <PublicationsSection initialPublications={publications} />
+        <NewsSection initialNews={newsItems} />
         <ContactSection />
         <LabFooter />
       </div>
