@@ -11,6 +11,7 @@ import { ContactSection } from "@/components/ContactSection";
 import {
   getFacultyProfile,
   getNewsItems,
+  getResearchAreas,
   getPublications,
 } from "@/lib/content";
 
@@ -24,10 +25,12 @@ export default async function LandingPage() {
     facultyProfile,
     publications,
     newsItems,
+    researchAreas,
   ] = await Promise.all([
     getFacultyProfile(),
     getPublications(),
     getNewsItems(),
+    getResearchAreas(),
   ]);
   const jsonLd = {
     "@context": "https://schema.org",
@@ -128,12 +131,12 @@ export default async function LandingPage() {
       </aside>
       <div className="approach-head">
         <p className="eyebrow">Our research approach</p>
-        <h2>From physiological signals to healthcare intelligence.</h2>
+        <h2>From multimodal data to healthcare intelligence.</h2>
       </div>
       <section aria-label="How the lab works" className="cols">
         <article className="col">
           <svg
-            aria-label="A smart shirt with chest electrodes sends signals to a tablet showing live ECG, respiration and skin conductance traces"
+            aria-label="A smart garment and multimodal health data including an ECG, schematic axial brain MRI and structured observations"
             className="art" role="img" viewBox="24 40 448 264">
             <defs>
               <clipPath id="cs">
@@ -146,27 +149,52 @@ export default async function LandingPage() {
             <ellipse className="sh" cx="140" cy="266" rx="64" ry="8"></ellipse>
             <ellipse className="sh" cx="375" cy="292" rx="70" ry="9"></ellipse>
             <g className="static" filter="url(#rough)">
-              <path className="ink wash"
-                d="M114 84C98 89 82 93 70 98L46 138 74 154C80 148 85 143 90 140L92 246Q140 254 188 246L190 140C195 143 200 148 206 154L234 138 210 98C198 93 182 89 166 84C158 100 122 100 114 84Z">
-              </path>
-              <path className="ink"
-                d="M114 84Q140 77 166 84M120 87C128 98 152 98 160 87M70 98C86 112 90 126 90 140M210 98C194 112 190 126 190 140M52 133l25 16M228 133l-25 16M95 238Q140 246 185 238">
-              </path>
-              <path className="ink" d="M106 182q7 12 4 28M176 172q-7 14-4 30" opacity=".45"></path>
-              <circle className="ink paper" cx="118" cy="150" r="9"></circle>
-              <circle className="ink paper" cx="162" cy="150" r="9"></circle>
-              <path className="ink" d="M118 159C118 184 128 198 130 214M162 159C162 184 152 198 150 214"></path>
-              <rect className="ink paper" height="20" rx="5" width="36" x="122" y="214"></rect>
-              <circle className="dot" cx="150" cy="224" r="2.6"></circle>
+              <g transform="translate(22 3) scale(.82)">
+                <path className="ink wash"
+                  d="M114 84C98 89 82 93 70 98L46 138 74 154C80 148 85 143 90 140L92 246Q140 254 188 246L190 140C195 143 200 148 206 154L234 138 210 98C198 93 182 89 166 84C158 100 122 100 114 84Z">
+                </path>
+                <path className="ink"
+                  d="M114 84Q140 77 166 84M120 87C128 98 152 98 160 87M70 98C86 112 90 126 90 140M210 98C194 112 190 126 190 140M52 133l25 16M228 133l-25 16M95 238Q140 246 185 238">
+                </path>
+                <path className="ink" d="M106 182q7 12 4 28M176 172q-7 14-4 30" opacity=".45"></path>
+                <circle className="ink paper" cx="118" cy="150" r="9"></circle>
+                <circle className="ink paper" cx="162" cy="150" r="9"></circle>
+                <path className="ink" d="M118 159C118 184 128 198 130 214M162 159C162 184 152 198 150 214"></path>
+                <rect className="ink paper" height="20" rx="5" width="36" x="122" y="214"></rect>
+                <circle className="dot" cx="150" cy="224" r="2.6"></circle>
+              </g>
               <rect className="ink wash" height="196" rx="12" width="150" x="300" y="84"></rect>
               <rect className="ink paper" height="168" rx="5" width="126" x="312" y="98"></rect>
               <path className="ink" d="M190 128c18-34 52-38 100-10" opacity="0"></path>
             </g>
-            <g className="live">
-              <circle className="dot" cx="162" cy="150" r="5.5"></circle>
-              <circle className="ring" cx="162" cy="150" r="9"></circle>
+            <g className="live" filter="url(#rough)">
+              <circle className="dot" cx="154.84" cy="126" r="5.5"></circle>
+              <circle className="ring" cx="154.84" cy="126" r="9"></circle>
             </g>
             <g className="live" id="live1"></g>
+            <g transform="translate(322 165)">
+              <rect width="66" height="83" rx="3" fill="#303b45" />
+              <g transform="translate(0 1)">
+                <path d="M33 5C17 4 6 16 5 35C3 52 12 72 26 76Q33 79 40 76C55 72 63 53 61 35C60 16 49 4 33 5Z" fill="#aab4bc" />
+                <path d="M33 8C18 7 9 19 8 36C6 52 15 69 27 73Q33 76 39 73C51 69 60 52 58 36C57 19 48 7 33 8Z" fill="#414d57" />
+                <path d="M31 11C25 8 18 13 15 18C10 23 10 30 11 34C7 41 11 48 13 53C14 62 22 69 29 70Q32 68 31 62L30 48Q25 43 29 36L31 29Z" fill="#c7cfd4" />
+                <path d="M35 11C41 8 48 13 51 18C56 23 56 30 55 34C59 41 55 48 53 53C52 62 44 69 37 70Q34 68 35 62L36 48Q41 43 37 36L35 29Z" fill="#c7cfd4" />
+                <g fill="#e2e6e9">
+                  <path d="M28 19C19 17 15 27 17 35C13 44 18 57 26 61L27 48Q21 42 25 33Z" />
+                  <path d="M38 19C47 17 51 27 49 35C53 44 48 57 40 61L39 48Q45 42 41 33Z" />
+                </g>
+                <g fill="none" stroke="#77848e" strokeWidth="1.4" strokeLinecap="round">
+                  <path d="M22 12q-3 7 4 9M15 19q8 2 4 9t-7 4M12 38q8-5 10 2t-7 10M16 56q7-6 9 2t-1 9M29 25q-8 4-4 10M44 12q3 7-4 9M51 19q-8 2-4 9t7 4M54 38q-8-5-10 2t7 10M50 56q-7-6-9 2t1 9M37 25q8 4 4 10" />
+                </g>
+                <path d="M27 32Q23 35 26 40L31 44L33 40L35 44L40 40Q43 35 39 32L35 36L33 34L31 36Z" fill="#4b5964" />
+                <path d="M33 12V29M33 48V69" stroke="#4b5964" strokeWidth="1.2" />
+                <path d="M44 47q5-3 8 2l-2 7q-5 4-8-1Z" fill="#bd1e3c" opacity=".42" />
+              </g>
+            </g>
+            <g stroke="#687580" strokeWidth="1.5" strokeLinecap="round">
+              <path d="M398 174h29M398 184h22M398 202h29M398 212h17M398 230h29M398 240h23" />
+              <path d="M398 202h13" stroke="#BD1E3C" />
+            </g>
             <g className="static" filter="url(#rough)">
               <path className="tl ink" d="M242 116 C256 90 276 90 292 120"></path>
               <path className="tl ink" d="M292 109 L292 120 L282.9 113.9"></path>
@@ -185,14 +213,26 @@ export default async function LandingPage() {
                   values="0;1;1;0"></animate>
               </circle>
             </g>
+            <g className="static" filter="url(#rough)">
+              <rect className="ink wash" x="89" y="225" width="98" height="34" rx="7" />
+              <circle className="ink paper" cx="108" cy="242" r="10" />
+              <circle className="ink paper" cx="168" cy="242" r="10" />
+              <circle fill="#0755a1" cx="108" cy="242" r="4" />
+              <circle className="dot" cx="168" cy="242" r="4" />
+              <path className="ink" d="M138 259v10m-20 0h40" />
+              <path className="tl ink" d="M195 242 C235 242 256 214 292 214 M282 208L292 214 282 220" />
+            </g>
+            <circle className="dot live" r="3">
+              <animateMotion dur="3.4s" path="M195 242 C235 242 256 214 292 214" repeatCount="indefinite" />
+            </circle>
           </svg>
-          <div className="cap rv" style={{"--rd": ".9s"} as CSSProperties}><span>Body</span><svg viewBox="0 0 22 12">
+          <div className="cap rv" style={{"--rd": ".9s"} as CSSProperties}><span>Multimodal sensing</span><svg viewBox="0 0 22 12">
               <path d="M1 6h19M15 1.5 20.5 6 15 10.5"></path>
-            </svg><span>Signal</span></div>
-          <h2 className="rv" style={{"--rd": "1s"} as CSSProperties}><i>01</i><a href="#research">Sense</a></h2>
+            </svg><span>Health data</span></div>
+          <h2 className="rv" style={{"--rd": "1s"} as CSSProperties}><i>01</i><a href="/research">Sense</a></h2>
         </article>
         <article className="col">
-          <svg aria-label="A paper trace with a heartbeat feeding a decision network where a highlighted path pulses"
+          <svg aria-label="Multimodal biomedical observations feeding a crimson and blue neural network inspired by the MInDH logo"
             className="art" role="img" viewBox="24 40 448 264">
             <ellipse className="sh" cx="120" cy="284" rx="76" ry="8"></ellipse>
             <ellipse className="sh" cx="370" cy="296" rx="82" ry="9"></ellipse>
@@ -201,27 +241,62 @@ export default async function LandingPage() {
               </rect>
               <rect className="ink paper" height="188" rx="4" transform="rotate(2 120 164)" width="148" x="46" y="70">
               </rect>
-              <path className="ink"
-                d="M64 96h70M64 112h104M64 128h58M62 200h18l6-12 6 28 6-40 6 24h14l5-8 5 8h18M64 232h92"></path>
+              <path className="ink" d="M64 96h70M64 112h104M64 128h58M64 232h92"></path>
+              <g transform="translate(64 145) scale(.83)">
+                <g transform="translate(0 0)">
+                  <rect width="66" height="83" rx="3" fill="#303b45" />
+                  <g transform="translate(0 1)">
+                    <path d="M33 5C17 4 6 16 5 35C3 52 12 72 26 76Q33 79 40 76C55 72 63 53 61 35C60 16 49 4 33 5Z" fill="#aab4bc" />
+                    <path d="M33 8C18 7 9 19 8 36C6 52 15 69 27 73Q33 76 39 73C51 69 60 52 58 36C57 19 48 7 33 8Z" fill="#414d57" />
+                    <path d="M31 11C25 8 18 13 15 18C10 23 10 30 11 34C7 41 11 48 13 53C14 62 22 69 29 70Q32 68 31 62L30 48Q25 43 29 36L31 29Z" fill="#c7cfd4" />
+                    <path d="M35 11C41 8 48 13 51 18C56 23 56 30 55 34C59 41 55 48 53 53C52 62 44 69 37 70Q34 68 35 62L36 48Q41 43 37 36L35 29Z" fill="#c7cfd4" />
+                    <g fill="#e2e6e9">
+                      <path d="M28 19C19 17 15 27 17 35C13 44 18 57 26 61L27 48Q21 42 25 33Z" />
+                      <path d="M38 19C47 17 51 27 49 35C53 44 48 57 40 61L39 48Q45 42 41 33Z" />
+                    </g>
+                    <g fill="none" stroke="#77848e" strokeWidth="1.4" strokeLinecap="round">
+                      <path d="M22 12q-3 7 4 9M15 19q8 2 4 9t-7 4M12 38q8-5 10 2t-7 10M16 56q7-6 9 2t-1 9M29 25q-8 4-4 10M44 12q3 7-4 9M51 19q-8 2-4 9t7 4M54 38q-8-5-10 2t7 10M50 56q-7-6-9 2t1 9M37 25q8 4 4 10" />
+                    </g>
+                    <path d="M27 32Q23 35 26 40L31 44L33 40L35 44L40 40Q43 35 39 32L35 36L33 34L31 36Z" fill="#4b5964" />
+                    <path d="M33 12V29M33 48V69" stroke="#4b5964" strokeWidth="1.2" />
+                    <path d="M44 47q5-3 8 2l-2 7q-5 4-8-1Z" fill="#bd1e3c" opacity=".42" />
+                  </g>
+                </g>
+              </g>
+              <path className="ink" d="M126 151h42M126 162h32M126 177h8l4-7 4 14 4-20 4 13h18M126 204h42M126 215h28" />
               <rect className="ink paper" height="232" rx="4" width="170" x="286" y="48"></rect>
-              <path className="ink"
-                d="M371 92 331 150M371 92 411 150M331 150 311 208M331 150 351 208M411 150 391 208M411 150 431 208">
-              </path>
-              <circle className="ink wash" cx="331" cy="150" r="10"></circle>
-              <circle className="ink wash" cx="411" cy="150" r="10"></circle>
-              <rect className="ink wash" height="18" rx="3" width="26" x="298" y="208"></rect>
-              <rect className="ink wash" height="18" rx="3" width="26" x="338" y="208"></rect>
-              <rect className="ink wash" height="18" rx="3" width="26" x="378" y="208"></rect>
-              <rect className="ink wash" height="18" rx="3" width="26" x="418" y="208"></rect>
+              <g stroke="#687580" strokeWidth="1.6" fill="none" opacity=".7">
+                <path d="M310 102L350 85" /><path d="M310 102L350 130" />
+                <path d="M310 153L350 130" /><path d="M310 153L350 175" />
+                <path d="M310 204L350 175" /><path d="M310 204L350 220" />
+                <path d="M350 85L392 102" /><path d="M350 130L392 102" />
+                <path d="M350 130L392 153" /><path d="M350 175L392 153" />
+                <path d="M350 175L392 204" /><path d="M350 220L392 204" />
+                <path d="M392 102L432 130" /><path d="M392 153L432 130" />
+                <path d="M392 153L432 175" /><path d="M392 204L432 175" />
+              </g>
+              <path d="M310 102L350 130L392 153L432 130M310 153L350 130M310 204L350 175L392 153" fill="none" stroke="#BD1E3C" strokeWidth="2.3" />
+              <circle cx="310" cy="102" r="8" fill="#fff" stroke="#BD1E3C" strokeWidth="2" />
+              <circle cx="310" cy="153" r="8" fill="#0755a1" stroke="#BD1E3C" strokeWidth="2" />
+              <circle cx="310" cy="204" r="8" fill="#fff" stroke="#BD1E3C" strokeWidth="2" />
+              <circle cx="350" cy="85" r="8" fill="#fff" stroke="#BD1E3C" strokeWidth="2" />
+              <circle cx="350" cy="130" r="8" fill="#BD1E3C" stroke="#BD1E3C" strokeWidth="2" />
+              <circle cx="350" cy="175" r="8" fill="#0755a1" stroke="#BD1E3C" strokeWidth="2" />
+              <circle cx="350" cy="220" r="8" fill="#fff" stroke="#BD1E3C" strokeWidth="2" />
+              <circle cx="392" cy="102" r="8" fill="#0755a1" stroke="#BD1E3C" strokeWidth="2" />
+              <circle cx="392" cy="153" r="8" fill="#BD1E3C" stroke="#BD1E3C" strokeWidth="2" />
+              <circle cx="392" cy="204" r="8" fill="#fff" stroke="#BD1E3C" strokeWidth="2" />
+              <circle cx="432" cy="130" r="8" fill="#BD1E3C" stroke="#BD1E3C" strokeWidth="2" />
+              <circle cx="432" cy="175" r="8" fill="#fff" stroke="#BD1E3C" strokeWidth="2" />
               <path className="ink" d="M308 250h126"></path>
-              <path className="tl" d="M92 176l6-40 6 28" opacity="0"></path>
             </g>
             <g className="live">
-              <path className="lane" d="M371 92 331 150 311 208"></path>
-              <path className="run" d="M371 92 331 150 311 208" pathLength={1}></path>
-              <circle className="dot" cx="371" cy="92" r="11"></circle>
-              <circle className="ring" cx="371" cy="92" r="11"></circle>
-              <rect className="dot" height="18" opacity=".9" rx="3" width="26" x="298" y="208"></rect>
+              <circle r="3.2" fill="#fff" stroke="#BD1E3C" strokeWidth="1.5">
+                <animateMotion path="M310 102L350 130L392 153L432 130" dur="2.8s" repeatCount="indefinite" />
+              </circle>
+              <circle r="3" fill="#0755a1">
+                <animateMotion path="M310 204L350 175L392 153L432 130" dur="2.8s" begin=".7s" repeatCount="indefinite" />
+              </circle>
             </g>
             <g className="static" filter="url(#rough)">
               <path className="tl ink" d="M206 168 C228 130 250 118 278 120"></path>
@@ -241,14 +316,17 @@ export default async function LandingPage() {
                   values="0;1;1;0"></animate>
               </circle>
             </g>
+            <circle className="live" fill="#BD1E3C" r="3">
+              <animateMotion begin="1.4s" dur="2.8s" path="M310 153L350 130L392 153L432 130" repeatCount="indefinite" />
+            </circle>
           </svg>
-          <div className="cap rv" style={{"--rd": ".9s"} as CSSProperties}><span>Signal</span><svg viewBox="0 0 22 12">
+          <div className="cap rv" style={{"--rd": ".9s"} as CSSProperties}><span>Multimodal data</span><svg viewBox="0 0 22 12">
               <path d="M1 6h19M15 1.5 20.5 6 15 10.5"></path>
-            </svg><span>Insight</span></div>
-          <h2 className="rv" style={{"--rd": "1s"} as CSSProperties}><i>02</i><a href="#research">Interpret</a></h2>
+            </svg><span>Explainable insights</span></div>
+          <h2 className="rv" style={{"--rd": "1s"} as CSSProperties}><i>02</i><a href="/research">Interpret</a></h2>
         </article>
         <article className="col">
-          <svg aria-label="A smartwatch sends readings to a monitor whose health gauge needle moves" className="art"
+          <svg aria-label="A wearable device connects to an integrated health assessment display" className="art"
             role="img" viewBox="24 40 448 264">
             <ellipse className="sh" cx="116" cy="278" rx="60" ry="8"></ellipse>
             <ellipse className="sh" cx="372" cy="292" rx="76" ry="9"></ellipse>
@@ -261,21 +339,21 @@ export default async function LandingPage() {
               <path className="ink" d="M92 188h12l5-14 7 32 6-24 4 6h16"></path>
               <rect className="ink wash" height="124" rx="10" width="170" x="290" y="70"></rect>
               <rect className="ink paper" height="100" rx="4" width="146" x="302" y="82"></rect>
-              <path className="ink" d="M328 160a47 47 0 0 1 94 0M333 134l5 4M375 110v7M417 134l-5 4"></path>
+              <g fill="none" stroke="#687580" strokeWidth="1.4" strokeLinecap="round">
+                <path d="M314 103h122" opacity=".35" />
+                <path d="M314 120h15l5-7 5 14 6-23 6 16h12l5-5 5 5h63" />
+                <path d="M314 134h122" opacity=".35" />
+                <rect x="314" y="143" width="48" height="29" rx="3" fill="#e7ebef" />
+                <path d="M320 164l9-9 8 4 9-10 10 5" stroke="#0755a1" />
+                <path d="M374 146h60M374 157h60M374 168h60" opacity=".25" />
+                <path d="M374 146h43M374 157h30M374 168h51" stroke="#BD1E3C" strokeWidth="3" />
+              </g>
+              <text x="314" y="97" fontSize="8" fill="#53616f" fontFamily="Arial,sans-serif">Health assessment</text>
               <path className="ink" d="M375 194v34M335 232h80"></path>
               <rect className="ink wash" height="10" rx="3" width="90" x="330" y="228"></rect>
             </g>
-            <g className="live">
+            <g className="live" filter="url(#rough)">
               <circle className="dot led" cx="140" cy="152" r="3.6"></circle>
-              <g className="needle">
-                <path className="tl" d="M375 160V122"></path>
-              </g>
-              <circle className="dot" cx="375" cy="160" r="5"></circle>
-            </g>
-            <g className="live">
-              <rect className="bar" height="5" rx="2.5" width="34" x="316" y="170"></rect>
-              <rect className="bar" height="0" width="0" x="316" y="170"></rect>
-              <rect className="bar" height="5" rx="2.5" style={{"animationDelay": "-1.1s"}} width="34" x="400" y="170"></rect>
             </g>
             <g className="static" filter="url(#rough)">
               <path className="tl ink" d="M174 170 C204 138 246 98 282 112"></path>
@@ -296,14 +374,14 @@ export default async function LandingPage() {
               </circle>
             </g>
           </svg>
-          <div className="cap rv" style={{"--rd": ".9s"} as CSSProperties}><span>Edge device</span><svg viewBox="0 0 22 12">
+          <div className="cap rv" style={{"--rd": ".9s"} as CSSProperties}><span>Intelligence</span><svg viewBox="0 0 22 12">
               <path d="M1 6h19M15 1.5 20.5 6 15 10.5"></path>
-            </svg><span>Clinic</span></div>
-          <h2 className="rv" style={{"--rd": "1s"} as CSSProperties}><i>03</i><a href="#research">Deliver</a></h2>
+            </svg><span>Health &amp; wellbeing</span></div>
+          <h2 className="rv" style={{"--rd": "1s"} as CSSProperties}><i>03</i><a href="/research">Deliver</a></h2>
         </article>
       </section>
     </main>
-        <ResearchSection />
+        <ResearchSection initialResearch={researchAreas} />
         <section className="sec" id="collaborations">
           <div className="wrap">
       <section className="collab" aria-labelledby="collab-title">

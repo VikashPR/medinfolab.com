@@ -11,48 +11,10 @@ import {
 } from "@mui/material";
 import type { ResearchArea } from "@/lib/content";
 import { ResearchSvg } from "@/components/ResearchSvg";
-import {
-  CORE_RESEARCH_PILLARS,
-  CORE_RESEARCH_TITLES,
-  slugifyResearchTitle,
-} from "@/lib/research";
+import { getResearchTopics } from "@/lib/research";
 
-interface UnifiedResearchItem {
-  slug: string;
-  title: string;
-  body: string;
-  isCore: boolean;
-  imageUrl?: string;
-}
-
-export function ResearchDirectoryView({
-  initialResearch = [],
-}: {
-  initialResearch?: ResearchArea[];
-}) {
-  const visibleFirestore = initialResearch
-    .filter((a) => a.published !== false)
-    .filter((a) => !CORE_RESEARCH_TITLES.has((a.title || "").trim().toLowerCase()))
-    .sort(
-      (a, b) =>
-        (a.order ?? a.orderIndex ?? 999) - (b.order ?? b.orderIndex ?? 999),
-    );
-
-  const allItems: UnifiedResearchItem[] = [
-    ...CORE_RESEARCH_PILLARS.map((pillar) => ({
-      slug: pillar.slug,
-      title: pillar.title,
-      body: pillar.description,
-      isCore: true,
-    })),
-    ...visibleFirestore.map((area) => ({
-      slug: area.slug || slugifyResearchTitle(area.title) || area.id,
-      title: area.title,
-      body: area.description || area.summary || "",
-      isCore: false,
-      imageUrl: area.imageUrl,
-    })),
-  ];
+export function ResearchDirectoryView({ initialResearch }: { initialResearch: ResearchArea[] }) {
+  const allItems = getResearchTopics(initialResearch);
 
   return (
     <Box
@@ -104,6 +66,7 @@ export function ResearchDirectoryView({
               id={item.slug}
               elevation={0}
               sx={{
+                position: "relative",
                 scrollMarginTop: "104px",
                 borderRadius: "20px",
                 border: 1,
@@ -119,9 +82,15 @@ export function ResearchDirectoryView({
                   alignItems: "center",
                 }}
               >
+                {item.illustrationSource && item.illustrationSource !== item.slug && (
+                  <Box
+                    id={item.illustrationSource}
+                    sx={{ position: "absolute", top: 0, scrollMarginTop: "104px" }}
+                  />
+                )}
                 <Box
                   sx={{
-                    backgroundColor: item.isCore ? "#F7F9FA" : "#FFFFFF",
+                    backgroundColor: !item.imageUrl ? "#F7F9FA" : "#FFFFFF",
                     borderRight: { md: "1px solid var(--line)" },
                     borderBottom: { xs: "1px solid var(--line)", md: "none" },
                     p: { xs: 2, md: 3 },
@@ -130,11 +99,11 @@ export function ResearchDirectoryView({
                     justifyContent: "center",
                   }}
                 >
-                  {item.isCore ? (
+                  {!item.imageUrl ? (
                     <Box sx={{ width: "100%" }}>
-                      <ResearchSvg slug={item.slug} />
+                      <ResearchSvg slug={item.svgSlug} />
                     </Box>
-                  ) : item.imageUrl ? (
+                  ) : (
                     <Box
                       component="img"
                       src={item.imageUrl}
@@ -147,7 +116,7 @@ export function ResearchDirectoryView({
                         display: "block",
                       }}
                     />
-                  ) : null}
+                  )}
                 </Box>
 
                 <CardContent
@@ -177,7 +146,7 @@ export function ResearchDirectoryView({
                       maxWidth: "56ch",
                     }}
                   >
-                    {item.body}
+                    {item.description}
                   </Typography>
                 </CardContent>
               </Box>

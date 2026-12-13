@@ -67,16 +67,8 @@ export function LandingMotion({ children }: { children: ReactNode }) {
     };
 
     if (liveTrace) {
+      liveTrace.replaceChildren();
       addTrace(liveTrace, 140, "h8l4-6 4 6h6l3-10 4 26 4-40 4 24h7l4-8 4 8h8", 5, 60, 1.5);
-      addTrace(liveTrace, 192, "q10-15 20 0t20 0", 7, 40, 3.2);
-      addTrace(
-        liveTrace,
-        242,
-        "c10-14 20-14 30 0s20 8 30 0s20-6 30 0",
-        5,
-        90,
-        6,
-      );
     }
 
     if (!prefersReducedMotion && !hasPlayedLandingEntrance) {

@@ -1,61 +1,15 @@
 "use client";
 
-import { useEffect, useMemo, useState, type CSSProperties } from "react";
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import { Box, Container, Stack } from "@mui/material";
 import { SectionHeading } from "@/components/SectionHeading";
 import type { ResearchArea } from "@/lib/content";
 import { ResearchSvg } from "@/components/ResearchSvg";
-import {
-  CORE_RESEARCH_PILLARS,
-  CORE_RESEARCH_TITLES,
-  slugifyResearchTitle,
-} from "@/lib/research";
+import { getResearchTopics } from "@/lib/research";
 
-export interface ResearchSectionItem extends ResearchArea {
-  published?: boolean;
-  orderIndex?: number;
-}
-
-export function ResearchSection({
-  initialResearch = [],
-}: {
-  initialResearch?: ResearchSectionItem[];
-}) {
-  const [items, setItems] = useState<ResearchSectionItem[]>(initialResearch);
-
-  useEffect(() => {
-    if (initialResearch.length > 0) return;
-    let active = true;
-    fetch("/api/research", { cache: "no-store" })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (!active) return;
-        if (data?.success && Array.isArray(data.research)) {
-          setItems(data.research);
-        }
-      })
-      .catch((err) => {
-        console.warn("Could not refresh research areas from /api/research:", err);
-      });
-
-    return () => {
-      active = false;
-    };
-  }, [initialResearch.length]);
-
-  const extraItems = useMemo(() => {
-    return items
-      .filter((item) => item.published !== false)
-      .filter(
-        (item) =>
-          !CORE_RESEARCH_TITLES.has((item.title || "").trim().toLowerCase()),
-      )
-      .sort(
-        (a, b) =>
-          (a.order ?? a.orderIndex ?? 999) - (b.order ?? b.orderIndex ?? 999),
-      );
-  }, [items]);
+export function ResearchSection({ initialResearch }: { initialResearch: ResearchArea[] }) {
+  const topics = getResearchTopics(initialResearch);
 
   return (
     <Box component="section" className="sec" id="research">
@@ -87,53 +41,30 @@ export function ResearchSection({
         </Stack>
 
         <div className="rgrid">
-          {CORE_RESEARCH_PILLARS.map((pillar, idx) => (
+          {topics.map((topic, idx) => (
             <Link
-              key={pillar.slug}
+              key={topic.slug}
               className="rc"
-              href={`/research#${pillar.slug}`}
-              style={{ "--c": String(idx % 3) } as CSSProperties}
+              href={`/research#${topic.slug}`}
+              style={{ "--c": String(idx % 5) } as CSSProperties}
             >
               <div className="rc-fig">
-                <ResearchSvg slug={pillar.slug} />
+                {topic.imageUrl ? (
+                  <img
+                    className="art"
+                    src={topic.imageUrl}
+                    alt=""
+                    loading="lazy"
+                    referrerPolicy="no-referrer"
+                  />
+                ) : (
+                  <ResearchSvg slug={topic.svgSlug} />
+                )}
               </div>
-              <h3>{pillar.title}</h3>
-              <p>{pillar.summary}</p>
+              <h3>{topic.title}</h3>
+              <p>{topic.summary}</p>
             </Link>
           ))}
-          {extraItems.map((area, idx) => {
-            const areaSlug =
-              area.slug || slugifyResearchTitle(area.title) || area.id;
-            return (
-              <Link
-                key={area.id}
-                className="rc"
-                href={`/research#${areaSlug}`}
-                style={{ "--c": String((6 + idx) % 3) } as CSSProperties}
-              >
-                <div className="rc-fig">
-                  {area.imageUrl ? (
-                    <img
-                      className="art"
-                      src={area.imageUrl}
-                      alt={area.title}
-                      loading="lazy"
-                      referrerPolicy="no-referrer"
-                      style={{
-                        aspectRatio: "16 / 10",
-                        objectFit: "contain",
-                        background: "#fff",
-                        borderRadius: "12px",
-                        display: "block",
-                      }}
-                    />
-                  ) : null}
-                </div>
-                <h3>{area.title}</h3>
-                <p>{area.summary || area.description}</p>
-              </Link>
-            );
-          })}
         </div>
       </Container>
     </Box>
