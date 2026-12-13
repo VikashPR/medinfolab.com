@@ -1,7 +1,6 @@
 "use client";
 
 import { Fragment, type ReactNode, useEffect, useMemo, useState } from "react";
-import NextLink from "next/link";
 import {
   Box,
   Container,
@@ -11,7 +10,7 @@ import {
   Tabs,
   Typography,
 } from "@mui/material";
-import { SectionHeading } from "@/components/SectionHeading";
+import { SectionHeader } from "@/components/SectionHeading";
 import type { Publication as ContentPublication } from "@/lib/content";
 import fallbackData from "@/data/publications.json";
 import {
@@ -22,7 +21,7 @@ import {
 } from "@/lib/publications";
 import { HighlightedAuthors, PaperThumbnail } from "@/components/PaperThumbnail";
 
-const PREVIEW_LIMIT = 6;
+const PREVIEW_LIMIT = 4;
 
 type TabKey = "publications" | "patents";
 
@@ -284,14 +283,12 @@ export function PublicationsSection({
 
   return (
     <Box component="section" className="sec" id="publications">
-      <Container
-        maxWidth={false}
-        sx={{
-          maxWidth: "1240px",
-          px: { xs: "20px", sm: "32px", md: "48px" },
-        }}
-      >
-        <SectionHeading>Publications &amp; Patents</SectionHeading>
+      <Container maxWidth={false} disableGutters className="site-container">
+        <SectionHeader
+          title="Publications & Patents"
+          href={activeTab === "patents" ? "/publications?tab=patents" : "/publications"}
+          linkLabel={activeTab === "patents" ? "View all patents" : "View all publications"}
+        />
 
         <Box sx={{ borderBottom: 1, borderColor: "divider", mt: 2.5 }}>
           <Tabs
@@ -352,44 +349,6 @@ export function PublicationsSection({
             emptyMessage="No patents listed yet."
           />
         </TabPanel>
-
-        <Stack
-          direction="row"
-          sx={{
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: 2,
-            flexWrap: "wrap",
-            mt: 2.5,
-          }}
-        >
-          <NextLink
-            href={
-              activeTab === "patents"
-                ? "/publications?tab=patents"
-                : "/publications"
-            }
-            className="more"
-          >
-            {activeTab === "patents"
-              ? "View all patents"
-              : "View all publications"}
-            <svg viewBox="0 0 16 10" aria-hidden="true">
-              <path d="M1 5h13M10 1l4.5 4L10 9" />
-            </svg>
-          </NextLink>
-          <a
-            href="https://scholar.google.com/citations?user=Bja-JAwAAAAJ"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="more"
-          >
-            Google Scholar
-            <svg viewBox="0 0 16 10" aria-hidden="true">
-              <path d="M1 5h13M10 1l4.5 4L10 9" />
-            </svg>
-          </a>
-        </Stack>
       </Container>
     </Box>
   );

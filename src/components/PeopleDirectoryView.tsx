@@ -18,7 +18,6 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-import { PeopleCarousel } from "@/components/PeopleCarousel";
 import type {
   FacultyProfile,
   TeamMember as FirestoreTeamMember,
@@ -307,20 +306,14 @@ export function PeopleDirectoryView({
     <Box
       component="main"
       sx={{
-        py: { xs: 5, md: 8 },
+        py: "var(--section-space)",
         backgroundColor: "background.default",
         flex: 1,
       }}
     >
-      <Container
-        maxWidth={false}
-        sx={{
-          maxWidth: "1240px",
-          px: { xs: "20px", sm: "32px", md: "48px" },
-        }}
-      >
-        <Box sx={{ mb: { xs: 3.5, md: 4.5 } }}>
-          <Link href="/" className="more" style={{ marginBottom: 20 }}>
+      <Container maxWidth={false} disableGutters className="site-container">
+        <Box sx={{ mb: { xs: 3, md: 4 } }}>
+          <Link href="/" className="more back-link">
             <svg
               viewBox="0 0 16 10"
               aria-hidden="true"
@@ -341,15 +334,11 @@ export function PeopleDirectoryView({
               letterSpacing: "-0.03em",
               color: "primary.main",
               textAlign: "left",
-              mt: 2.5,
+              mt: 2,
             }}
           >
             People
           </Typography>
-        </Box>
-
-        <Box sx={{ mb: { xs: 4, md: 6 } }}>
-          <PeopleCarousel />
         </Box>
 
         <Stack

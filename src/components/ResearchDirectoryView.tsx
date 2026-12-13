@@ -20,19 +20,13 @@ export function ResearchDirectoryView({ initialResearch }: { initialResearch: Re
     <Box
       component="main"
       sx={{
-        py: { xs: 5, md: 8 },
+        py: "var(--section-space)",
         backgroundColor: "background.default",
       }}
     >
-      <Container
-        maxWidth={false}
-        sx={{
-          maxWidth: "1240px",
-          px: { xs: "20px", sm: "32px", md: "48px" },
-        }}
-      >
-        <Box sx={{ mb: { xs: 4, md: 6 } }}>
-          <Link href="/#research" className="more" style={{ marginBottom: 20 }}>
+      <Container maxWidth={false} disableGutters className="site-container">
+        <Box sx={{ mb: { xs: 3, md: 4 } }}>
+          <Link href="/#research" className="more back-link">
             <svg
               viewBox="0 0 16 10"
               aria-hidden="true"
@@ -52,7 +46,7 @@ export function ResearchDirectoryView({ initialResearch }: { initialResearch: Re
               lineHeight: 1.05,
               letterSpacing: "-0.03em",
               color: "primary.main",
-              mt: 2.5,
+              mt: 2,
             }}
           >
             Research Areas

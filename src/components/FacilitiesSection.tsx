@@ -91,13 +91,7 @@ export function FacilitiesSection({
 
   return (
     <Box component="section" className="sec" id="facilities">
-      <Container
-        maxWidth={false}
-        sx={{
-          maxWidth: "1240px",
-          px: { xs: "20px", sm: "32px", md: "48px" },
-        }}
-      >
+      <Container maxWidth={false} disableGutters className="site-container">
         <Stack
           direction="row"
           sx={{

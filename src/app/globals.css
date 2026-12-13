@@ -12,6 +12,8 @@
   --radius-logo: 4px;
   --radius-control: 8px;
   --radius-surface: 12px;
+  --section-space: clamp(36px, 4.5vw, 56px);
+  --section-title-size: clamp(1.75rem, 3.2vw, 2.75rem);
   --header-height: 64px;
   --header-anchor-gap: 16px;
   --header-offset: calc(var(--header-height) + var(--header-anchor-gap));
@@ -90,10 +92,12 @@ body {
       border-radius: 4px
     }
 
-    .landing-root .wrap {
-      max-width: 1240px;
+    .landing-root .wrap,
+    .landing-root .site-container {
+      width: 100%;
+      max-width: 1320px;
       margin: 0 auto;
-      padding: 0 clamp(20px, 4vw, 48px)
+      padding-inline: clamp(20px, 3vw, 44px)
     }
 
     .landing-root .top {
@@ -172,7 +176,7 @@ body {
       padding: clamp(52px, 10vh, 112px) 0 clamp(40px, 6vh, 68px)
     }
 
-    .landing-root h1 {
+    .landing-root :where(.stage) h1 {
       font-family: var(--serif);
       font-weight: 400;
       font-size: clamp(2.8rem, 6.6vw, 6rem);
@@ -741,7 +745,7 @@ html.js .landing-root .in .art .static .hatch {
       align-items: end
     }
 
-    .landing-root h1 {
+    .landing-root :where(.stage) h1 {
       font-family: var(--sans);
       font-weight: 600;
       font-size: clamp(2.1rem, min(4.5vw, 7.4vh), 4.3rem);
@@ -752,7 +756,7 @@ html.js .landing-root .in .art .static .hatch {
       text-align: left
     }
 
-    .landing-root h1 .a {
+    .landing-root :where(.stage) h1 .a {
       color: var(--red)
     }
 
@@ -880,7 +884,7 @@ html.js .landing-root .in .art .static .hatch {
         margin-top: 6px
       }
 
-      .landing-root h1 {
+      .landing-root :where(.stage) h1 {
         font-size: clamp(2rem, min(4.2vw, 6.6vh), 4.3rem)
       }
     }
@@ -934,11 +938,6 @@ html.js .landing-root .in .art .static .hatch {
       }
     }
 
-    .landing-root .wrap {
-      max-width: 1320px;
-      padding: 0 clamp(20px, 3vw, 44px)
-    }
-
     .landing-root .nav {
       justify-content: center;
       padding: 14px 0
@@ -969,7 +968,7 @@ html.js .landing-root .in .art .static .hatch {
       text-align: center
     }
 
-    .landing-root h1 {
+    .landing-root :where(.stage) h1 {
       margin: 0 auto;
       max-width: 15em;
       text-align: center;
@@ -1056,7 +1055,7 @@ html.js .landing-root .in .art .static .hatch {
         padding: 10px 0
       }
 
-      .landing-root h1 {
+      .landing-root :where(.stage) h1 {
         font-size: clamp(2.1rem, min(4.6vw, 7vh), 4.4rem)
       }
     }
@@ -1070,15 +1069,14 @@ html.js .landing-root .in .art .static .hatch {
     }
 
     .landing-root .sec {
-      padding: clamp(64px, 11vh, 128px) 0;
-      border-top: 1px solid var(--line)
+      padding: var(--section-space) 0
     }
 
     .landing-root .big2 {
-      font-size: clamp(2rem, 3.6vw, 3.2rem);
+      font-size: var(--section-title-size);
       font-weight: 600;
       letter-spacing: -.035em;
-      line-height: 1.05
+      line-height: 1.12
     }
 
     .landing-root .lead2 {
@@ -1447,21 +1445,11 @@ html.js .landing-root .in .art .static .hatch {
     }
 
     .landing-root .news-carousel-arrow-prev {
-      left: -18px;
+      left: 8px;
     }
 
     .landing-root .news-carousel-arrow-next {
-      right: -18px;
-    }
-
-    @media (max-width: 1300px) {
-      .landing-root .news-carousel-arrow-prev {
-        left: 8px;
-      }
-
-      .landing-root .news-carousel-arrow-next {
-        right: 8px;
-      }
+      right: 8px;
     }
 
     .landing-root .news-carousel-track::-webkit-scrollbar {
@@ -1532,7 +1520,7 @@ html.js .landing-root .in .art .static .hatch {
     .landing-root .join {
       background: var(--red);
       color: #fff;
-      padding: clamp(64px, 11vh, 120px) 0
+      padding: var(--section-space) 0
     }
 
     .landing-root .join h2 {
@@ -2859,10 +2847,6 @@ html.js .landing-root .in .art .live {
       }
     }
 
-.landing-root #about {
-      padding: clamp(40px, 6vh, 72px) 0
-    }
-
     .landing-root .faculty-intro {
       display: grid;
       grid-template-columns: 1fr 1.7fr;
@@ -2955,8 +2939,6 @@ html.js .landing-root .in .art .live {
     }
 
     .landing-root .faculty-editorial-heading {
-      font-size: clamp(28px, 3.2vw, 44px);
-      line-height: 1.12;
       margin: 0 0 10px
     }
 
@@ -3086,7 +3068,7 @@ html.js .landing-root .in .art .live {
       color: #fff;
       border: 0;
       border-radius: 0;
-      padding: clamp(64px, 11vh, 120px) 0
+      padding: var(--section-space) 0
     }
 
     .landing-root #join.join h2 {
@@ -3299,7 +3281,6 @@ html.js .landing-root .in .art .live {
     }
 
     .landing-root #about .faculty-column>div {
-      border-top: 1px solid var(--line);
       padding: 18px 0 0;
       min-width: 0
     }
@@ -3546,13 +3527,11 @@ html.js .landing-root .in .art .live {
       }
     }
 
-.landing-root #research.sec {
-      padding-block: clamp(36px, 5vw, 60px)
-    }
-
-    .landing-root #research .research-title {
-      color: var(--red);
-      margin: 0
+    .landing-root .more.back-link,
+    .landing-root .section-header .more,
+    .landing-root #news .more {
+      margin-top: 0;
+      align-self: center
     }
 
 /* Responsive layout: desktop styling retained above 1000px. */
@@ -3693,11 +3672,6 @@ html.js .landing-root .in .art .live {
     }
 
     @media(max-width:760px) {
-      .landing-root .wrap {
-        padding-left: 20px;
-        padding-right: 20px
-      }
-
       .landing-root .top .nav {
         padding-left: 20px;
         padding-right: 20px
@@ -3740,15 +3714,6 @@ html.js .landing-root .in .art .live {
         gap: 24px
       }
 
-      .landing-root .faculty-editorial-heading {
-        font-size: clamp(1.65rem, 6vw, 2.25rem)
-      }
-
-      .landing-root .sec,
-.landing-root #about {
-        padding-block: 44px
-      }
-
       .landing-root .lead .lede {
         margin-top: 18px
       }
@@ -3784,10 +3749,6 @@ html.js .landing-root .in .art .live {
         overflow-wrap: anywhere
       }
 
-      .landing-root #join.join {
-        padding-block: 48px
-      }
-
       .landing-root .join h2 {
         font-size: 2.5rem
       }
@@ -3803,8 +3764,7 @@ html.js .landing-root .in .art .live {
 
     @media(max-width:560px) {
 
-      .landing-root .wrap,
-.landing-root .top .nav {
+      .landing-root .top .nav {
         padding-left: 16px;
         padding-right: 16px
       }
@@ -3932,10 +3892,6 @@ html.js .landing-root .in .art .live {
     }
 
 .landing-root .top .nav.wrap {
-      width: 100%;
-      max-width: 1320px;
-      margin-inline: auto;
-      padding-inline: clamp(20px, 3vw, 44px);
       flex-wrap: nowrap;
       gap: 24px;
       box-sizing: border-box
@@ -4367,7 +4323,6 @@ html.js .landing-root .in .art .live {
     }
 
 .landing-root .people-carousel {
-      margin-top: 24px;
       width: 100%;
       min-width: 0
     }
@@ -4499,17 +4454,16 @@ html.js .landing-root .in .art .live {
       }
     }
 
-.landing-root .collab {
-      margin: 44px 0 56px;
+    .landing-root #collaborations {
+      padding-block: min(var(--section-space), 48px)
+    }
+
+    .landing-root .collab {
       min-width: 0
     }
 
     .landing-root .collab-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      margin-bottom: 16px
+      margin-bottom: 24px
     }
 
     .landing-root .collab-head h2 {
@@ -4642,14 +4596,6 @@ html.js .landing-root .in .art .live {
       }
     }
 
-.landing-root .collab {
-      margin: 36px 0 48px
-    }
-
-    .landing-root .collab-head {
-      margin-bottom: 20px
-    }
-
     .landing-root .collab-window {
       overflow: hidden;
       mask-image: linear-gradient(to right, transparent, #000 4%, #000 96%, transparent)
@@ -4666,7 +4612,7 @@ html.js .landing-root .in .art .live {
 
     .landing-root .collab-org {
       width: 156px;
-      height: 94px;
+      height: 80px;
       flex: none
     }
 

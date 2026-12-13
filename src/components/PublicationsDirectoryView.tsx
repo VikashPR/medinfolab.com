@@ -131,19 +131,13 @@ export function PublicationsDirectoryView({
     <Box
       component="main"
       sx={{
-        py: { xs: 5, md: 8 },
+        py: "var(--section-space)",
         backgroundColor: "var(--bg)",
       }}
     >
-      <Container
-        maxWidth={false}
-        sx={{
-          maxWidth: "1240px",
-          px: { xs: "20px", sm: "32px", md: "48px" },
-        }}
-      >
-        <Box sx={{ mb: 4 }}>
-          <Link href="/#publications" className="more" style={{ marginBottom: 20 }}>
+      <Container maxWidth={false} disableGutters className="site-container">
+        <Box sx={{ mb: { xs: 3, md: 4 } }}>
+          <Link href="/#publications" className="more back-link">
             <svg
               viewBox="0 0 16 10"
               aria-hidden="true"
@@ -158,7 +152,7 @@ export function PublicationsDirectoryView({
             direction={{ xs: "column", md: "row" }}
             spacing={2}
             sx={{
-              mt: 2.5,
+              mt: 2,
               justifyContent: "space-between",
               alignItems: { xs: "flex-start", md: "flex-end" },
             }}

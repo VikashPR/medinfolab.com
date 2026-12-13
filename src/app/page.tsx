@@ -4,6 +4,7 @@ import { HeaderNav } from "@/components/HeaderNav";
 import { LabFooter } from "@/components/LabFooter";
 import { SectionHeading } from "@/components/SectionHeading";
 import { FacultySection } from "@/components/FacultySection";
+import { PeopleCarousel } from "@/components/PeopleCarousel";
 import { ResearchSection } from "@/components/ResearchSection";
 import { PublicationsSection } from "@/components/PublicationsSection";
 import { NewsSection } from "@/components/NewsSection";
@@ -484,6 +485,9 @@ export default async function LandingPage() {
           </div>
         </section>
         <FacultySection initialFaculty={facultyProfile} />
+        <div className="wrap">
+          <PeopleCarousel />
+        </div>
         <PublicationsSection initialPublications={publications} />
         <NewsSection initialNews={newsItems} />
         <ContactSection />

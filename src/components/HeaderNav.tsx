@@ -3,12 +3,12 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { directoryLinks } from "@/lib/navigation";
 import {
   AppBar,
   Box,
   Button,
   Container,
-  Divider,
   Drawer,
   IconButton,
   List,
@@ -19,20 +19,17 @@ import {
   Toolbar,
   Typography,
   useMediaQuery,
+  useScrollTrigger,
   useTheme,
 } from "@mui/material";
 
 const NAV_ITEMS = [
   { label: "Home", href: "/", section: "intro" },
-  { label: "Research", href: "/research" },
-  { label: "Facilities", href: "/facilities" },
-  { label: "Publications", href: "/publications", section: "publications" },
-  { label: "People", href: "/people" },
-  { label: "News", href: "/", section: "news" },
-  { label: "Contact", href: "/", section: "contact" },
+  ...directoryLinks,
+  { label: "Contact", href: "/", section: "join" },
 ] as const;
 
-const HOME_SECTIONS = ["intro", "publications", "news", "contact"] as const;
+const HOME_SECTIONS = ["intro", "publications", "news", "join"] as const;
 type HomeSection = (typeof HOME_SECTIONS)[number];
 
 const focusStyles = {
@@ -50,6 +47,7 @@ export function HeaderNav() {
   const theme = useTheme();
   const isDesktop = useMediaQuery(theme.breakpoints.up("md"));
   const reduceMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
+  const scrolled = useScrollTrigger({ disableHysteresis: true, threshold: 0 });
   const headerRef = useRef<HTMLElement>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [homeSection, setHomeSection] = useState<HomeSection>("intro");
@@ -83,7 +81,7 @@ export function HeaderNav() {
         window.scrollY > 0 &&
         window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
 
-      setHomeSection(atBottom ? "contact" : (visibleSection?.id ?? "intro"));
+      setHomeSection(atBottom ? "join" : (visibleSection?.id ?? "intro"));
     };
 
     const schedule = () => {
@@ -108,7 +106,7 @@ export function HeaderNav() {
 
   const links = NAV_ITEMS.map((item) => {
     const section = "section" in item ? item.section : undefined;
-    const isContact = section === "contact";
+    const isContact = section === "join";
     const href = section && (section !== "intro" || isHome)
       ? `/#${section}`
       : item.href;
@@ -132,15 +130,12 @@ export function HeaderNav() {
         elevation={0}
         sx={{
           bgcolor: "background.paper",
-          borderBottom: 1,
-          borderColor: "divider",
+          borderBottom: "1px solid",
+          borderBottomColor: scrolled ? "#E5E7EB" : "transparent",
+          transition: reduceMotion ? "none" : "border-bottom-color 180ms ease",
         }}
       >
-        <Container
-          maxWidth={false}
-          disableGutters
-          sx={{ maxWidth: 1240, px: "clamp(20px, 4vw, 48px)" }}
-        >
+        <Container maxWidth={false} disableGutters className="site-container">
           <Toolbar
             disableGutters
             sx={{
@@ -174,8 +169,6 @@ export function HeaderNav() {
                   }}
                 />
               </Box>
-
-              <Divider orientation="vertical" flexItem sx={{ height: 28, alignSelf: "center" }} />
 
               <Box
                 component="a"
@@ -306,7 +299,6 @@ export function HeaderNav() {
             </SvgIcon>
           </IconButton>
         </Stack>
-        <Divider />
 
         <Box component="nav" aria-label="Primary navigation">
           <List sx={{ px: 1.5, py: 1.5 }}>

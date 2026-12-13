@@ -1,6 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
 import {
   Avatar,
   Box,
@@ -52,6 +59,8 @@ export function NewsSection({
 }) {
   const [items, setItems] = useState<NewsSectionItem[]>(initialNews);
   const [isLoading, setIsLoading] = useState<boolean>(initialNews.length === 0);
+  const [interacting, setInteracting] = useState(false);
+  const [manualTick, setManualTick] = useState(0);
   const trackRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -93,7 +102,10 @@ export function NewsSection({
       });
   }, [items]);
 
-  const scrollTrack = (direction: -1 | 1) => {
+  const scrollTrack = useCallback((direction: -1 | 1, isManual = false) => {
+    if (isManual) {
+      setManualTick((prev) => prev + 1);
+    }
     const track = trackRef.current;
     if (!track) return;
     const maxScroll = track.scrollWidth - track.clientWidth;
@@ -124,17 +136,39 @@ export function NewsSection({
         behavior: "smooth",
       });
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    if (allItems.length <= 1) return;
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    const shouldRun = () =>
+      !interacting && !motion.matches && !document.hidden;
+
+    let timer: ReturnType<typeof setInterval> | undefined;
+    const restart = () => {
+      if (timer) clearInterval(timer);
+      if (shouldRun()) {
+        timer = setInterval(() => {
+          scrollTrack(1);
+        }, 5000);
+      }
+    };
+
+    restart();
+    document.addEventListener("visibilitychange", restart);
+    motion.addEventListener("change", restart);
+
+    return () => {
+      if (timer) clearInterval(timer);
+      document.removeEventListener("visibilitychange", restart);
+      motion.removeEventListener("change", restart);
+    };
+  }, [allItems.length, interacting, manualTick, scrollTrack]);
 
   return (
     <Box component="section" className="sec obs" id="news">
-      <Container
-        maxWidth={false}
-        sx={{
-          maxWidth: "1240px",
-          px: { xs: "20px", sm: "32px", md: "48px" },
-        }}
-      >
+      <Container maxWidth={false} disableGutters className="site-container">
         <Stack
           direction="row"
           sx={{
@@ -167,11 +201,19 @@ export function NewsSection({
             No news updates published yet.
           </Typography>
         ) : (
-          <Box className="news-carousel-wrap">
+          <Box
+            className="news-carousel-wrap"
+            onMouseEnter={() => setInteracting(true)}
+            onMouseLeave={() => setInteracting(false)}
+            onFocus={() => setInteracting(true)}
+            onBlur={() => setInteracting(false)}
+            onTouchStart={() => setInteracting(true)}
+            onTouchEnd={() => setInteracting(false)}
+          >
             {allItems.length > 1 && (
               <IconButton
                 aria-label="Previous posts"
-                onClick={() => scrollTrack(-1)}
+                onClick={() => scrollTrack(-1, true)}
                 className="team-arrow news-carousel-arrow news-carousel-arrow-prev"
                 sx={{
                   position: "absolute",
@@ -205,10 +247,10 @@ export function NewsSection({
               onKeyDown={(e) => {
                 if (e.key === "ArrowLeft") {
                   e.preventDefault();
-                  scrollTrack(-1);
+                  scrollTrack(-1, true);
                 } else if (e.key === "ArrowRight") {
                   e.preventDefault();
-                  scrollTrack(1);
+                  scrollTrack(1, true);
                 }
               }}
             >
@@ -350,7 +392,7 @@ export function NewsSection({
             {allItems.length > 1 && (
               <IconButton
                 aria-label="Next posts"
-                onClick={() => scrollTrack(1)}
+                onClick={() => scrollTrack(1, true)}
                 className="team-arrow news-carousel-arrow news-carousel-arrow-next"
                 sx={{
                   position: "absolute",
