@@ -12,6 +12,7 @@ import {
 } from "@mui/material";
 import { SectionHeader } from "@/components/SectionHeading";
 import type { publicationPreview } from "@/lib/publications";
+import { PublicationLinkLabel } from "@/components/PublicationLinkLabel";
 import { HighlightedAuthors, PaperThumbnail } from "@/components/PaperThumbnail";
 
 type Preview = ReturnType<typeof publicationPreview>;
@@ -192,7 +193,7 @@ function PublicationList({
                         underline="hover"
                         color="inherit"
                       >
-                        {link.label}
+                        <PublicationLinkLabel label={link.label} />
                       </MuiLink>
                     </Fragment>
                   ))}

@@ -18,6 +18,7 @@ import {
   Typography,
 } from "@mui/material";
 import type { NormalizedPublication } from "@/lib/publications";
+import { PublicationLinkLabel } from "@/components/PublicationLinkLabel";
 import { HighlightedAuthors, PaperThumbnail } from "@/components/PaperThumbnail";
 
 const pageSize = 12;
@@ -371,7 +372,7 @@ export function PublicationsDirectoryView({
                               target="_blank"
                               rel="noopener noreferrer"
                             >
-                              {act.label}
+                              <PublicationLinkLabel label={act.label} />
                             </a>
                           ) : (
                             <button
