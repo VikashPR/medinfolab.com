@@ -9,10 +9,43 @@ import {
   Stack,
   Typography,
 } from "@mui/material";
+import type { Publication } from "@/lib/content";
 import { ResearchSvg } from "@/components/ResearchSvg";
 import { researchTopics } from "@/lib/research";
 
-export function ResearchDirectoryView() {
+type FeaturedPaper = Pick<Publication, "id" | "title" | "authors" | "url" | "year">;
+
+function RelatedWork({ paper }: { paper?: FeaturedPaper }) {
+  if (!paper) return null;
+  return (
+    <Box sx={{ mt: 2.5 }}>
+      <Typography variant="caption" sx={{ color: "text.secondary", fontWeight: 600 }}>
+        Selected publication · {paper.year}
+      </Typography>
+      <Typography
+        component="a"
+        href={paper.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        variant="body2"
+        sx={{
+          display: "block",
+          mt: 0.5,
+          fontWeight: 600,
+          "&&": { color: "primary.dark" },
+          "&:hover": { textDecoration: "underline" },
+        }}
+      >
+        {paper.title}{"\u00a0"}<span aria-hidden="true">↗</span>
+      </Typography>
+      <Typography variant="body2" sx={{ color: "text.secondary", mt: 0.5 }}>
+        {Array.isArray(paper.authors) ? paper.authors.join(", ") : paper.authors}
+      </Typography>
+    </Box>
+  );
+}
+
+export function ResearchDirectoryView({ featured }: { featured: FeaturedPaper[] }) {
   return (
     <Box
       component="main"
@@ -59,7 +92,7 @@ export function ResearchDirectoryView() {
               sx={{
                 position: "relative",
                 scrollMarginTop: "104px",
-                borderRadius: "20px",
+                borderRadius: "var(--radius-surface)",
                 border: 1,
                 borderColor: "divider",
                 backgroundColor: "background.paper",
@@ -124,6 +157,7 @@ export function ResearchDirectoryView() {
                   >
                     {item.description}
                   </Typography>
+                  <RelatedWork paper={featured.find((paper) => paper.id === item.publicationId)} />
                 </CardContent>
               </Box>
             </Card>

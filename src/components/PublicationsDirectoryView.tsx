@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useEffect, useMemo, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   Box,
@@ -9,6 +9,7 @@ import {
   FormControl,
   InputLabel,
   MenuItem,
+  Pagination,
   Select,
   Stack,
   Tab,
@@ -16,70 +17,29 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-import type { Publication as ContentPublication } from "@/lib/content";
-import fallbackData from "@/data/publications.json";
-import {
-  mergeWithPatents,
-  normalizeContentPublication,
-  normalizeFallbackJsonPublication,
-  type NormalizedPublication,
-} from "@/lib/publications";
+import type { NormalizedPublication } from "@/lib/publications";
 import { HighlightedAuthors, PaperThumbnail } from "@/components/PaperThumbnail";
+
+const pageSize = 12;
 
 type TabValue = "all" | "publications" | "patents";
 
 export function PublicationsDirectoryView({
-  initialPublications = [],
+  items,
   initialTab = "all",
 }: {
-  initialPublications?: ContentPublication[];
+  items: NormalizedPublication[];
   initialTab?: TabValue;
 }) {
-  const [items, setItems] = useState<NormalizedPublication[]>(() =>
-    mergeWithPatents(
-      initialPublications.length > 0
-        ? initialPublications.map(normalizeContentPublication)
-        : (fallbackData as Array<{
-          id: string;
-          year: number;
-          type: string;
-          citation: string;
-          doi?: string;
-        }>).map(normalizeFallbackJsonPublication),
-    ),
-  );
+  const [page, setPage] = useState(1);
   const [tab, setTab] = useState<TabValue>(initialTab);
   const [search, setSearch] = useState("");
   const [typeFilter, setTypeFilter] = useState("all");
   const [yearFilter, setYearFilter] = useState("all");
   const [sortOrder, setSortOrder] = useState<"newest" | "oldest">("newest");
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [copyError, setCopyError] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
-
-  useEffect(() => {
-    let active = true;
-    fetch("/api/publications", { cache: "no-store" })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (!active) return;
-        if (
-          data?.success &&
-          Array.isArray(data.publications) &&
-          data.publications.length > 0
-        ) {
-          setItems(
-            mergeWithPatents(data.publications.map(normalizeContentPublication)),
-          );
-        }
-      })
-      .catch((err) => {
-        console.warn("Could not refresh publications from /api/publications:", err);
-      });
-
-    return () => {
-      active = false;
-    };
-  }, []);
 
   const pubCount = useMemo(() => items.filter((i) => !i.isPatent).length, [items]);
   const patentCount = useMemo(() => items.filter((i) => i.isPatent).length, [items]);
@@ -90,8 +50,10 @@ export function PublicationsDirectoryView({
   );
 
   const types = useMemo(
-    () => [...new Set(items.map((x) => x.type))].sort(),
-    [items],
+    () => [...new Set(items
+      .filter((item) => tab === "all" || item.isPatent === (tab === "patents"))
+      .map((item) => item.type))].sort(),
+    [items, tab],
   );
 
   const filtered = useMemo(() => {
@@ -112,18 +74,23 @@ export function PublicationsDirectoryView({
       );
   }, [items, tab, typeFilter, yearFilter, search, sortOrder]);
 
+  const pageCount = Math.ceil(filtered.length / pageSize);
+  const activePage = Math.min(page, pageCount || 1);
+  const start = (activePage - 1) * pageSize;
+
   const handleCopyCitation = async (item: NormalizedPublication) => {
     const text =
       item.bibtex ||
       `${item.authors}. ${item.title}. ${item.venue}${item.year ? ` (${item.year})` : ""}.`;
     try {
+      setCopyError(null);
       await navigator.clipboard.writeText(text);
       setCopiedId(item.id);
       window.setTimeout(() => {
         setCopiedId((prev) => (prev === item.id ? null : prev));
       }, 2000);
     } catch {
-      // Clipboard unavailable
+      setCopyError(item.id);
     }
   };
 
@@ -148,60 +115,42 @@ export function PublicationsDirectoryView({
             Back
           </Link>
 
-          <Stack
-            direction={{ xs: "column", md: "row" }}
-            spacing={2}
-            sx={{
-              mt: 2,
-              justifyContent: "space-between",
-              alignItems: { xs: "flex-start", md: "flex-end" },
-            }}
-          >
-            <Box>
-              <Typography
-                component="h1"
-                sx={{
-                  fontFamily: "var(--sans)",
-                  fontWeight: 500,
-                  fontSize: "clamp(2.2rem, 4.6vw, 3.5rem)",
-                  lineHeight: 1.05,
-                  letterSpacing: "-0.03em",
-                  color: "#BD1E3C",
-                }}
-              >
-                Publications &amp; Patents
-              </Typography>
-              <Typography
-                sx={{
-                  fontFamily: "var(--sans)",
-                  mt: 1.5,
-                  fontSize: "0.98rem",
-                  color: "var(--soft)",
-                }}
-              >
-                {pubCount} Publications · {patentCount}{" "}
-                {patentCount === 1 ? "Patent" : "Patents"}
-              </Typography>
-            </Box>
-
-            <a
-              href="https://scholar.google.com/citations?user=Bja-JAwAAAAJ"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="more"
+          <Box sx={{ mt: 2 }}>
+            <Typography
+              component="h1"
+              sx={{
+                fontFamily: "var(--sans)",
+                fontWeight: 500,
+                fontSize: "clamp(2.2rem, 4.6vw, 3.5rem)",
+                lineHeight: 1.05,
+                letterSpacing: "-0.03em",
+                color: "#BD1E3C",
+              }}
             >
-              Google Scholar
-              <svg viewBox="0 0 16 10" aria-hidden="true">
-                <path d="M1 5h13M10 1l4.5 4L10 9" />
-              </svg>
-            </a>
-          </Stack>
+              Publications &amp; Patents
+            </Typography>
+            <Typography
+              sx={{
+                fontFamily: "var(--sans)",
+                mt: 1.5,
+                fontSize: "0.98rem",
+                color: "var(--soft)",
+              }}
+            >
+              {pubCount} Publications · {patentCount}{" "}
+              {patentCount === 1 ? "Patent" : "Patents"}
+            </Typography>
+          </Box>
         </Box>
 
         <Box sx={{ borderBottom: "1px solid var(--line)", mb: 3.5 }}>
           <Tabs
             value={tab}
-            onChange={(_, val: TabValue) => setTab(val)}
+            onChange={(_, val: TabValue) => {
+              setTab(val);
+              setTypeFilter("all");
+              setPage(1);
+            }}
             aria-label="Filter by Publications or Patents"
             sx={{
               minHeight: 44,
@@ -217,7 +166,9 @@ export function PublicationsDirectoryView({
                 color: "var(--soft)",
                 minHeight: 44,
                 px: 0,
-                mr: 3.5,
+                minWidth: 0,
+                mr: { xs: 2, sm: 3.5 },
+                "&:last-child": { mr: 0 },
                 "&.Mui-selected": {
                   color: "#BD1E3C",
                   fontWeight: 600,
@@ -225,9 +176,9 @@ export function PublicationsDirectoryView({
               },
             }}
           >
-            <Tab label={`All (${items.length})`} value="all" />
-            <Tab label={`Publications (${pubCount})`} value="publications" />
-            <Tab label={`Patents (${patentCount})`} value="patents" />
+            <Tab label={<span>All<Box component="span" sx={{ display: { xs: "none", sm: "inline" } }}> ({items.length})</Box></span>} value="all" />
+            <Tab label={<span>Publications<Box component="span" sx={{ display: { xs: "none", sm: "inline" } }}> ({pubCount})</Box></span>} value="publications" />
+            <Tab label={<span>Patents<Box component="span" sx={{ display: { xs: "none", sm: "inline" } }}> ({patentCount})</Box></span>} value="patents" />
           </Tabs>
         </Box>
 
@@ -247,11 +198,11 @@ export function PublicationsDirectoryView({
             label="Search title, author, or venue"
             variant="outlined"
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => { setSearch(e.target.value); setPage(1); }}
             sx={{
               backgroundColor: "#FFFFFF",
               "& .MuiOutlinedInput-root": {
-                borderRadius: "8px",
+                borderRadius: "var(--radius-control)",
                 fontFamily: "var(--sans)",
               },
             }}
@@ -260,11 +211,12 @@ export function PublicationsDirectoryView({
           <FormControl size="small" sx={{ backgroundColor: "#FFFFFF" }}>
             <InputLabel id="pub-type-label">Type</InputLabel>
             <Select
+              disabled={tab === "patents"}
               labelId="pub-type-label"
               label="Type"
               value={typeFilter}
-              onChange={(e) => setTypeFilter(e.target.value)}
-              sx={{ borderRadius: "8px", fontFamily: "var(--sans)" }}
+              onChange={(e) => { setTypeFilter(e.target.value); setPage(1); }}
+              sx={{ borderRadius: "var(--radius-control)", fontFamily: "var(--sans)" }}
             >
               <MenuItem value="all">All types</MenuItem>
               {types.map((t) => (
@@ -281,8 +233,8 @@ export function PublicationsDirectoryView({
               labelId="pub-year-label"
               label="Year"
               value={yearFilter}
-              onChange={(e) => setYearFilter(e.target.value)}
-              sx={{ borderRadius: "8px", fontFamily: "var(--sans)" }}
+              onChange={(e) => { setYearFilter(e.target.value); setPage(1); }}
+              sx={{ borderRadius: "var(--radius-control)", fontFamily: "var(--sans)" }}
             >
               <MenuItem value="all">All years</MenuItem>
               {years.map((y) => (
@@ -299,8 +251,8 @@ export function PublicationsDirectoryView({
               labelId="pub-sort-label"
               label="Sort"
               value={sortOrder}
-              onChange={(e) => setSortOrder(e.target.value as "newest" | "oldest")}
-              sx={{ borderRadius: "8px", fontFamily: "var(--sans)" }}
+              onChange={(e) => { setSortOrder(e.target.value as "newest" | "oldest"); setPage(1); }}
+              sx={{ borderRadius: "var(--radius-control)", fontFamily: "var(--sans)" }}
             >
               <MenuItem value="newest">Newest first</MenuItem>
               <MenuItem value="oldest">Oldest first</MenuItem>
@@ -309,7 +261,11 @@ export function PublicationsDirectoryView({
         </Box>
 
         <Typography
+          id="publication-results"
+          tabIndex={-1}
+          aria-live="polite"
           sx={{
+            scrollMarginTop: "var(--header-offset)",
             fontFamily: "var(--sans)",
             fontSize: "0.88rem",
             color: "var(--soft)",
@@ -317,7 +273,7 @@ export function PublicationsDirectoryView({
             borderBottom: "1px solid var(--line)",
           }}
         >
-          Showing {filtered.length} of {items.length} entries
+          {filtered.length ? `Showing ${start + 1}–${Math.min(start + pageSize, filtered.length)} of ${filtered.length} entries` : "0 entries"}
         </Typography>
 
         {filtered.length === 0 ? (
@@ -328,7 +284,7 @@ export function PublicationsDirectoryView({
           </Box>
         ) : (
           <Box>
-            {filtered.map((item) => {
+            {filtered.slice(start, start + pageSize).map((item) => {
               const href = item.doi ? `https://doi.org/${item.doi}` : item.url;
               const isExpanded = expandedId === item.id;
               const venueLine = [
@@ -347,21 +303,21 @@ export function PublicationsDirectoryView({
               }> = [];
 
               if (item.pdfUrl) {
-                links.push({ key: "pdf", label: "pdf", href: item.pdfUrl });
+                links.push({ key: "pdf", label: "PDF", href: item.pdfUrl });
               }
               if (item.doi) {
                 links.push({
                   key: "doi",
-                  label: "doi",
+                  label: "DOI",
                   href: `https://doi.org/${item.doi}`,
                 });
               } else if (item.url) {
-                links.push({ key: "paper", label: "paper", href: item.url });
+                links.push({ key: "paper", label: "Paper", href: item.url });
               }
               if (item.abstract) {
                 links.push({
                   key: "abstract",
-                  label: isExpanded ? "hide abstract" : "abstract",
+                  label: isExpanded ? "Hide abstract" : "Abstract",
                   onClick: () => setExpandedId(isExpanded ? null : item.id),
                 });
               }
@@ -369,10 +325,10 @@ export function PublicationsDirectoryView({
                 key: "bibtex",
                 label:
                   copiedId === item.id
-                    ? "copied"
+                    ? "Copied"
                     : item.bibtex
-                      ? "bibtex"
-                      : "cite",
+                      ? "BibTeX"
+                      : "Copy citation",
                 onClick: () => handleCopyCitation(item),
               });
 
@@ -430,6 +386,17 @@ export function PublicationsDirectoryView({
                       ))}
                     </div>
 
+                    {copyError === item.id && (
+                      <TextField
+                        label="Select and copy this citation"
+                        fullWidth
+                        multiline
+                        value={item.bibtex || `${item.authors}. ${item.title}. ${item.venue} (${item.year}).`}
+                        slotProps={{ input: { readOnly: true } }}
+                        sx={{ mt: 2 }}
+                        onFocus={(event) => event.target.select()}
+                      />
+                    )}
                     {item.abstract && (
                       <Collapse in={isExpanded}>
                         <Typography
@@ -451,6 +418,21 @@ export function PublicationsDirectoryView({
                 </article>
               );
             })}
+            {pageCount > 1 && (
+              <Pagination
+                aria-label="Publication pages"
+                count={pageCount}
+                page={activePage}
+                siblingCount={0}
+                color="primary"
+                shape="rounded"
+                sx={{ mt: 3, "& ul": { justifyContent: "center" } }}
+                onChange={(_, nextPage) => {
+                  setPage(nextPage);
+                  document.getElementById("publication-results")?.focus();
+                }}
+              />
+            )}
           </Box>
         )}
       </Container>

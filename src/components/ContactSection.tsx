@@ -1,5 +1,6 @@
 "use client";
 
+import { enquirySubject, labInbox, limits, parseEnquiry } from "@/lib/contact";
 import { useState, type CSSProperties, type FormEvent } from "react";
 import {
   Alert,
@@ -14,7 +15,7 @@ import {
 const fieldSx = {
   "& .MuiOutlinedInput-root": {
     backgroundColor: "#FFFFFF",
-    borderRadius: "6px",
+    borderRadius: "var(--radius-control)",
     color: "#14222F",
     "& fieldset": {
       borderColor: "transparent",
@@ -45,16 +46,57 @@ const labelSx = {
   mb: 0.75,
 };
 
-export function ContactSection() {
+export function ContactSection({ canSend }: { canSend: boolean }) {
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [organization, setOrganization] = useState("");
   const [message, setMessage] = useState("");
-  const [submitted, setSubmitted] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [notice, setNotice] = useState<{ severity: "error" | "info" | "success"; text: string } | null>(null);
 
-  const handleSubmit = (e: FormEvent) => {
-    e.preventDefault();
-    setSubmitted(true);
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (sending) return;
+    const data = { fullName, email, organization, message, website: new FormData(event.currentTarget).get("website") };
+    const enquiry = parseEnquiry(data);
+    if (!enquiry) {
+      setNotice({ severity: "error", text: "Check your name, email address and message." });
+      return;
+    }
+    if (!canSend) {
+      const draft = new URL(`mailto:${labInbox}`);
+      draft.search = `subject=${encodeURIComponent(enquirySubject)}&body=${encodeURIComponent(enquiry.text)}`;
+      setNotice({ severity: "info", text: `Send the draft in your email app. If it didn't open, email ${labInbox} directly.` });
+      window.location.href = draft.href;
+      return;
+    }
+
+    setSending(true);
+    setNotice(null);
+    try {
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+        signal: AbortSignal.timeout(15_000),
+      });
+      if (!response.ok || !(await response.json()).success) {
+        const text = response.status === 429
+          ? "Please wait 30 seconds before sending another enquiry."
+          : `We could not confirm submission. Try again or email ${labInbox}.`;
+        setNotice({ severity: "error", text });
+        return;
+      }
+      setFullName("");
+      setEmail("");
+      setOrganization("");
+      setMessage("");
+      setNotice({ severity: "success", text: "Thank you. Your enquiry was accepted for delivery." });
+    } catch {
+      setNotice({ severity: "error", text: `We could not confirm submission. Try again or email ${labInbox}.` });
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -80,24 +122,14 @@ export function ContactSection() {
               We welcome PhD students, postdocs and project staff interested in
               AI for health. Tell us what you want to build.
             </Typography>
+            <Box component="a" href={`mailto:${labInbox}`} sx={{ display: "inline-block", mt: 2, "&&": { textDecoration: "underline" } }}>
+              {labInbox}
+            </Box>
           </Box>
 
-          <Box component="form" id="contact" onSubmit={handleSubmit}>
+          <Box component="form" id="contact" onSubmit={handleSubmit} onChange={() => setNotice(null)} aria-busy={sending}>
             <Stack spacing={2.25}>
-              {submitted && (
-                <Alert
-                  severity="success"
-                  onClose={() => setSubmitted(false)}
-                  sx={{
-                    borderRadius: "6px",
-                    backgroundColor: "#FFFFFF",
-                    color: "#14222F",
-                  }}
-                >
-                  Enquiry submitted.
-                </Alert>
-              )}
-
+              <input type="text" name="website" hidden tabIndex={-1} autoComplete="off" />
               <Box
                 sx={{
                   display: "grid",
@@ -113,6 +145,8 @@ export function ContactSection() {
                     id="contact-full-name"
                     required
                     fullWidth
+                    disabled={sending}
+                    slotProps={{ htmlInput: { maxLength: limits.fullName } }}
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     sx={fieldSx}
@@ -127,6 +161,8 @@ export function ContactSection() {
                     required
                     fullWidth
                     type="email"
+                    disabled={sending}
+                    slotProps={{ htmlInput: { maxLength: limits.email } }}
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     sx={fieldSx}
@@ -141,6 +177,8 @@ export function ContactSection() {
                 <TextField
                   id="contact-organization"
                   fullWidth
+                  disabled={sending}
+                  slotProps={{ htmlInput: { maxLength: limits.organization } }}
                   value={organization}
                   onChange={(e) => setOrganization(e.target.value)}
                   sx={fieldSx}
@@ -157,6 +195,8 @@ export function ContactSection() {
                   fullWidth
                   multiline
                   rows={4}
+                  disabled={sending}
+                  slotProps={{ htmlInput: { maxLength: limits.message } }}
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   sx={{
@@ -183,15 +223,22 @@ export function ContactSection() {
                 Please do not include patient information or sensitive personal data.
               </Typography>
 
+              {notice && (
+                <Alert severity={notice.severity} onClose={() => setNotice(null)}
+                  sx={{ borderRadius: "var(--radius-control)", bgcolor: "background.paper", color: "text.primary" }}>
+                  {notice.text}
+                </Alert>
+              )}
               <Box>
                 <Button
                   type="submit"
+                  disabled={sending}
                   variant="contained"
                   disableElevation
                   sx={{
                     backgroundColor: "#FFFFFF",
                     color: "#BD1E3C",
-                    borderRadius: "6px",
+                    borderRadius: "var(--radius-control)",
                     px: 3,
                     py: 1.15,
                     fontSize: "0.95rem",
@@ -206,7 +253,7 @@ export function ContactSection() {
                     },
                   }}
                 >
-                  Submit enquiry
+                  {sending ? "Sending…" : canSend ? "Submit enquiry" : "Open email draft"}
                 </Button>
               </Box>
             </Stack>

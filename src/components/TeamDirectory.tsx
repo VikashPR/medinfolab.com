@@ -250,7 +250,7 @@ function SocialBar({
           placeItems: "center",
           width: 36,
           height: 36,
-          borderRadius: "6px",
+          borderRadius: "var(--radius-control)",
           textDecoration: "none",
         },
         "& a": {
@@ -461,7 +461,7 @@ export function TeamDirectory({
                 About
               </Typography>
               <Typography
-                sx={{ color: "text.secondary", lineHeight: 1.65, mb: 2.5 }}
+                sx={{ color: "text.secondary", whiteSpace: "pre-line", lineHeight: 1.65, mb: 2.5 }}
               >
                 {selectedMember.description}
               </Typography>

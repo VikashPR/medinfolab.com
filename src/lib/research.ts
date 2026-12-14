@@ -3,12 +3,14 @@ interface ResearchTopic {
   title: string;
   summary: string;
   description: string;
+  publicationId: string;
   legacySlug?: string;
 }
 
 export const researchTopics: ResearchTopic[] = [
   {
     slug: "explainable-ai-for-healthcare",
+    publicationId: "openalex-W7128805449",
     title: "AI & Explainable AI for Healthcare",
     summary: "How clinical data and biosignals shape AI predictions.",
     description:
@@ -16,6 +18,7 @@ export const researchTopics: ResearchTopic[] = [
   },
   {
     slug: "signal-and-image-analysis",
+    publicationId: "openalex-W7203502925",
     title: "Biomedical Signal Processing",
     summary: "Finding patterns in heart, pulse and breathing signals.",
     description:
@@ -23,6 +26,7 @@ export const researchTopics: ResearchTopic[] = [
   },
   {
     slug: "medical-image-processing-in-ai",
+    publicationId: "openalex-W7214734366",
     title: "Medical Imaging & Computer Vision",
     summary: "Detecting and measuring changes in medical images.",
     description:
@@ -30,6 +34,7 @@ export const researchTopics: ResearchTopic[] = [
   },
   {
     slug: "multimodal-sensor-fusion",
+    publicationId: "openalex-W7225125323",
     title: "Multimodal Sensor Fusion",
     summary: "Combining wearable, camera and ambient sensor data.",
     description:
@@ -38,6 +43,7 @@ export const researchTopics: ResearchTopic[] = [
   },
   {
     slug: "affective-computing",
+    publicationId: "openalex-W4382632347",
     title: "Affective Computing & Mental Health",
     summary: "Tracking stress and emotion through physiological changes.",
     description:
@@ -45,6 +51,7 @@ export const researchTopics: ResearchTopic[] = [
   },
   {
     slug: "behaviour-analytics",
+    publicationId: "openalex-W7150999826",
     title: "Human Behaviour & Activity Recognition",
     summary: "Recognising daily activities, posture and attention.",
     description:
@@ -52,6 +59,7 @@ export const researchTopics: ResearchTopic[] = [
   },
   {
     slug: "neurotechnology",
+    publicationId: "openalex-W7215095311",
     title: "Neurotechnology",
     summary: "Studying brain activity during emotion and cognitive tasks.",
     description:
@@ -59,6 +67,7 @@ export const researchTopics: ResearchTopic[] = [
   },
   {
     slug: "wearables-and-sensors",
+    publicationId: "openalex-W4294975496",
     title: "Wearable Sensors & Biomedical Devices",
     summary: "Smart garments and devices for everyday monitoring.",
     description:
@@ -66,6 +75,7 @@ export const researchTopics: ResearchTopic[] = [
   },
   {
     slug: "contactless-physiological-assessment",
+    publicationId: "openalex-W4416149766",
     title: "Contactless Physiological Monitoring",
     summary: "Measuring pulse and breathing from video and thermal images.",
     description:
@@ -73,6 +83,7 @@ export const researchTopics: ResearchTopic[] = [
   },
   {
     slug: "iomt-and-smart-spaces",
+    publicationId: "openalex-W4409244618",
     title: "IoMT & Smart Environments",
     summary: "Connected medical devices for care and independent living.",
     description:

@@ -12,6 +12,7 @@ import {
   DialogContent,
   IconButton,
   InputAdornment,
+  MenuItem,
   Stack,
   Tab,
   Tabs,
@@ -149,7 +150,7 @@ function SocialBar({
           placeItems: "center",
           width: 36,
           height: 36,
-          borderRadius: "6px",
+          borderRadius: "var(--radius-control)",
           textDecoration: "none",
         },
         "& a": {
@@ -353,6 +354,16 @@ export function PeopleDirectoryView({
             mb: 3.5,
           }}
         >
+          <TextField
+            select
+            size="small"
+            label="Academic role"
+            value={selectedGroup}
+            onChange={(event) => setSelectedGroup(event.target.value)}
+            sx={{ display: { xs: "flex", md: "none" }, "& .MuiOutlinedInput-root": { borderRadius: "var(--radius-control)" } }}
+          >
+            {cohortTabs.map(({ key, label }) => <MenuItem key={key} value={key}>{label}</MenuItem>)}
+          </TextField>
           <Tabs
             value={selectedGroup}
             onChange={(_, val: string) => setSelectedGroup(val)}
@@ -362,6 +373,8 @@ export function PeopleDirectoryView({
             textColor="primary"
             indicatorColor="primary"
             sx={{
+              display: { xs: "none", md: "flex" },
+              minWidth: 0,
               minHeight: 44,
               "& .MuiTabs-indicator": {
                 height: 2,
@@ -452,7 +465,7 @@ export function PeopleDirectoryView({
               minWidth: { md: 260 },
               mb: { md: 1 },
               "& .MuiOutlinedInput-root": {
-                borderRadius: "8px",
+                borderRadius: "var(--radius-control)",
                 backgroundColor: "background.paper",
               },
             }}
@@ -499,7 +512,7 @@ export function PeopleDirectoryView({
                 <Card
                   elevation={0}
                   sx={{
-                    borderRadius: "16px",
+                    borderRadius: "var(--radius-surface)",
                     border: 1,
                     borderColor: "divider",
                     backgroundColor: "background.paper",
@@ -547,16 +560,6 @@ export function PeopleDirectoryView({
                     </Box>
 
                     <CardContent sx={{ p: { xs: 3, md: 4 } }}>
-                      <Typography
-                        variant="overline"
-                        sx={{
-                          color: "primary.main",
-                          fontWeight: 700,
-                          letterSpacing: "0.08em",
-                        }}
-                      >
-                        {facultyProfile.labRole || "Principal Investigator"}
-                      </Typography>
                       <Typography
                         component="h3"
                         sx={{
@@ -656,7 +659,7 @@ export function PeopleDirectoryView({
                         setSelectedMember(member);
                       }}
                       sx={{
-                        borderRadius: "12px",
+                        borderRadius: "var(--radius-surface)",
                         border: 1,
                         borderColor: "divider",
                         backgroundColor: "background.paper",
@@ -798,7 +801,7 @@ export function PeopleDirectoryView({
                 About
               </Typography>
               <Typography
-                sx={{ color: "text.secondary", lineHeight: 1.65, mb: 2.5 }}
+                sx={{ color: "text.secondary", whiteSpace: "pre-line", lineHeight: 1.65, mb: 2.5 }}
               >
                 {selectedMember.description}
               </Typography>

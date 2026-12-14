@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { HeaderNav } from "@/components/HeaderNav";
 import { LabFooter } from "@/components/LabFooter";
 import { PublicationsDirectoryView } from "@/components/PublicationsDirectoryView";
+import { publicationCatalog } from "@/lib/publications";
 import { getPublications } from "@/lib/content";
 
 export const dynamic = "force-dynamic";
@@ -38,7 +39,7 @@ export default async function PublicationsPage({
       <div className="page">
         <HeaderNav />
         <PublicationsDirectoryView
-          initialPublications={publications}
+          items={publicationCatalog(publications)}
           initialTab={initialTab}
         />
         <LabFooter />

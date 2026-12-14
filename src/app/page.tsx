@@ -1,4 +1,6 @@
 import type { CSSProperties } from "react";
+import { publicationPreview } from "@/lib/publications";
+import { labInbox } from "@/lib/contact";
 import { HeaderNav } from "@/components/HeaderNav";
 import { LabFooter } from "@/components/LabFooter";
 import { SectionHeading } from "@/components/SectionHeading";
@@ -92,7 +94,7 @@ export default async function LandingPage() {
           postalCode: "502285",
           addressCountry: "IN",
         },
-        email: "medinfolab@bme.iith.ac.in",
+        email: labInbox,
       },
       {
         "@type": "Person",
@@ -138,13 +140,13 @@ export default async function LandingPage() {
   </svg>
       <div className="page">
         <HeaderNav />
-        <main className="wrap stage" id="intro">
+        <main>
+        <div className="wrap stage" id="intro">
       <div className="lead">
         <div className="hero-copy">
           <p className="welcome">Welcome to the</p>
           <h1>Medical Informatics and <span>Digital Health</span> Lab</h1>
-          <p className="lede">We build AI that turns health data from wearables, cameras, medical images and clinical
-            records into care.</p>
+          <p className="lede">We develop AI to measure vital signs, study stress and interpret medical images using data from wearables, cameras and clinical records.</p>
           <div className="hero-links"><a className="btn primary" href="#research">Explore our research</a><a className="btn ghost"
               href="#join">Join the lab</a></div>
         </div>
@@ -157,10 +159,10 @@ export default async function LandingPage() {
       </div>
       <aside aria-label="Lab updates" className="updates-strip">
         <div>
-          <p className="eyebrow">Opportunities</p><a href="#join">Research and doctoral opportunities ↗</a>
+          <p className="eyebrow">Research output</p><a href="/publications">View publications &amp; patents&nbsp;↗</a>
         </div>
         <div>
-          <p className="eyebrow">News &amp; events</p><a href="#news">Laboratory news and academic programmes ↗</a>
+          <p className="eyebrow">News &amp; events</p><a href="#news">Latest from the lab&nbsp;↗</a>
         </div>
       </aside>
       <div className="approach-head">
@@ -365,7 +367,7 @@ export default async function LandingPage() {
           <h2 className="rv" style={{"--rd": "1s"} as CSSProperties}><i>03</i><a href="/research">Deliver</a></h2>
         </article>
       </section>
-    </main>
+        </div>
         <ResearchSection />
         <section className="sec" id="collaborations" aria-labelledby="collab-title">
           <div className="wrap">
@@ -397,9 +399,10 @@ export default async function LandingPage() {
         <div className="wrap">
           <PeopleCarousel />
         </div>
-        <PublicationsSection initialPublications={publications} />
+        <PublicationsSection {...publicationPreview(publications)} />
         <NewsSection initialNews={newsItems} />
-        <ContactSection />
+        <ContactSection canSend={Boolean(process.env.RESEND_API_KEY?.trim() && process.env.CONTACT_FROM?.trim())} />
+        </main>
         <LabFooter />
       </div>
     </div>

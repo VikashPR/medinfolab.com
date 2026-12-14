@@ -9,6 +9,7 @@ import {
   Container,
   IconButton,
   InputAdornment,
+  MenuItem,
   Stack,
   Tab,
   Tabs,
@@ -146,6 +147,16 @@ export function FacilitiesDirectoryView({
             mb: 2.5,
           }}
         >
+          <TextField
+            select
+            size="small"
+            label="Equipment category"
+            value={selectedCategory}
+            onChange={(event) => setSelectedCategory(event.target.value)}
+            sx={{ display: { xs: "flex", md: "none" }, "& .MuiOutlinedInput-root": { borderRadius: "var(--radius-control)" } }}
+          >
+            {categories.map((category) => <MenuItem key={category} value={category}>{category}</MenuItem>)}
+          </TextField>
           <Tabs
             value={selectedCategory}
             onChange={(_, val: string) => setSelectedCategory(val)}
@@ -155,6 +166,8 @@ export function FacilitiesDirectoryView({
             textColor="primary"
             indicatorColor="primary"
             sx={{
+              display: { xs: "none", md: "flex" },
+              minWidth: 0,
               minHeight: 44,
               "& .MuiTabs-indicator": {
                 height: 2,
@@ -247,7 +260,7 @@ export function FacilitiesDirectoryView({
               minWidth: { md: 280 },
               mb: { md: 1 },
               "& .MuiOutlinedInput-root": {
-                borderRadius: "8px",
+                borderRadius: "var(--radius-control)",
                 backgroundColor: "background.paper",
               },
             }}
@@ -285,7 +298,7 @@ export function FacilitiesDirectoryView({
                     elevation={0}
                     sx={{
                       scrollMarginTop: "var(--header-offset, 104px)",
-                      borderRadius: "16px",
+                      borderRadius: "var(--radius-surface)",
                       border: 1,
                       borderColor: "divider",
                       backgroundColor: "background.paper",

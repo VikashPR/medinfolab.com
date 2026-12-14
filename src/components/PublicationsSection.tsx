@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, type ReactNode, useEffect, useMemo, useState } from "react";
+import { Fragment, type ReactNode, useState } from "react";
 import {
   Box,
   Container,
@@ -11,17 +11,10 @@ import {
   Typography,
 } from "@mui/material";
 import { SectionHeader } from "@/components/SectionHeading";
-import type { Publication as ContentPublication } from "@/lib/content";
-import fallbackData from "@/data/publications.json";
-import {
-  mergeWithPatents,
-  normalizeContentPublication,
-  normalizeFallbackJsonPublication,
-  type NormalizedPublication,
-} from "@/lib/publications";
+import type { publicationPreview } from "@/lib/publications";
 import { HighlightedAuthors, PaperThumbnail } from "@/components/PaperThumbnail";
 
-const PREVIEW_LIMIT = 4;
+type Preview = ReturnType<typeof publicationPreview>;
 
 type TabKey = "publications" | "patents";
 
@@ -58,7 +51,7 @@ function PublicationList({
   items,
   emptyMessage,
 }: {
-  items: NormalizedPublication[];
+  items: Preview["publicationsPreview"];
   emptyMessage: string;
 }) {
   if (items.length === 0) {
@@ -83,15 +76,15 @@ function PublicationList({
 
         const actionLinks: { label: string; url: string }[] = [];
         if (item.pdfUrl) {
-          actionLinks.push({ label: "pdf", url: item.pdfUrl });
+          actionLinks.push({ label: "PDF", url: item.pdfUrl });
         }
         if (item.doi) {
           actionLinks.push({
-            label: "doi",
+            label: "DOI",
             url: `https://doi.org/${item.doi}`,
           });
         } else if (item.url) {
-          actionLinks.push({ label: "paper", url: item.url });
+          actionLinks.push({ label: "Paper", url: item.url });
         }
 
         return (
@@ -213,73 +206,8 @@ function PublicationList({
   );
 }
 
-export function PublicationsSection({
-  initialPublications = [],
-  totalCount,
-}: {
-  initialPublications?: ContentPublication[];
-  totalCount?: number;
-}) {
-  const [items, setItems] = useState<NormalizedPublication[]>(() =>
-    mergeWithPatents(
-      initialPublications.length > 0
-        ? initialPublications.map(normalizeContentPublication)
-        : (
-            fallbackData as Array<{
-              id: string;
-              year: number;
-              type: string;
-              citation: string;
-              doi?: string;
-            }>
-          ).map(normalizeFallbackJsonPublication),
-    ),
-  );
+export function PublicationsSection({ publicationsPreview, patentsPreview }: Preview) {
   const [activeTab, setActiveTab] = useState<TabKey>("publications");
-
-  useEffect(() => {
-    if (initialPublications.length > 0) return;
-    let active = true;
-    fetch("/api/publications", { cache: "no-store" })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (!active) return;
-        if (
-          data?.success &&
-          Array.isArray(data.publications) &&
-          data.publications.length > 0
-        ) {
-          setItems(
-            mergeWithPatents(data.publications.map(normalizeContentPublication)),
-          );
-        }
-      })
-      .catch((err) => {
-        console.warn("Could not refresh publications from /api/publications:", err);
-      });
-
-    return () => {
-      active = false;
-    };
-  }, [initialPublications.length]);
-
-  const publicationsPreview = useMemo(
-    () =>
-      items
-        .filter((item) => !item.isPatent)
-        .sort((a, b) => b.year - a.year)
-        .slice(0, PREVIEW_LIMIT),
-    [items],
-  );
-
-  const patentsPreview = useMemo(
-    () =>
-      items
-        .filter((item) => item.isPatent)
-        .sort((a, b) => b.year - a.year)
-        .slice(0, PREVIEW_LIMIT),
-    [items],
-  );
 
   return (
     <Box component="section" className="sec" id="publications">

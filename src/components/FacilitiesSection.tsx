@@ -255,7 +255,7 @@ export function FacilitiesSection({
               variant="outlined"
               onClick={() => setLimit((prev) => prev + INITIAL_LIMIT)}
               sx={{
-                borderRadius: "8px",
+                borderRadius: "var(--radius-control)",
                 borderColor: "divider",
                 color: "text.primary",
                 px: 2.5,

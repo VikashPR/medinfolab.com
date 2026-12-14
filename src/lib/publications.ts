@@ -1,4 +1,5 @@
 import type { Publication as ContentPublication } from "@/lib/content";
+import fallbackData from "@/data/publications.json";
 import patentsData from "@/data/patents.json";
 
 export interface NormalizedPublication {
@@ -135,4 +136,24 @@ export function normalizeFallbackJsonPublication(item: {
     doi: item.doi,
     url: item.doi ? `https://doi.org/${item.doi}` : item.url,
   };
+}
+
+export function publicationCatalog(records: ContentPublication[]) {
+  return mergeWithPatents(
+    records.length
+      ? records.map(normalizeContentPublication)
+      : fallbackData.map(normalizeFallbackJsonPublication),
+  );
+}
+
+const previewLimit = 4;
+
+export function publicationPreview(records: ContentPublication[]) {
+  const catalog = publicationCatalog(records).sort((a, b) => b.year - a.year);
+  const latest = (patents: boolean) => catalog
+    .filter((item) => item.isPatent === patents)
+    .slice(0, previewLimit)
+    .map(({ abstract, bibtex, ...preview }) => preview);
+
+  return { publicationsPreview: latest(false), patentsPreview: latest(true) };
 }

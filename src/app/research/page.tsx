@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { getPublications } from "@/lib/content";
+import { researchTopics } from "@/lib/research";
 import { HeaderNav } from "@/components/HeaderNav";
 import { LabFooter } from "@/components/LabFooter";
 import { ResearchDirectoryView } from "@/components/ResearchDirectoryView";
@@ -15,12 +17,18 @@ export const metadata: Metadata = {
   },
 };
 
-export default function ResearchPage() {
+export default async function ResearchPage() {
+  const publications = await getPublications();
+  const featured = publications
+    .filter((paper) => researchTopics.some((topic) => topic.publicationId === paper.id))
+    .filter((paper) => /^https:\/\/doi\.org\//i.test(paper.url))
+    .map(({ id, title, authors, url, year }) => ({ id, title, authors, url, year }));
+
   return (
     <div className="landing-root">
       <div className="page">
         <HeaderNav />
-        <ResearchDirectoryView />
+        <ResearchDirectoryView featured={featured} />
         <LabFooter />
       </div>
     </div>
