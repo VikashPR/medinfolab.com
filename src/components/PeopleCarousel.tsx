@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Box, IconButton } from "@mui/material";
 
 const SLIDES = [
@@ -25,11 +25,32 @@ const SLIDES = [
 export function PeopleCarousel() {
   const touchStartRef = useRef({ x: 0, y: 0 });
   const [index, setIndex] = useState(0);
+  const [hovered, setHovered] = useState(false);
+  const [keyboardFocus, setKeyboardFocus] = useState(false);
+  const [motionAllowed, setMotionAllowed] = useState(false);
+  const autoplay = motionAllowed && !hovered && !keyboardFocus;
+
+  useEffect(() => {
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setMotionAllowed(!motion.matches && !document.hidden);
+    update();
+    motion.addEventListener("change", update);
+    document.addEventListener("visibilitychange", update);
+    return () => {
+      motion.removeEventListener("change", update);
+      document.removeEventListener("visibilitychange", update);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!autoplay) return;
+    const timer = window.setTimeout(() => setIndex((index + 1) % SLIDES.length), 4000);
+    return () => window.clearTimeout(timer);
+  }, [autoplay, index]);
 
   const show = (next: number) => {
     setIndex(((next % SLIDES.length) + SLIDES.length) % SLIDES.length);
   };
-
 
   const currentSlide = SLIDES[index];
 
@@ -40,6 +61,12 @@ export function PeopleCarousel() {
       role="region"
       aria-roledescription="carousel"
       aria-label="CRC 2026 photographs"
+      onPointerEnter={(e) => {
+        if (e.pointerType === "mouse") setHovered(true);
+      }}
+      onPointerLeave={() => setHovered(false)}
+      onFocus={(e) => setKeyboardFocus(e.target.matches(":focus-visible"))}
+      onBlur={() => setKeyboardFocus(false)}
       onKeyDown={(e) => {
         if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
           e.preventDefault();
@@ -172,7 +199,7 @@ export function PeopleCarousel() {
           />
         ))}
       </div>
-      <span className="pc-status" aria-live="polite">
+      <span className="pc-status" aria-live={autoplay ? "off" : "polite"}>
         {`Photograph ${index + 1} of ${SLIDES.length}: ${currentSlide.alt}`}
       </span>
     </div>

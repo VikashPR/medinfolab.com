@@ -4494,7 +4494,21 @@ html.js .landing-root .in .art .live {
       opacity: 0;
     }
 
+    .landing-root .art .signal-dot {
+      opacity: 0;
+    }
+
+    @keyframes signal-travel {
+      0% { offset-distance: 0%; opacity: 0 }
+      15%, 85% { opacity: 1 }
+      100% { offset-distance: 100%; opacity: 0 }
+    }
+
     @media (prefers-reduced-motion: no-preference) {
+      .landing-root .art .signal-dot {
+        animation: signal-travel 4s linear infinite;
+      }
+
       .landing-root .art .signal-sweep {
         animation: signal-sweep 12s linear infinite;
       }
@@ -4511,7 +4525,7 @@ html.js .landing-root .in .art .live {
         animation: signal-ecg 6s linear infinite;
       }
 
-      .landing-root .art:is(:hover, :focus-within) *,
+      .landing-root .art:focus-within *,
       .landing-root .rc:focus-visible .art * {
         animation-play-state: paused;
       }

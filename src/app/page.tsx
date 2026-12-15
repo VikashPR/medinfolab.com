@@ -58,6 +58,34 @@ const desktop = logoLayout(7);
 const tablet = logoLayout(4);
 const mobile = logoLayout(2);
 
+function SignalDot({ path, delay = 0, color = "var(--teal)" }: {
+  path: string;
+  delay?: number;
+  color?: string;
+}) {
+  return (
+    <circle
+      className="signal-dot"
+      r="3.2"
+      fill={color}
+      stroke={color === "#fff" ? "#BD1E3C" : "none"}
+      strokeWidth="1.5"
+      style={{ offsetPath: `path("${path}")`, animationDelay: `${delay}s` }}
+    />
+  );
+}
+
+function SignalArrow({ curve, head }: { curve: string; head: string }) {
+  return (
+    <g aria-hidden="true">
+      <path className="tl ink" d={curve} />
+      <path className="tl ink" d={head} />
+      <SignalDot path={curve} />
+      <SignalDot path={curve} delay={-2} />
+    </g>
+  );
+}
+
 export default async function LandingPage() {
   const [
     facultyProfile,
@@ -239,8 +267,7 @@ export default async function LandingPage() {
               <path d="M398 202h13" stroke="#BD1E3C" />
             </g>
             <g className="static" filter="url(#rough)">
-              <path className="tl ink" d="M242 116 C256 90 276 90 292 120"></path>
-              <path className="tl ink" d="M292 109 L292 120 L282.9 113.9"></path>
+              <SignalArrow curve="M242 116 C256 90 276 90 292 120" head="M292 109 L292 120 L282.9 113.9" />
             </g>
             <g className="static" filter="url(#rough)">
               <rect className="ink wash" x="89" y="225" width="98" height="34" rx="7" />
@@ -249,7 +276,7 @@ export default async function LandingPage() {
               <circle fill="#0755a1" cx="108" cy="242" r="4" />
               <circle className="dot" cx="168" cy="242" r="4" />
               <path className="ink" d="M138 259v10m-20 0h40" />
-              <path className="tl ink" d="M195 242 C235 242 256 214 292 214 M282 208L292 214 282 220" />
+              <SignalArrow curve="M195 242 C235 242 256 214 292 214" head="M282 208L292 214 282 220" />
             </g>
           </svg>
           <div className="cap rv" style={{"--rd": ".9s"} as CSSProperties}><span>Multimodal sensing</span><svg viewBox="0 0 22 12">
@@ -314,11 +341,13 @@ export default async function LandingPage() {
               <circle cx="392" cy="204" r="8" fill="#fff" stroke="#BD1E3C" strokeWidth="2" />
               <circle cx="432" cy="130" r="8" fill="#BD1E3C" stroke="#BD1E3C" strokeWidth="2" />
               <circle cx="432" cy="175" r="8" fill="#fff" stroke="#BD1E3C" strokeWidth="2" />
+              <SignalDot path="M310 102L350 130L392 153L432 130" color="#fff" />
+              <SignalDot path="M310 204L350 175L392 153L432 130" color="#0755a1" delay={-1.33} />
+              <SignalDot path="M310 153L350 130L392 153L432 130" delay={-2.67} />
               <path className="ink" d="M308 250h126"></path>
             </g>
             <g className="static" filter="url(#rough)">
-              <path className="tl ink" d="M206 168 C228 130 250 118 278 120"></path>
-              <path className="tl ink" d="M268.7 114.2 L278 120 L267.9 124.5"></path>
+              <SignalArrow curve="M206 168 C228 130 250 118 278 120" head="M268.7 114.2 L278 120 L267.9 124.5" />
             </g>
           </svg>
           <div className="cap rv" style={{"--rd": ".9s"} as CSSProperties}><span>Multimodal data</span><svg viewBox="0 0 22 12">
@@ -357,8 +386,7 @@ export default async function LandingPage() {
               <circle className="dot led" cx="140" cy="152" r="3.6"></circle>
             </g>
             <g className="static" filter="url(#rough)">
-              <path className="tl ink" d="M174 170 C204 138 246 98 282 112"></path>
-              <path className="tl ink" d="M274.8 103.7 L282 112 L271.1 113.3"></path>
+              <SignalArrow curve="M174 170 C204 138 246 98 282 112" head="M274.8 103.7 L282 112 L271.1 113.3" />
             </g>
           </svg>
           <div className="cap rv" style={{"--rd": ".9s"} as CSSProperties}><span>Intelligence</span><svg viewBox="0 0 22 12">
