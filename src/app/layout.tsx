@@ -1,23 +1,34 @@
 import type { Metadata } from "next";
-import { Newsreader, Schibsted_Grotesk } from "next/font/google";
+import localFont from "next/font/local";
 import { AppRouterCacheProvider } from "@mui/material-nextjs/v16-appRouter";
 import { ThemeRegistry } from "@/components/ThemeRegistry";
 import "./globals.css";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://medinfolab.com";
 
-const sans = Schibsted_Grotesk({
-  subsets: ["latin"],
+const sans = localFont({
+  src: "./fonts/schibsted-grotesk-latin.woff2",
   variable: "--font-schibsted",
-  weight: ["400", "500", "600", "700"],
+  weight: "400 900",
+  style: "normal",
   display: "swap",
 });
 
-const serif = Newsreader({
-  subsets: ["latin"],
+const serif = localFont({
+  src: [
+    {
+      path: "./fonts/newsreader-latin.woff2",
+      weight: "200 800",
+      style: "normal",
+    },
+    {
+      path: "./fonts/newsreader-latin-italic.woff2",
+      weight: "200 800",
+      style: "italic",
+    },
+  ],
   variable: "--font-newsreader",
-  weight: ["400", "500", "600", "700"],
-  style: ["normal", "italic"],
+  adjustFontFallback: "Times New Roman",
   display: "swap",
 });
 
